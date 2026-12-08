@@ -1,0 +1,66 @@
+name: Submit an MCP server for grading
+description: Request a deterministic Policy-Readiness Scorecard evaluation for a public MCP server.
+title: "[Scorecard]: <server name>"
+labels: ["scorecard", "submit-server"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Submit a public MCP server to be graded under the open v1.0 rubric (see `RUBRIC.md`). If you prefer to run the local CLI yourself and submit a PR directly, see `CONTRIBUTING.md`.
+  - type: input
+    id: server_name
+    attributes:
+      label: Server name
+      description: Display name of the MCP server.
+      placeholder: Example MCP Server
+    validations:
+      required: true
+  - type: input
+    id: target
+    attributes:
+      label: Transport, URL, or package command
+      description: Specify `http` with the Streamable HTTP URL, or `stdio` with the exact package/command (for example `npx -y @org/mcp-server`). Never paste tokens or secrets here.
+      placeholder: "http: https://mcp.example.com/mcp (or stdio: npx -y @org/mcp-server)"
+    validations:
+      required: true
+  - type: input
+    id: repo_url
+    attributes:
+      label: Upstream repository URL
+      description: Link to the public source repository or documentation page.
+      placeholder: https://github.com/org/mcp-server
+    validations:
+      required: true
+  - type: input
+    id: vendor
+    attributes:
+      label: Vendor or maintainer
+      description: Organization or maintainer name.
+      placeholder: Example Corp
+    validations:
+      required: true
+  - type: dropdown
+    id: category
+    attributes:
+      label: Category
+      options:
+        - Developer tools
+        - Issue tracking and project management
+        - Docs and knowledge base
+        - Databases and data warehouses
+        - Messaging and notifications
+        - Browser automation and web fetch
+        - Payments and billing
+        - Security and observability
+        - Local utilities and filesystem
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: auth_notes
+    attributes:
+      label: Auth notes
+      description: Describe how authentication works for introspection (for example OAuth 2.1, env var name without value, or no auth required). Do not include real API keys or tokens.
+      placeholder: "Requires EXAMPLE_API_KEY env var to start, or supports OAuth 2.1 RFC 9728 discovery."
+    validations:
+      required: true

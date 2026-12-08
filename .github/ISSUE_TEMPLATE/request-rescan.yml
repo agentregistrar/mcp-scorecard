@@ -1,0 +1,41 @@
+name: Request a server re-scan
+description: Request an updated scorecard run after an upstream fix, annotation update, or new release.
+title: "[Re-scan]: <server-slug> (<version>)"
+labels: ["scorecard", "rescan"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Use this form when an already-graded MCP server shipped changes that affect its `RUBRIC.md` score. You can also run `npx @agentregistrar/cli score ... --export-dir servers/<slug>` locally and open a pull request directly.
+  - type: input
+    id: server_slug
+    attributes:
+      label: Server slug
+      description: Exact folder name under `servers/<slug>/`.
+      placeholder: linear-mcp
+    validations:
+      required: true
+  - type: input
+    id: upstream_url
+    attributes:
+      label: Upstream PR or release URL
+      description: Link to the merged PR, release tag, or changelog entry that fixed findings or changed tool schemas.
+      placeholder: https://github.com/org/mcp-server/releases/tag/v1.2.0
+    validations:
+      required: true
+  - type: textarea
+    id: what_changed
+    attributes:
+      label: What changed
+      description: Summarize which findings were addressed (for example added readOnlyHint/destructiveHint annotations, split upsert tool, or reduced schema tokens).
+      placeholder: Added ToolAnnotations to all 14 tools and fixed readOnlyHint on search_docs.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: New version or release tag
+      description: Package version or endpoint release identifier to record in report.json.
+      placeholder: v1.2.0
+    validations:
+      required: true

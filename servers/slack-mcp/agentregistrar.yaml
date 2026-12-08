@@ -1,0 +1,40 @@
+# Curated lab policy pack for Slack MCP (@modelcontextprotocol/server-slack)
+# Grade: B+ (84/100) | Projected context savings: 780 -> 518 tokens (-33.6%, 8 -> 5 tools)
+version: 1
+mode: monitor # verify Shadow Mode logs, then switch to "enforce"
+targets:
+  slack-mcp:
+    name: "Slack MCP (Legacy Reference)"
+    transport: stdio
+    command: npx
+    args: ["-y", "@modelcontextprotocol/server-slack"]
+    env:
+      SLACK_BOT_TOKEN: "$SLACK_BOT_TOKEN"
+      SLACK_TEAM_ID: "$SLACK_TEAM_ID"
+policy_rules:
+  - id: slack-official-curated
+    description: "Curated Slack policy: allow 5 read/post tools, scope posts to approved channel IDs, and protect #agent-approvals."
+    target_slug: slack-mcp
+    max_access: write
+    allowed_tools:
+      - slack_list_channels
+      - slack_get_channel_history
+      - slack_get_thread_replies
+      - slack_post_message
+      - slack_reply_to_thread
+    stepup_tools:
+      - slack_post_message
+      - slack_reply_to_thread
+    argument_rules:
+      - id: slack-protect-approvals-channel
+        tool_pattern: "slack_*"
+        action: deny
+        reason: "Agents cannot read or post in #agent-approvals."
+        when:
+          - path: channel_id
+            op: eq
+            value: "C07APPROVALS"
+    rate_limits:
+      max_calls_per_minute: 60
+      max_writes_per_hour: 20
+      max_consecutive_denies: 8

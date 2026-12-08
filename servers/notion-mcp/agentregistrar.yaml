@@ -1,0 +1,73 @@
+# Curated lab policy pack for Notion MCP (notion-docs baseline)
+# Grade: B (76/100) | Projected token savings: 19,057 -> 10,528 tokens (-44.8% read+search)
+version: 1
+mode: monitor # verify Shadow Mode logs, then switch to "enforce"
+targets:
+  notion-mcp:
+    name: "Notion MCP"
+    transport: stdio
+    command: npx
+    args: ["-y", "@notionhq/notion-mcp-server"]
+    env:
+      NOTION_TOKEN: "$NOTION_TOKEN"
+policy_rules:
+  - id: notion-docs-curated
+    description: "Curated Notion policy: allow searches and safe edits, block block-deletion/user enumeration, block in_trash/archived soft-deletes, and gate replace_content."
+    target_slug: notion-mcp
+    max_access: write
+    allowed_tools:
+      - API-post-search
+      - API-query-data-source
+      - API-get-block-children
+      - API-retrieve-a-block
+      - API-retrieve-a-page
+      - API-retrieve-a-page-property
+      - API-retrieve-a-comment
+      - API-retrieve-a-data-source
+      - API-retrieve-a-database
+      - API-retrieve-page-markdown
+      - API-patch-page
+      - API-patch-block-children
+      - API-update-a-block
+      - API-update-page-markdown
+      - API-create-a-comment
+    denied_tools:
+      - API-delete-a-block
+      - API-move-page
+      - API-update-a-data-source
+      - API-create-a-data-source
+      - API-get-user
+      - API-get-users
+    stepup_tools:
+      - API-post-page
+      - API-update-a-block
+    argument_rules:
+      - id: notion-block-trash
+        tool_pattern: API-patch-page
+        action: deny
+        reason: "Trashing Notion pages (in_trash: true) is blocked."
+        when:
+          - path: in_trash
+            op: eq
+            value: true
+      - id: notion-block-archive
+        tool_pattern: "API-patch-page|API-update-a-block"
+        action: deny
+        reason: "Archiving Notion pages or blocks (archived: true) is blocked."
+        when:
+          - path: archived
+            op: eq
+            value: true
+      - id: notion-stepup-replace-content
+        tool_pattern: API-update-page-markdown
+        action: stepup
+        reason: "Full-page Markdown replacement requires step-up approval."
+        when:
+          - path: type
+            op: eq
+            value: replace_content
+            case_insensitive: true
+    rate_limits:
+      max_calls_per_minute: 60
+      max_writes_per_hour: 20
+      max_consecutive_denies: 8

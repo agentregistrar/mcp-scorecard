@@ -1,0 +1,21 @@
+# Curated lab policy pack for Sequential Thinking MCP
+# Grade: A (94/100) | Explicit read-only allowlist for in-memory reasoning tool
+version: 1
+mode: monitor # verify Shadow Mode logs, then switch to "enforce"
+targets:
+  server-sequential-thinking:
+    name: "Sequential Thinking MCP"
+    transport: stdio
+    command: npx
+    args: ["-y", "@modelcontextprotocol/server-sequential-thinking"]
+policy_rules:
+  - id: server-sequential-thinking-curated
+    description: "Allow sequentialthinking in read-only profiles without granting global write access."
+    target_slug: server-sequential-thinking
+    max_access: read
+    allowed_tools:
+      - sequentialthinking
+    rate_limits:
+      max_calls_per_minute: 60
+      max_writes_per_hour: 20
+      max_consecutive_denies: 8

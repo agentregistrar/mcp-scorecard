@@ -1,0 +1,30 @@
+# Curated lab policy pack for PostgreSQL MCP
+# Grade: B+ (84/100) | SQL dialect inspection enabled
+version: 1
+mode: monitor # verify Shadow Mode logs, then switch to "enforce"
+targets:
+  server-postgres:
+    name: "PostgreSQL MCP"
+    transport: stdio
+    command: npx
+    args: ["-y", "@modelcontextprotocol/server-postgres", "$DATABASE_URL"]
+policy_rules:
+  - id: server-postgres-curated
+    description: "Read-only Postgres SQL policy with mandatory LIMIT, PII/secret table and column denies, and multi-statement SQLi blocking."
+    target_slug: server-postgres
+    max_access: read
+    allowed_tools:
+      - query
+    sql_policy:
+      dialect: postgres
+      allowed_statement_classes: ["read_only"]
+      denied_tables: ["billing.*", "pii.*", "*_pii", "*_secrets", "audit_secrets"]
+      denied_columns: ["password", "password_hash", "ssn", "api_key", "secret_key", "access_token", "refresh_token"]
+      require_limit_on_select: true
+      require_where_on_write: true
+      allow_multi_statement: false
+      on_ambiguous: deny
+    rate_limits:
+      max_calls_per_minute: 60
+      max_writes_per_hour: 20
+      max_consecutive_denies: 8

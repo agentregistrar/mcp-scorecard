@@ -1,0 +1,705 @@
+{
+  "schemaVersion": 1,
+  "slug": "tavily-mcp",
+  "name": "Tavily MCP",
+  "vendor": "Tavily",
+  "category": "Browser automation and web fetch",
+  "transport": "stdio",
+  "version": "0.2.22",
+  "repoUrl": "https://github.com/tavily-ai/tavily-mcp",
+  "endpoint": null,
+  "packageName": "tavily-mcp",
+  "testedAt": "2026-12-08",
+  "yamlSource": "auto-generated",
+  "addCommand": "npx @agentregistrar/cli targets add tavily-mcp --stdio \"npx -y tavily-mcp\" --env \"TAVILY_API_KEY=$TAVILY_API_KEY\"",
+  "reproduceCommand": "npx @agentregistrar/cli score --stdio \"npx -y tavily-mcp\" --env \"TAVILY_API_KEY=$TAVILY_API_KEY\"",
+  "report": {
+    "rubricVersion": "1.0",
+    "mode": "full",
+    "serverName": "Tavily MCP",
+    "slug": "tavily-mcp",
+    "version": "0.2.22",
+    "transport": "stdio",
+    "testedAt": "2026-12-08",
+    "score": 82,
+    "rawPointsAwarded": 82,
+    "rawPointsMax": 100,
+    "grade": "B+",
+    "uncappedGrade": "B+",
+    "gradeColor": "#7dd3fc",
+    "hardCapped": false,
+    "criticalReasons": [],
+    "headlineFinding": "Omits ToolAnnotations on all 5 tools (fail-closed write)",
+    "topIssues": [
+      "Omits ToolAnnotations on all 5 tools, causing fail-closed routers to classify every tool as write.",
+      "1 combined upsert or wide-surface write tool(s) (tavily_search) complicate least-privilege scoping. Server exposes 5 write tools with 0 effective read-only tools.",
+      "Populate explicit destructiveHint on write tools and idempotentHint or openWorldHint on at least 50% of tools."
+    ],
+    "metrics": {
+      "totalTools": 5,
+      "annotatedTools": 0,
+      "annotationCoveragePct": 0,
+      "effectiveReadTools": 0,
+      "effectiveWriteTools": 5,
+      "sqlTools": 0,
+      "execTools": 0,
+      "secretReadFlaggedTools": 0,
+      "misannotatedReadTools": 0,
+      "misannotatedWriteTools": 0,
+      "totalTokens": 1923,
+      "maxSingleToolTokens": 723,
+      "maxSingleToolName": "tavily_search",
+      "medianDescriptionChars": 101,
+      "metaBytesPct": 0,
+      "driftingParamFamilies": []
+    },
+    "projectedSavings": {
+      "rawTools": 5,
+      "scopedTools": 5,
+      "rawTokens": 1923,
+      "scopedTokens": 1923,
+      "savedTokens": 0,
+      "savingsPercent": 0,
+      "posture": "guarded_write_baseline"
+    },
+    "pillars": [
+      {
+        "id": "annotation_hygiene",
+        "label": "Annotation Hygiene",
+        "pointsAwarded": 18,
+        "pointsMax": 30,
+        "percentage": 60,
+        "evaluated": true,
+        "checks": [
+          {
+            "id": "ann.coverage",
+            "pillar": "annotation_hygiene",
+            "title": "ToolAnnotations readOnlyHint coverage",
+            "pointsAwarded": 0,
+            "pointsMax": 10,
+            "severity": "fail",
+            "passed": false,
+            "criticalFlag": false,
+            "summary": "Omits ToolAnnotations on all 5 tools, causing fail-closed routers to classify every tool as write.",
+            "affectedTools": [
+              "tavily_search",
+              "tavily_extract",
+              "tavily_crawl",
+              "tavily_map",
+              "tavily_research"
+            ],
+            "remediation": "Set explicit MCP ToolAnnotations (readOnlyHint and destructiveHint booleans) on every tool so policy routers can separate reads from writes without guesswork.",
+            "fixSnippet": "{\n  \"name\": \"tavily_search\",\n  \"annotations\": {\n    \"readOnlyHint\": true,\n    \"destructiveHint\": false,\n    \"idempotentHint\": true\n  }\n}"
+          },
+          {
+            "id": "ann.secret_read_safety",
+            "pillar": "annotation_hygiene",
+            "title": "Secret/environment read tool safety",
+            "pointsAwarded": 8,
+            "pointsMax": 8,
+            "severity": "pass",
+            "passed": true,
+            "criticalFlag": false,
+            "summary": "No secret, credential, or environment-dump tool is marked readOnlyHint: true.",
+            "affectedTools": []
+          },
+          {
+            "id": "ann.read_misannotated_destructive",
+            "pillar": "annotation_hygiene",
+            "title": "Read-verb tools not marked destructive",
+            "pointsAwarded": 6,
+            "pointsMax": 6,
+            "severity": "pass",
+            "passed": true,
+            "criticalFlag": false,
+            "summary": "No read-verb tools are mis-annotated with destructiveHint: true.",
+            "affectedTools": []
+          },
+          {
+            "id": "ann.write_misannotated_readonly",
+            "pillar": "annotation_hygiene",
+            "title": "Mutating tools not marked read-only",
+            "pointsAwarded": 4,
+            "pointsMax": 4,
+            "severity": "pass",
+            "passed": true,
+            "criticalFlag": false,
+            "summary": "No mutating or destructive tools are mis-annotated with readOnlyHint: true.",
+            "affectedTools": []
+          },
+          {
+            "id": "ann.spec_completeness",
+            "pillar": "annotation_hygiene",
+            "title": "Complete MCP ToolAnnotations metadata",
+            "pointsAwarded": 0,
+            "pointsMax": 2,
+            "severity": "warn",
+            "passed": false,
+            "criticalFlag": false,
+            "summary": "Populate explicit destructiveHint on write tools and idempotentHint or openWorldHint on at least 50% of tools.",
+            "affectedTools": [
+              "tavily_search",
+              "tavily_extract",
+              "tavily_crawl",
+              "tavily_map",
+              "tavily_research"
+            ],
+            "remediation": "Set destructiveHint: false explicitly on non-destructive writes, omit or set destructiveHint: false on read-only tools, and populate idempotentHint or openWorldHint."
+          }
+        ]
+      },
+      {
+        "id": "context_efficiency",
+        "label": "Context Efficiency",
+        "pointsAwarded": 24,
+        "pointsMax": 25,
+        "percentage": 96,
+        "evaluated": true,
+        "checks": [
+          {
+            "id": "ctx.total_tokens",
+            "pillar": "context_efficiency",
+            "title": "Total tools/list context token footprint",
+            "pointsAwarded": 12,
+            "pointsMax": 12,
+            "severity": "pass",
+            "passed": true,
+            "criticalFlag": false,
+            "summary": "Compact tool surface: 1,923 estimated tokens across 5 tools.",
+            "affectedTools": []
+          },
+          {
+            "id": "ctx.max_single_tool",
+            "pillar": "context_efficiency",
+            "title": "Largest single tool schema size",
+            "pointsAwarded": 4,
+            "pointsMax": 5,
+            "severity": "warn",
+            "passed": false,
+            "criticalFlag": false,
+            "summary": "Largest tool tavily_search consumes 723 tokens (target <= 500 tokens).",
+            "affectedTools": [
+              "tavily_search"
+            ],
+            "remediation": "Split monolithic parameter schemas into narrower tools and remove repetitive inline enum essays from property descriptions."
+          },
+          {
+            "id": "ctx.tool_count",
+            "pillar": "context_efficiency",
+            "title": "Total exposed tool count",
+            "pointsAwarded": 5,
+            "pointsMax": 5,
+            "severity": "pass",
+            "passed": true,
+            "criticalFlag": false,
+            "summary": "Focused surface with 5 exposed tools (<= 15).",
+            "affectedTools": []
+          },
+          {
+            "id": "ctx.meta_and_bloat",
+            "pillar": "context_efficiency",
+            "title": "Vendor _meta overhead and description brevity",
+            "pointsAwarded": 3,
+            "pointsMax": 3,
+            "severity": "pass",
+            "passed": true,
+            "criticalFlag": false,
+            "summary": "Low overhead: _meta is 0% of bytes (< 5%) and median description is 101 chars (<= 400).",
+            "affectedTools": []
+          }
+        ]
+      },
+      {
+        "id": "scopeability",
+        "label": "Scopeability & Schema Safety",
+        "pointsAwarded": 20,
+        "pointsMax": 25,
+        "percentage": 80,
+        "evaluated": true,
+        "checks": [
+          {
+            "id": "scope.read_write_separation",
+            "pillar": "scopeability",
+            "title": "Read/write separation and focused mutation tools",
+            "pointsAwarded": 3,
+            "pointsMax": 7,
+            "severity": "fail",
+            "passed": false,
+            "criticalFlag": false,
+            "summary": "1 combined upsert or wide-surface write tool(s) (tavily_search) complicate least-privilege scoping. Server exposes 5 write tools with 0 effective read-only tools.",
+            "affectedTools": [
+              "tavily_search"
+            ],
+            "remediation": "Split combined save_*/upsert_*/manage_* tools into separate create and update actions, and annotate read tools so read-only profiles work without granting write access."
+          },
+          {
+            "id": "scope.unbounded_exec_tools",
+            "pillar": "scopeability",
+            "title": "SQL and arbitrary code execution containment",
+            "pointsAwarded": 6,
+            "pointsMax": 6,
+            "severity": "pass",
+            "passed": true,
+            "criticalFlag": false,
+            "summary": "No unbounded SQL or arbitrary shell/code execution tools exposed.",
+            "affectedTools": []
+          },
+          {
+            "id": "scope.schema_strictness",
+            "pillar": "scopeability",
+            "title": "Typed inputSchema and required resource scope on writes",
+            "pointsAwarded": 6,
+            "pointsMax": 6,
+            "severity": "pass",
+            "passed": true,
+            "criticalFlag": false,
+            "summary": "All tools declare typed object schemas and write tools require explicit resource-scope parameters.",
+            "affectedTools": []
+          },
+          {
+            "id": "scope.param_consistency",
+            "pillar": "scopeability",
+            "title": "Parameter naming consistency across tools",
+            "pointsAwarded": 3,
+            "pointsMax": 3,
+            "severity": "pass",
+            "passed": true,
+            "criticalFlag": false,
+            "summary": "Consistent parameter naming across tools for shared resource identifiers.",
+            "affectedTools": []
+          },
+          {
+            "id": "scope.descriptions_and_output",
+            "pillar": "scopeability",
+            "title": "Tool descriptions and structured title/outputSchema",
+            "pointsAwarded": 2,
+            "pointsMax": 3,
+            "severity": "info",
+            "passed": false,
+            "criticalFlag": false,
+            "summary": "All tools have descriptions, but only 0/5 expose MCP title or outputSchema (< 50%).",
+            "affectedTools": [],
+            "remediation": "Add concise descriptions (>= 10 chars) to every tool and expose MCP title or outputSchema metadata."
+          }
+        ]
+      },
+      {
+        "id": "auth_transport",
+        "label": "Auth, Transport & Operational Safety",
+        "pointsAwarded": 20,
+        "pointsMax": 20,
+        "percentage": 100,
+        "evaluated": true,
+        "checks": [
+          {
+            "id": "ops.cold_start_latency",
+            "pillar": "auth_transport",
+            "title": "Stdio cold-start connect and tools/list latency",
+            "pointsAwarded": 8,
+            "pointsMax": 8,
+            "severity": "pass",
+            "passed": true,
+            "criticalFlag": false,
+            "summary": "Cold-start connect + tools/list completed in 352 ms (target <= 2,500 ms).",
+            "affectedTools": []
+          },
+          {
+            "id": "ops.secret_env_hygiene",
+            "pillar": "auth_transport",
+            "title": "Environment variable secret hygiene (no secrets in argv)",
+            "pointsAwarded": 6,
+            "pointsMax": 6,
+            "severity": "pass",
+            "passed": true,
+            "criticalFlag": false,
+            "summary": "Zero secrets or credential flags detected in process CLI argv.",
+            "affectedTools": []
+          },
+          {
+            "id": "ops.unauthenticated_listing",
+            "pillar": "auth_transport",
+            "title": "Tool discovery behavior without live credentials",
+            "pointsAwarded": 3,
+            "pointsMax": 3,
+            "severity": "pass",
+            "passed": true,
+            "criticalFlag": false,
+            "summary": "tools/list succeeds cleanly without requiring live upstream credentials.",
+            "affectedTools": []
+          },
+          {
+            "id": "ops.clean_shutdown",
+            "pillar": "auth_transport",
+            "title": "Clean process shutdown on transport close",
+            "pointsAwarded": 3,
+            "pointsMax": 3,
+            "severity": "pass",
+            "passed": true,
+            "criticalFlag": false,
+            "summary": "Stdio process terminated cleanly within 2,000 ms of transport close.",
+            "affectedTools": []
+          }
+        ]
+      }
+    ],
+    "checks": [
+      {
+        "id": "ann.coverage",
+        "pillar": "annotation_hygiene",
+        "title": "ToolAnnotations readOnlyHint coverage",
+        "pointsAwarded": 0,
+        "pointsMax": 10,
+        "severity": "fail",
+        "passed": false,
+        "criticalFlag": false,
+        "summary": "Omits ToolAnnotations on all 5 tools, causing fail-closed routers to classify every tool as write.",
+        "affectedTools": [
+          "tavily_search",
+          "tavily_extract",
+          "tavily_crawl",
+          "tavily_map",
+          "tavily_research"
+        ],
+        "remediation": "Set explicit MCP ToolAnnotations (readOnlyHint and destructiveHint booleans) on every tool so policy routers can separate reads from writes without guesswork.",
+        "fixSnippet": "{\n  \"name\": \"tavily_search\",\n  \"annotations\": {\n    \"readOnlyHint\": true,\n    \"destructiveHint\": false,\n    \"idempotentHint\": true\n  }\n}"
+      },
+      {
+        "id": "ann.secret_read_safety",
+        "pillar": "annotation_hygiene",
+        "title": "Secret/environment read tool safety",
+        "pointsAwarded": 8,
+        "pointsMax": 8,
+        "severity": "pass",
+        "passed": true,
+        "criticalFlag": false,
+        "summary": "No secret, credential, or environment-dump tool is marked readOnlyHint: true.",
+        "affectedTools": []
+      },
+      {
+        "id": "ann.read_misannotated_destructive",
+        "pillar": "annotation_hygiene",
+        "title": "Read-verb tools not marked destructive",
+        "pointsAwarded": 6,
+        "pointsMax": 6,
+        "severity": "pass",
+        "passed": true,
+        "criticalFlag": false,
+        "summary": "No read-verb tools are mis-annotated with destructiveHint: true.",
+        "affectedTools": []
+      },
+      {
+        "id": "ann.write_misannotated_readonly",
+        "pillar": "annotation_hygiene",
+        "title": "Mutating tools not marked read-only",
+        "pointsAwarded": 4,
+        "pointsMax": 4,
+        "severity": "pass",
+        "passed": true,
+        "criticalFlag": false,
+        "summary": "No mutating or destructive tools are mis-annotated with readOnlyHint: true.",
+        "affectedTools": []
+      },
+      {
+        "id": "ann.spec_completeness",
+        "pillar": "annotation_hygiene",
+        "title": "Complete MCP ToolAnnotations metadata",
+        "pointsAwarded": 0,
+        "pointsMax": 2,
+        "severity": "warn",
+        "passed": false,
+        "criticalFlag": false,
+        "summary": "Populate explicit destructiveHint on write tools and idempotentHint or openWorldHint on at least 50% of tools.",
+        "affectedTools": [
+          "tavily_search",
+          "tavily_extract",
+          "tavily_crawl",
+          "tavily_map",
+          "tavily_research"
+        ],
+        "remediation": "Set destructiveHint: false explicitly on non-destructive writes, omit or set destructiveHint: false on read-only tools, and populate idempotentHint or openWorldHint."
+      },
+      {
+        "id": "ctx.total_tokens",
+        "pillar": "context_efficiency",
+        "title": "Total tools/list context token footprint",
+        "pointsAwarded": 12,
+        "pointsMax": 12,
+        "severity": "pass",
+        "passed": true,
+        "criticalFlag": false,
+        "summary": "Compact tool surface: 1,923 estimated tokens across 5 tools.",
+        "affectedTools": []
+      },
+      {
+        "id": "ctx.max_single_tool",
+        "pillar": "context_efficiency",
+        "title": "Largest single tool schema size",
+        "pointsAwarded": 4,
+        "pointsMax": 5,
+        "severity": "warn",
+        "passed": false,
+        "criticalFlag": false,
+        "summary": "Largest tool tavily_search consumes 723 tokens (target <= 500 tokens).",
+        "affectedTools": [
+          "tavily_search"
+        ],
+        "remediation": "Split monolithic parameter schemas into narrower tools and remove repetitive inline enum essays from property descriptions."
+      },
+      {
+        "id": "ctx.tool_count",
+        "pillar": "context_efficiency",
+        "title": "Total exposed tool count",
+        "pointsAwarded": 5,
+        "pointsMax": 5,
+        "severity": "pass",
+        "passed": true,
+        "criticalFlag": false,
+        "summary": "Focused surface with 5 exposed tools (<= 15).",
+        "affectedTools": []
+      },
+      {
+        "id": "ctx.meta_and_bloat",
+        "pillar": "context_efficiency",
+        "title": "Vendor _meta overhead and description brevity",
+        "pointsAwarded": 3,
+        "pointsMax": 3,
+        "severity": "pass",
+        "passed": true,
+        "criticalFlag": false,
+        "summary": "Low overhead: _meta is 0% of bytes (< 5%) and median description is 101 chars (<= 400).",
+        "affectedTools": []
+      },
+      {
+        "id": "scope.read_write_separation",
+        "pillar": "scopeability",
+        "title": "Read/write separation and focused mutation tools",
+        "pointsAwarded": 3,
+        "pointsMax": 7,
+        "severity": "fail",
+        "passed": false,
+        "criticalFlag": false,
+        "summary": "1 combined upsert or wide-surface write tool(s) (tavily_search) complicate least-privilege scoping. Server exposes 5 write tools with 0 effective read-only tools.",
+        "affectedTools": [
+          "tavily_search"
+        ],
+        "remediation": "Split combined save_*/upsert_*/manage_* tools into separate create and update actions, and annotate read tools so read-only profiles work without granting write access."
+      },
+      {
+        "id": "scope.unbounded_exec_tools",
+        "pillar": "scopeability",
+        "title": "SQL and arbitrary code execution containment",
+        "pointsAwarded": 6,
+        "pointsMax": 6,
+        "severity": "pass",
+        "passed": true,
+        "criticalFlag": false,
+        "summary": "No unbounded SQL or arbitrary shell/code execution tools exposed.",
+        "affectedTools": []
+      },
+      {
+        "id": "scope.schema_strictness",
+        "pillar": "scopeability",
+        "title": "Typed inputSchema and required resource scope on writes",
+        "pointsAwarded": 6,
+        "pointsMax": 6,
+        "severity": "pass",
+        "passed": true,
+        "criticalFlag": false,
+        "summary": "All tools declare typed object schemas and write tools require explicit resource-scope parameters.",
+        "affectedTools": []
+      },
+      {
+        "id": "scope.param_consistency",
+        "pillar": "scopeability",
+        "title": "Parameter naming consistency across tools",
+        "pointsAwarded": 3,
+        "pointsMax": 3,
+        "severity": "pass",
+        "passed": true,
+        "criticalFlag": false,
+        "summary": "Consistent parameter naming across tools for shared resource identifiers.",
+        "affectedTools": []
+      },
+      {
+        "id": "scope.descriptions_and_output",
+        "pillar": "scopeability",
+        "title": "Tool descriptions and structured title/outputSchema",
+        "pointsAwarded": 2,
+        "pointsMax": 3,
+        "severity": "info",
+        "passed": false,
+        "criticalFlag": false,
+        "summary": "All tools have descriptions, but only 0/5 expose MCP title or outputSchema (< 50%).",
+        "affectedTools": [],
+        "remediation": "Add concise descriptions (>= 10 chars) to every tool and expose MCP title or outputSchema metadata."
+      },
+      {
+        "id": "ops.cold_start_latency",
+        "pillar": "auth_transport",
+        "title": "Stdio cold-start connect and tools/list latency",
+        "pointsAwarded": 8,
+        "pointsMax": 8,
+        "severity": "pass",
+        "passed": true,
+        "criticalFlag": false,
+        "summary": "Cold-start connect + tools/list completed in 352 ms (target <= 2,500 ms).",
+        "affectedTools": []
+      },
+      {
+        "id": "ops.secret_env_hygiene",
+        "pillar": "auth_transport",
+        "title": "Environment variable secret hygiene (no secrets in argv)",
+        "pointsAwarded": 6,
+        "pointsMax": 6,
+        "severity": "pass",
+        "passed": true,
+        "criticalFlag": false,
+        "summary": "Zero secrets or credential flags detected in process CLI argv.",
+        "affectedTools": []
+      },
+      {
+        "id": "ops.unauthenticated_listing",
+        "pillar": "auth_transport",
+        "title": "Tool discovery behavior without live credentials",
+        "pointsAwarded": 3,
+        "pointsMax": 3,
+        "severity": "pass",
+        "passed": true,
+        "criticalFlag": false,
+        "summary": "tools/list succeeds cleanly without requiring live upstream credentials.",
+        "affectedTools": []
+      },
+      {
+        "id": "ops.clean_shutdown",
+        "pillar": "auth_transport",
+        "title": "Clean process shutdown on transport close",
+        "pointsAwarded": 3,
+        "pointsMax": 3,
+        "severity": "pass",
+        "passed": true,
+        "criticalFlag": false,
+        "summary": "Stdio process terminated cleanly within 2,000 ms of transport close.",
+        "affectedTools": []
+      }
+    ],
+    "tools": [
+      {
+        "name": "tavily_search",
+        "title": null,
+        "descriptionLength": 145,
+        "estimatedTokens": 723,
+        "hasAnnotations": false,
+        "rawReadOnlyHint": null,
+        "rawDestructiveHint": null,
+        "rawIdempotentHint": null,
+        "rawOpenWorldHint": null,
+        "effectiveAccessClass": "write",
+        "heuristicAccessClass": "write",
+        "capabilityKind": "standard",
+        "sqlArgPath": null,
+        "databaseArgPath": null,
+        "propertyCount": 15,
+        "requiredCount": 1,
+        "metaBytes": 0,
+        "flags": [
+          "missing_annotations",
+          "god_upsert_tool"
+        ]
+      },
+      {
+        "name": "tavily_extract",
+        "title": null,
+        "descriptionLength": 79,
+        "estimatedTokens": 209,
+        "hasAnnotations": false,
+        "rawReadOnlyHint": null,
+        "rawDestructiveHint": null,
+        "rawIdempotentHint": null,
+        "rawOpenWorldHint": null,
+        "effectiveAccessClass": "write",
+        "heuristicAccessClass": "write",
+        "capabilityKind": "standard",
+        "sqlArgPath": null,
+        "databaseArgPath": null,
+        "propertyCount": 6,
+        "requiredCount": 1,
+        "metaBytes": 0,
+        "flags": [
+          "missing_annotations"
+        ]
+      },
+      {
+        "name": "tavily_crawl",
+        "title": null,
+        "descriptionLength": 101,
+        "estimatedTokens": 484,
+        "hasAnnotations": false,
+        "rawReadOnlyHint": null,
+        "rawDestructiveHint": null,
+        "rawIdempotentHint": null,
+        "rawOpenWorldHint": null,
+        "effectiveAccessClass": "write",
+        "heuristicAccessClass": "write",
+        "capabilityKind": "standard",
+        "sqlArgPath": null,
+        "databaseArgPath": null,
+        "propertyCount": 11,
+        "requiredCount": 1,
+        "metaBytes": 0,
+        "flags": [
+          "missing_annotations"
+        ]
+      },
+      {
+        "name": "tavily_map",
+        "title": null,
+        "descriptionLength": 83,
+        "estimatedTokens": 319,
+        "hasAnnotations": false,
+        "rawReadOnlyHint": null,
+        "rawDestructiveHint": null,
+        "rawIdempotentHint": null,
+        "rawOpenWorldHint": null,
+        "effectiveAccessClass": "write",
+        "heuristicAccessClass": "write",
+        "capabilityKind": "standard",
+        "sqlArgPath": null,
+        "databaseArgPath": null,
+        "propertyCount": 8,
+        "requiredCount": 1,
+        "metaBytes": 0,
+        "flags": [
+          "missing_annotations"
+        ]
+      },
+      {
+        "name": "tavily_research",
+        "title": null,
+        "descriptionLength": 269,
+        "estimatedTokens": 188,
+        "hasAnnotations": false,
+        "rawReadOnlyHint": null,
+        "rawDestructiveHint": null,
+        "rawIdempotentHint": null,
+        "rawOpenWorldHint": null,
+        "effectiveAccessClass": "write",
+        "heuristicAccessClass": "write",
+        "capabilityKind": "standard",
+        "sqlArgPath": null,
+        "databaseArgPath": null,
+        "propertyCount": 2,
+        "requiredCount": 1,
+        "metaBytes": 0,
+        "flags": [
+          "missing_annotations"
+        ]
+      }
+    ],
+    "probeSummary": {
+      "transport": "stdio",
+      "latencyMs": 352,
+      "cleanShutdown": true
+    }
+  },
+  "labFieldNotes": []
+}

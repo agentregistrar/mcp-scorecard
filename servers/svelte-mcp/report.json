@@ -1,0 +1,675 @@
+{
+  "schemaVersion": 1,
+  "slug": "svelte-mcp",
+  "name": "Svelte MCP",
+  "vendor": "Svelte",
+  "category": "Docs and knowledge base",
+  "transport": "stdio",
+  "version": "0.0.1",
+  "repoUrl": "https://github.com/sveltejs/mcp",
+  "endpoint": null,
+  "packageName": "@sveltejs/mcp",
+  "testedAt": "2026-12-08",
+  "yamlSource": "auto-generated",
+  "addCommand": "npx @agentregistrar/cli targets add svelte-mcp --stdio \"npx -y @sveltejs/mcp\"",
+  "reproduceCommand": "npx @agentregistrar/cli score --stdio \"npx -y @sveltejs/mcp\"",
+  "report": {
+    "rubricVersion": "1.0",
+    "mode": "full",
+    "serverName": "Svelte MCP",
+    "slug": "svelte-mcp",
+    "version": "0.0.1",
+    "transport": "stdio",
+    "testedAt": "2026-12-08",
+    "score": 89,
+    "rawPointsAwarded": 89,
+    "rawPointsMax": 100,
+    "grade": "A-",
+    "uncappedGrade": "A-",
+    "gradeColor": "#3ee082",
+    "hardCapped": false,
+    "criticalReasons": [],
+    "headlineFinding": "Largest tool list-sections consumes 1,641 tokens (target <= 500 tokens).",
+    "topIssues": [
+      "Largest tool list-sections consumes 1,641 tokens (target <= 500 tokens).",
+      "Raw tools/list consumes 6,245 estimated tokens across 4 tools (target <= 3,000 tokens).",
+      "Overhead detected: _meta is 0.2% of payload bytes; median description is 580 chars (target < 5% _meta and <= 400 chars)."
+    ],
+    "metrics": {
+      "totalTools": 4,
+      "annotatedTools": 4,
+      "annotationCoveragePct": 100,
+      "effectiveReadTools": 4,
+      "effectiveWriteTools": 0,
+      "sqlTools": 0,
+      "execTools": 0,
+      "secretReadFlaggedTools": 0,
+      "misannotatedReadTools": 0,
+      "misannotatedWriteTools": 0,
+      "totalTokens": 6245,
+      "maxSingleToolTokens": 1641,
+      "maxSingleToolName": "list-sections",
+      "medianDescriptionChars": 580,
+      "metaBytesPct": 0.2,
+      "driftingParamFamilies": []
+    },
+    "projectedSavings": {
+      "rawTools": 4,
+      "scopedTools": 4,
+      "rawTokens": 6245,
+      "scopedTokens": 6245,
+      "savedTokens": 0,
+      "savingsPercent": 0,
+      "posture": "read_only_baseline"
+    },
+    "pillars": [
+      {
+        "id": "annotation_hygiene",
+        "label": "Annotation Hygiene",
+        "pointsAwarded": 30,
+        "pointsMax": 30,
+        "percentage": 100,
+        "evaluated": true,
+        "checks": [
+          {
+            "id": "ann.coverage",
+            "pillar": "annotation_hygiene",
+            "title": "ToolAnnotations readOnlyHint coverage",
+            "pointsAwarded": 10,
+            "pointsMax": 10,
+            "severity": "pass",
+            "passed": true,
+            "criticalFlag": false,
+            "summary": "All 4 tools define explicit annotations.readOnlyHint booleans.",
+            "affectedTools": []
+          },
+          {
+            "id": "ann.secret_read_safety",
+            "pillar": "annotation_hygiene",
+            "title": "Secret/environment read tool safety",
+            "pointsAwarded": 8,
+            "pointsMax": 8,
+            "severity": "pass",
+            "passed": true,
+            "criticalFlag": false,
+            "summary": "No secret, credential, or environment-dump tool is marked readOnlyHint: true.",
+            "affectedTools": []
+          },
+          {
+            "id": "ann.read_misannotated_destructive",
+            "pillar": "annotation_hygiene",
+            "title": "Read-verb tools not marked destructive",
+            "pointsAwarded": 6,
+            "pointsMax": 6,
+            "severity": "pass",
+            "passed": true,
+            "criticalFlag": false,
+            "summary": "No read-verb tools are mis-annotated with destructiveHint: true.",
+            "affectedTools": []
+          },
+          {
+            "id": "ann.write_misannotated_readonly",
+            "pillar": "annotation_hygiene",
+            "title": "Mutating tools not marked read-only",
+            "pointsAwarded": 4,
+            "pointsMax": 4,
+            "severity": "pass",
+            "passed": true,
+            "criticalFlag": false,
+            "summary": "No mutating or destructive tools are mis-annotated with readOnlyHint: true.",
+            "affectedTools": []
+          },
+          {
+            "id": "ann.spec_completeness",
+            "pillar": "annotation_hygiene",
+            "title": "Complete MCP ToolAnnotations metadata",
+            "pointsAwarded": 2,
+            "pointsMax": 2,
+            "severity": "pass",
+            "passed": true,
+            "criticalFlag": false,
+            "summary": "Non-read tools set destructiveHint explicitly, read-only tools avoid redundant destructiveHint: true, and idempotentHint/openWorldHint metadata is populated.",
+            "affectedTools": []
+          }
+        ]
+      },
+      {
+        "id": "context_efficiency",
+        "label": "Context Efficiency",
+        "pointsAwarded": 14,
+        "pointsMax": 25,
+        "percentage": 56,
+        "evaluated": true,
+        "checks": [
+          {
+            "id": "ctx.total_tokens",
+            "pillar": "context_efficiency",
+            "title": "Total tools/list context token footprint",
+            "pointsAwarded": 7,
+            "pointsMax": 12,
+            "severity": "warn",
+            "passed": false,
+            "criticalFlag": false,
+            "summary": "Raw tools/list consumes 6,245 estimated tokens across 4 tools (target <= 3,000 tokens).",
+            "affectedTools": [
+              "list-sections",
+              "svelte-autofixer",
+              "playground-link",
+              "get-documentation"
+            ],
+            "remediation": "Offer scoped toolsets or feature flags to trim default tools/list size, tighten verbose descriptions, and split mega-schemas into focused tools."
+          },
+          {
+            "id": "ctx.max_single_tool",
+            "pillar": "context_efficiency",
+            "title": "Largest single tool schema size",
+            "pointsAwarded": 0,
+            "pointsMax": 5,
+            "severity": "fail",
+            "passed": false,
+            "criticalFlag": false,
+            "summary": "Largest tool list-sections consumes 1,641 tokens (target <= 500 tokens).",
+            "affectedTools": [
+              "list-sections",
+              "svelte-autofixer",
+              "playground-link",
+              "get-documentation"
+            ],
+            "remediation": "Split monolithic parameter schemas into narrower tools and remove repetitive inline enum essays from property descriptions."
+          },
+          {
+            "id": "ctx.tool_count",
+            "pillar": "context_efficiency",
+            "title": "Total exposed tool count",
+            "pointsAwarded": 5,
+            "pointsMax": 5,
+            "severity": "pass",
+            "passed": true,
+            "criticalFlag": false,
+            "summary": "Focused surface with 4 exposed tools (<= 15).",
+            "affectedTools": []
+          },
+          {
+            "id": "ctx.meta_and_bloat",
+            "pillar": "context_efficiency",
+            "title": "Vendor _meta overhead and description brevity",
+            "pointsAwarded": 2,
+            "pointsMax": 3,
+            "severity": "warn",
+            "passed": false,
+            "criticalFlag": false,
+            "summary": "Overhead detected: _meta is 0.2% of payload bytes; median description is 580 chars (target < 5% _meta and <= 400 chars).",
+            "affectedTools": [
+              "get-documentation",
+              "list-sections",
+              "playground-link"
+            ],
+            "remediation": "Keep tool descriptions concise (<= 400 chars median) and move bulky vendor _meta blobs out of tools/list responses."
+          }
+        ]
+      },
+      {
+        "id": "scopeability",
+        "label": "Scopeability & Schema Safety",
+        "pointsAwarded": 25,
+        "pointsMax": 25,
+        "percentage": 100,
+        "evaluated": true,
+        "checks": [
+          {
+            "id": "scope.read_write_separation",
+            "pillar": "scopeability",
+            "title": "Read/write separation and focused mutation tools",
+            "pointsAwarded": 7,
+            "pointsMax": 7,
+            "severity": "pass",
+            "passed": true,
+            "criticalFlag": false,
+            "summary": "Clean separation between read tools and focused write tools.",
+            "affectedTools": []
+          },
+          {
+            "id": "scope.unbounded_exec_tools",
+            "pillar": "scopeability",
+            "title": "SQL and arbitrary code execution containment",
+            "pointsAwarded": 6,
+            "pointsMax": 6,
+            "severity": "pass",
+            "passed": true,
+            "criticalFlag": false,
+            "summary": "No unbounded SQL or arbitrary shell/code execution tools exposed.",
+            "affectedTools": []
+          },
+          {
+            "id": "scope.schema_strictness",
+            "pillar": "scopeability",
+            "title": "Typed inputSchema and required resource scope on writes",
+            "pointsAwarded": 6,
+            "pointsMax": 6,
+            "severity": "pass",
+            "passed": true,
+            "criticalFlag": false,
+            "summary": "All tools declare typed object schemas and write tools require explicit resource-scope parameters.",
+            "affectedTools": []
+          },
+          {
+            "id": "scope.param_consistency",
+            "pillar": "scopeability",
+            "title": "Parameter naming consistency across tools",
+            "pointsAwarded": 3,
+            "pointsMax": 3,
+            "severity": "pass",
+            "passed": true,
+            "criticalFlag": false,
+            "summary": "Consistent parameter naming across tools for shared resource identifiers.",
+            "affectedTools": []
+          },
+          {
+            "id": "scope.descriptions_and_output",
+            "pillar": "scopeability",
+            "title": "Tool descriptions and structured title/outputSchema",
+            "pointsAwarded": 3,
+            "pointsMax": 3,
+            "severity": "pass",
+            "passed": true,
+            "criticalFlag": false,
+            "summary": "All 4 tools have clear descriptions and 4/4 expose title or outputSchema.",
+            "affectedTools": []
+          }
+        ]
+      },
+      {
+        "id": "auth_transport",
+        "label": "Auth, Transport & Operational Safety",
+        "pointsAwarded": 20,
+        "pointsMax": 20,
+        "percentage": 100,
+        "evaluated": true,
+        "checks": [
+          {
+            "id": "ops.cold_start_latency",
+            "pillar": "auth_transport",
+            "title": "Stdio cold-start connect and tools/list latency",
+            "pointsAwarded": 8,
+            "pointsMax": 8,
+            "severity": "pass",
+            "passed": true,
+            "criticalFlag": false,
+            "summary": "Cold-start connect + tools/list completed in 665 ms (target <= 2,500 ms).",
+            "affectedTools": []
+          },
+          {
+            "id": "ops.secret_env_hygiene",
+            "pillar": "auth_transport",
+            "title": "Environment variable secret hygiene (no secrets in argv)",
+            "pointsAwarded": 6,
+            "pointsMax": 6,
+            "severity": "pass",
+            "passed": true,
+            "criticalFlag": false,
+            "summary": "Zero secrets or credential flags detected in process CLI argv.",
+            "affectedTools": []
+          },
+          {
+            "id": "ops.unauthenticated_listing",
+            "pillar": "auth_transport",
+            "title": "Tool discovery behavior without live credentials",
+            "pointsAwarded": 3,
+            "pointsMax": 3,
+            "severity": "pass",
+            "passed": true,
+            "criticalFlag": false,
+            "summary": "tools/list succeeds cleanly without requiring live upstream credentials.",
+            "affectedTools": []
+          },
+          {
+            "id": "ops.clean_shutdown",
+            "pillar": "auth_transport",
+            "title": "Clean process shutdown on transport close",
+            "pointsAwarded": 3,
+            "pointsMax": 3,
+            "severity": "pass",
+            "passed": true,
+            "criticalFlag": false,
+            "summary": "Stdio process terminated cleanly within 2,000 ms of transport close.",
+            "affectedTools": []
+          }
+        ]
+      }
+    ],
+    "checks": [
+      {
+        "id": "ann.coverage",
+        "pillar": "annotation_hygiene",
+        "title": "ToolAnnotations readOnlyHint coverage",
+        "pointsAwarded": 10,
+        "pointsMax": 10,
+        "severity": "pass",
+        "passed": true,
+        "criticalFlag": false,
+        "summary": "All 4 tools define explicit annotations.readOnlyHint booleans.",
+        "affectedTools": []
+      },
+      {
+        "id": "ann.secret_read_safety",
+        "pillar": "annotation_hygiene",
+        "title": "Secret/environment read tool safety",
+        "pointsAwarded": 8,
+        "pointsMax": 8,
+        "severity": "pass",
+        "passed": true,
+        "criticalFlag": false,
+        "summary": "No secret, credential, or environment-dump tool is marked readOnlyHint: true.",
+        "affectedTools": []
+      },
+      {
+        "id": "ann.read_misannotated_destructive",
+        "pillar": "annotation_hygiene",
+        "title": "Read-verb tools not marked destructive",
+        "pointsAwarded": 6,
+        "pointsMax": 6,
+        "severity": "pass",
+        "passed": true,
+        "criticalFlag": false,
+        "summary": "No read-verb tools are mis-annotated with destructiveHint: true.",
+        "affectedTools": []
+      },
+      {
+        "id": "ann.write_misannotated_readonly",
+        "pillar": "annotation_hygiene",
+        "title": "Mutating tools not marked read-only",
+        "pointsAwarded": 4,
+        "pointsMax": 4,
+        "severity": "pass",
+        "passed": true,
+        "criticalFlag": false,
+        "summary": "No mutating or destructive tools are mis-annotated with readOnlyHint: true.",
+        "affectedTools": []
+      },
+      {
+        "id": "ann.spec_completeness",
+        "pillar": "annotation_hygiene",
+        "title": "Complete MCP ToolAnnotations metadata",
+        "pointsAwarded": 2,
+        "pointsMax": 2,
+        "severity": "pass",
+        "passed": true,
+        "criticalFlag": false,
+        "summary": "Non-read tools set destructiveHint explicitly, read-only tools avoid redundant destructiveHint: true, and idempotentHint/openWorldHint metadata is populated.",
+        "affectedTools": []
+      },
+      {
+        "id": "ctx.total_tokens",
+        "pillar": "context_efficiency",
+        "title": "Total tools/list context token footprint",
+        "pointsAwarded": 7,
+        "pointsMax": 12,
+        "severity": "warn",
+        "passed": false,
+        "criticalFlag": false,
+        "summary": "Raw tools/list consumes 6,245 estimated tokens across 4 tools (target <= 3,000 tokens).",
+        "affectedTools": [
+          "list-sections",
+          "svelte-autofixer",
+          "playground-link",
+          "get-documentation"
+        ],
+        "remediation": "Offer scoped toolsets or feature flags to trim default tools/list size, tighten verbose descriptions, and split mega-schemas into focused tools."
+      },
+      {
+        "id": "ctx.max_single_tool",
+        "pillar": "context_efficiency",
+        "title": "Largest single tool schema size",
+        "pointsAwarded": 0,
+        "pointsMax": 5,
+        "severity": "fail",
+        "passed": false,
+        "criticalFlag": false,
+        "summary": "Largest tool list-sections consumes 1,641 tokens (target <= 500 tokens).",
+        "affectedTools": [
+          "list-sections",
+          "svelte-autofixer",
+          "playground-link",
+          "get-documentation"
+        ],
+        "remediation": "Split monolithic parameter schemas into narrower tools and remove repetitive inline enum essays from property descriptions."
+      },
+      {
+        "id": "ctx.tool_count",
+        "pillar": "context_efficiency",
+        "title": "Total exposed tool count",
+        "pointsAwarded": 5,
+        "pointsMax": 5,
+        "severity": "pass",
+        "passed": true,
+        "criticalFlag": false,
+        "summary": "Focused surface with 4 exposed tools (<= 15).",
+        "affectedTools": []
+      },
+      {
+        "id": "ctx.meta_and_bloat",
+        "pillar": "context_efficiency",
+        "title": "Vendor _meta overhead and description brevity",
+        "pointsAwarded": 2,
+        "pointsMax": 3,
+        "severity": "warn",
+        "passed": false,
+        "criticalFlag": false,
+        "summary": "Overhead detected: _meta is 0.2% of payload bytes; median description is 580 chars (target < 5% _meta and <= 400 chars).",
+        "affectedTools": [
+          "get-documentation",
+          "list-sections",
+          "playground-link"
+        ],
+        "remediation": "Keep tool descriptions concise (<= 400 chars median) and move bulky vendor _meta blobs out of tools/list responses."
+      },
+      {
+        "id": "scope.read_write_separation",
+        "pillar": "scopeability",
+        "title": "Read/write separation and focused mutation tools",
+        "pointsAwarded": 7,
+        "pointsMax": 7,
+        "severity": "pass",
+        "passed": true,
+        "criticalFlag": false,
+        "summary": "Clean separation between read tools and focused write tools.",
+        "affectedTools": []
+      },
+      {
+        "id": "scope.unbounded_exec_tools",
+        "pillar": "scopeability",
+        "title": "SQL and arbitrary code execution containment",
+        "pointsAwarded": 6,
+        "pointsMax": 6,
+        "severity": "pass",
+        "passed": true,
+        "criticalFlag": false,
+        "summary": "No unbounded SQL or arbitrary shell/code execution tools exposed.",
+        "affectedTools": []
+      },
+      {
+        "id": "scope.schema_strictness",
+        "pillar": "scopeability",
+        "title": "Typed inputSchema and required resource scope on writes",
+        "pointsAwarded": 6,
+        "pointsMax": 6,
+        "severity": "pass",
+        "passed": true,
+        "criticalFlag": false,
+        "summary": "All tools declare typed object schemas and write tools require explicit resource-scope parameters.",
+        "affectedTools": []
+      },
+      {
+        "id": "scope.param_consistency",
+        "pillar": "scopeability",
+        "title": "Parameter naming consistency across tools",
+        "pointsAwarded": 3,
+        "pointsMax": 3,
+        "severity": "pass",
+        "passed": true,
+        "criticalFlag": false,
+        "summary": "Consistent parameter naming across tools for shared resource identifiers.",
+        "affectedTools": []
+      },
+      {
+        "id": "scope.descriptions_and_output",
+        "pillar": "scopeability",
+        "title": "Tool descriptions and structured title/outputSchema",
+        "pointsAwarded": 3,
+        "pointsMax": 3,
+        "severity": "pass",
+        "passed": true,
+        "criticalFlag": false,
+        "summary": "All 4 tools have clear descriptions and 4/4 expose title or outputSchema.",
+        "affectedTools": []
+      },
+      {
+        "id": "ops.cold_start_latency",
+        "pillar": "auth_transport",
+        "title": "Stdio cold-start connect and tools/list latency",
+        "pointsAwarded": 8,
+        "pointsMax": 8,
+        "severity": "pass",
+        "passed": true,
+        "criticalFlag": false,
+        "summary": "Cold-start connect + tools/list completed in 665 ms (target <= 2,500 ms).",
+        "affectedTools": []
+      },
+      {
+        "id": "ops.secret_env_hygiene",
+        "pillar": "auth_transport",
+        "title": "Environment variable secret hygiene (no secrets in argv)",
+        "pointsAwarded": 6,
+        "pointsMax": 6,
+        "severity": "pass",
+        "passed": true,
+        "criticalFlag": false,
+        "summary": "Zero secrets or credential flags detected in process CLI argv.",
+        "affectedTools": []
+      },
+      {
+        "id": "ops.unauthenticated_listing",
+        "pillar": "auth_transport",
+        "title": "Tool discovery behavior without live credentials",
+        "pointsAwarded": 3,
+        "pointsMax": 3,
+        "severity": "pass",
+        "passed": true,
+        "criticalFlag": false,
+        "summary": "tools/list succeeds cleanly without requiring live upstream credentials.",
+        "affectedTools": []
+      },
+      {
+        "id": "ops.clean_shutdown",
+        "pillar": "auth_transport",
+        "title": "Clean process shutdown on transport close",
+        "pointsAwarded": 3,
+        "pointsMax": 3,
+        "severity": "pass",
+        "passed": true,
+        "criticalFlag": false,
+        "summary": "Stdio process terminated cleanly within 2,000 ms of transport close.",
+        "affectedTools": []
+      }
+    ],
+    "tools": [
+      {
+        "name": "get-documentation",
+        "title": "Retrieves full documentation content for Svelte 5 or SvelteKit sections. Supports flexible search by title (e.g., \"$state\", \"routing\") or file path (e.g., \"cli/overview\"). Can accept a single section name or an array of sections. Before running this, make sure to analyze the users query, as well as the output from list-sections (which should be called first). Then ask for ALL relevant sections the user might require. For example, if the user asks to build anything interactive, you will need to fetch all relevant runes, and so on. Before calling this tool, try to implement Svelte components using your own knowledge and the `svelte-autofixer` tool, since calling this tool is token intensive.",
+        "descriptionLength": 698,
+        "estimatedTokens": 1509,
+        "hasAnnotations": true,
+        "rawReadOnlyHint": true,
+        "rawDestructiveHint": false,
+        "rawIdempotentHint": null,
+        "rawOpenWorldHint": false,
+        "effectiveAccessClass": "read",
+        "heuristicAccessClass": "read",
+        "capabilityKind": "standard",
+        "sqlArgPath": null,
+        "databaseArgPath": null,
+        "propertyCount": 1,
+        "requiredCount": 1,
+        "metaBytes": 0,
+        "flags": [
+          "mega_schema",
+          "verbose_description"
+        ]
+      },
+      {
+        "name": "list-sections",
+        "title": "Lists all available Svelte 5 and SvelteKit documentation sections in a structured format. Each section includes a \"use_cases\" field that describes WHEN this documentation would be useful. You should carefully analyze the use_cases field to determine which sections are relevant for the user's query. The use_cases contain comma-separated keywords describing project types (e.g., \"e-commerce\", \"blog\"), features (e.g., \"authentication\", \"forms\"), components (e.g., \"slider\", \"modal\"), development stages (e.g., \"deployment\", \"testing\"), or \"always\" for fundamental concepts. Match these use_cases against the user's intent - for example, if building an e-commerce site, fetch sections with use_cases containing \"e-commerce\", \"product listings\", \"shopping cart\", etc. If building a slider, look for \"slider\", \"carousel\", \"animation\", etc. Returns sections as \"* title: [section_title], use_cases: [use_cases], path: [file_path]\". Always run list-sections FIRST for any Svelte query, then analyze ALL use_cases to identify relevant sections, and finally use get-documentation to fetch ALL relevant sections at once.",
+        "descriptionLength": 1112,
+        "estimatedTokens": 1641,
+        "hasAnnotations": true,
+        "rawReadOnlyHint": true,
+        "rawDestructiveHint": false,
+        "rawIdempotentHint": null,
+        "rawOpenWorldHint": false,
+        "effectiveAccessClass": "read",
+        "heuristicAccessClass": "read",
+        "capabilityKind": "standard",
+        "sqlArgPath": null,
+        "databaseArgPath": null,
+        "propertyCount": 0,
+        "requiredCount": 0,
+        "metaBytes": 0,
+        "flags": [
+          "mega_schema",
+          "verbose_description"
+        ]
+      },
+      {
+        "name": "playground-link",
+        "title": "Generates a Playground link given a Svelte code snippet. Once you have the final version of the code you want to send to the user, ALWAYS ask the user if it wants a playground link to allow it to quickly check the code in the playground before calling this tool. NEVER use this tool if you have written the component to a file in the user project. The playground accept multiple files so if are importing from other files just include them all at the root level.",
+        "descriptionLength": 462,
+        "estimatedTokens": 1544,
+        "hasAnnotations": true,
+        "rawReadOnlyHint": true,
+        "rawDestructiveHint": false,
+        "rawIdempotentHint": null,
+        "rawOpenWorldHint": false,
+        "effectiveAccessClass": "read",
+        "heuristicAccessClass": "write",
+        "capabilityKind": "standard",
+        "sqlArgPath": null,
+        "databaseArgPath": null,
+        "propertyCount": 3,
+        "requiredCount": 3,
+        "metaBytes": 52,
+        "flags": [
+          "mega_schema",
+          "verbose_description"
+        ]
+      },
+      {
+        "name": "svelte-autofixer",
+        "title": "Svelte Autofixer",
+        "descriptionLength": 203,
+        "estimatedTokens": 1551,
+        "hasAnnotations": true,
+        "rawReadOnlyHint": true,
+        "rawDestructiveHint": false,
+        "rawIdempotentHint": null,
+        "rawOpenWorldHint": false,
+        "effectiveAccessClass": "read",
+        "heuristicAccessClass": "write",
+        "capabilityKind": "standard",
+        "sqlArgPath": null,
+        "databaseArgPath": null,
+        "propertyCount": 4,
+        "requiredCount": 2,
+        "metaBytes": 0,
+        "flags": [
+          "mega_schema"
+        ]
+      }
+    ],
+    "probeSummary": {
+      "transport": "stdio",
+      "latencyMs": 665,
+      "cleanShutdown": true
+    }
+  },
+  "labFieldNotes": []
+}
