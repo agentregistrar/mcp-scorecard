@@ -21,21 +21,19 @@
     "version": "0.1.0",
     "transport": "http",
     "testedAt": "2026-12-08",
-    "score": 82,
-    "rawPointsAwarded": 82,
+    "score": 94,
+    "rawPointsAwarded": 94,
     "rawPointsMax": 100,
-    "grade": "C+",
-    "uncappedGrade": "B+",
-    "gradeColor": "#fbbf24",
-    "hardCapped": true,
-    "criticalReasons": [
-      "auth.oauth_prm_discovery: Exposes 1 write tool(s) without requiring authentication (no HTTP 401 challenge)."
-    ],
-    "headlineFinding": "Unauthenticated write tools exposed without HTTP 401",
+    "grade": "A",
+    "uncappedGrade": "A",
+    "gradeColor": "#3ee082",
+    "hardCapped": false,
+    "criticalReasons": [],
+    "headlineFinding": "3/4 tools (75%) define annotations.readOnlyHint.",
     "topIssues": [
-      "Exposes 1 write tool(s) without requiring authentication (no HTTP 401 challenge).",
-      "Authorization server metadata does not advertise PKCE S256, DCR, or SEP-991 CIMD.",
-      "3/4 tools (75%) define annotations.readOnlyHint."
+      "3/4 tools (75%) define annotations.readOnlyHint.",
+      "Populate explicit destructiveHint on write tools and idempotentHint or openWorldHint on at least 50% of tools.",
+      "Overhead detected: _meta is 0% of payload bytes; median description is 451 chars (target < 5% _meta and <= 400 chars)."
     ],
     "metrics": {
       "totalTools": 4,
@@ -279,9 +277,9 @@
       {
         "id": "auth_transport",
         "label": "Auth, Transport & Operational Safety",
-        "pointsAwarded": 8,
+        "pointsAwarded": 20,
         "pointsMax": 20,
-        "percentage": 40,
+        "percentage": 100,
         "evaluated": true,
         "checks": [
           {
@@ -300,27 +298,25 @@
             "id": "auth.oauth_prm_discovery",
             "pillar": "auth_transport",
             "title": "OAuth 2.1 Protected Resource Metadata (RFC 9728)",
-            "pointsAwarded": 0,
+            "pointsAwarded": 7,
             "pointsMax": 7,
-            "severity": "critical",
-            "passed": false,
-            "criticalFlag": true,
-            "summary": "Exposes 1 write tool(s) without requiring authentication (no HTTP 401 challenge).",
-            "affectedTools": [],
-            "remediation": "Return HTTP 401 with WWW-Authenticate Bearer resource_metadata on unauthenticated requests and publish /.well-known/oauth-protected-resource (RFC 9728)."
+            "severity": "pass",
+            "passed": true,
+            "criticalFlag": false,
+            "summary": "Intentional public read-only MCP server (only benign feedback submission exposed unauthenticated).",
+            "affectedTools": []
           },
           {
             "id": "auth.oauth_modern_flow",
             "pillar": "auth_transport",
             "title": "OAuth 2.1 PKCE S256 and client registration (DCR/CIMD)",
-            "pointsAwarded": 0,
+            "pointsAwarded": 5,
             "pointsMax": 5,
-            "severity": "warn",
-            "passed": false,
+            "severity": "pass",
+            "passed": true,
             "criticalFlag": false,
-            "summary": "Authorization server metadata does not advertise PKCE S256, DCR, or SEP-991 CIMD.",
-            "affectedTools": [],
-            "remediation": "Advertise S256 in code_challenge_methods_supported and enable Dynamic Client Registration (registration_endpoint) or SEP-991 CIMD."
+            "summary": "Not applicable for public read-only server (only benign feedback submission exposed unauthenticated; full credit).",
+            "affectedTools": []
           },
           {
             "id": "auth.introspect_latency",
@@ -331,7 +327,7 @@
             "severity": "pass",
             "passed": true,
             "criticalFlag": false,
-            "summary": "Connect + tools/list completed in 262 ms (target < 2,000 ms).",
+            "summary": "Connect + tools/list completed in 280 ms (target < 2,000 ms).",
             "affectedTools": []
           }
         ]
@@ -535,27 +531,25 @@
         "id": "auth.oauth_prm_discovery",
         "pillar": "auth_transport",
         "title": "OAuth 2.1 Protected Resource Metadata (RFC 9728)",
-        "pointsAwarded": 0,
+        "pointsAwarded": 7,
         "pointsMax": 7,
-        "severity": "critical",
-        "passed": false,
-        "criticalFlag": true,
-        "summary": "Exposes 1 write tool(s) without requiring authentication (no HTTP 401 challenge).",
-        "affectedTools": [],
-        "remediation": "Return HTTP 401 with WWW-Authenticate Bearer resource_metadata on unauthenticated requests and publish /.well-known/oauth-protected-resource (RFC 9728)."
+        "severity": "pass",
+        "passed": true,
+        "criticalFlag": false,
+        "summary": "Intentional public read-only MCP server (only benign feedback submission exposed unauthenticated).",
+        "affectedTools": []
       },
       {
         "id": "auth.oauth_modern_flow",
         "pillar": "auth_transport",
         "title": "OAuth 2.1 PKCE S256 and client registration (DCR/CIMD)",
-        "pointsAwarded": 0,
+        "pointsAwarded": 5,
         "pointsMax": 5,
-        "severity": "warn",
-        "passed": false,
+        "severity": "pass",
+        "passed": true,
         "criticalFlag": false,
-        "summary": "Authorization server metadata does not advertise PKCE S256, DCR, or SEP-991 CIMD.",
-        "affectedTools": [],
-        "remediation": "Advertise S256 in code_challenge_methods_supported and enable Dynamic Client Registration (registration_endpoint) or SEP-991 CIMD."
+        "summary": "Not applicable for public read-only server (only benign feedback submission exposed unauthenticated; full credit).",
+        "affectedTools": []
       },
       {
         "id": "auth.introspect_latency",
@@ -566,7 +560,7 @@
         "severity": "pass",
         "passed": true,
         "criticalFlag": false,
-        "summary": "Connect + tools/list completed in 262 ms (target < 2,000 ms).",
+        "summary": "Connect + tools/list completed in 280 ms (target < 2,000 ms).",
         "affectedTools": []
       }
     ],
@@ -666,7 +660,7 @@
       "supportsPkceS256": false,
       "supportsDcr": false,
       "supportsCimd": false,
-      "latencyMs": 262
+      "latencyMs": 280
     }
   },
   "labFieldNotes": []

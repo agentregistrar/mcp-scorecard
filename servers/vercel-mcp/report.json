@@ -575,7 +575,7 @@
             "severity": "pass",
             "passed": true,
             "criticalFlag": false,
-            "summary": "Connect + tools/list completed in 1,024 ms (target < 2,000 ms).",
+            "summary": "Connect + tools/list completed in 1,310 ms (target < 2,000 ms).",
             "affectedTools": []
           }
         ]
@@ -1040,7 +1040,7 @@
         "severity": "pass",
         "passed": true,
         "criticalFlag": false,
-        "summary": "Connect + tools/list completed in 1,024 ms (target < 2,000 ms).",
+        "summary": "Connect + tools/list completed in 1,310 ms (target < 2,000 ms).",
         "affectedTools": []
       }
     ],
@@ -7273,7 +7273,7 @@
       "supportsPkceS256": true,
       "supportsDcr": true,
       "supportsCimd": true,
-      "latencyMs": 1024
+      "latencyMs": 1310
     }
   },
   "labFieldNotes": []

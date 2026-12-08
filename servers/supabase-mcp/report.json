@@ -21,8 +21,8 @@
     "version": "0.21.0",
     "transport": "http",
     "testedAt": "2026-12-08",
-    "score": 83,
-    "rawPointsAwarded": 83,
+    "score": 84,
+    "rawPointsAwarded": 84,
     "rawPointsMax": 100,
     "grade": "B+",
     "uncappedGrade": "B+",
@@ -296,9 +296,9 @@
       {
         "id": "auth_transport",
         "label": "Auth, Transport & Operational Safety",
-        "pointsAwarded": 19,
+        "pointsAwarded": 20,
         "pointsMax": 20,
-        "percentage": 95,
+        "percentage": 100,
         "evaluated": true,
         "checks": [
           {
@@ -341,14 +341,13 @@
             "id": "auth.introspect_latency",
             "pillar": "auth_transport",
             "title": "Connect and tools/list latency",
-            "pointsAwarded": 2,
+            "pointsAwarded": 3,
             "pointsMax": 3,
-            "severity": "info",
-            "passed": false,
+            "severity": "pass",
+            "passed": true,
             "criticalFlag": false,
-            "summary": "Connect + tools/list completed in 2,990 ms (target < 2,000 ms).",
-            "affectedTools": [],
-            "remediation": "Cache tool catalog metadata on the server and keep MCP initialize + tools/list under 2,000 ms."
+            "summary": "Connect + tools/list completed in 452 ms (target < 2,000 ms).",
+            "affectedTools": []
           }
         ]
       }
@@ -594,14 +593,13 @@
         "id": "auth.introspect_latency",
         "pillar": "auth_transport",
         "title": "Connect and tools/list latency",
-        "pointsAwarded": 2,
+        "pointsAwarded": 3,
         "pointsMax": 3,
-        "severity": "info",
-        "passed": false,
+        "severity": "pass",
+        "passed": true,
         "criticalFlag": false,
-        "summary": "Connect + tools/list completed in 2,990 ms (target < 2,000 ms).",
-        "affectedTools": [],
-        "remediation": "Cache tool catalog metadata on the server and keep MCP initialize + tools/list under 2,000 ms."
+        "summary": "Connect + tools/list completed in 452 ms (target < 2,000 ms).",
+        "affectedTools": []
       }
     ],
     "tools": [
@@ -1379,7 +1377,7 @@
       "supportsPkceS256": true,
       "supportsDcr": true,
       "supportsCimd": false,
-      "latencyMs": 2990
+      "latencyMs": 452
     }
   },
   "labFieldNotes": []

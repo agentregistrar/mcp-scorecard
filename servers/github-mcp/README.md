@@ -51,7 +51,7 @@ Headline finding: 46 tools / 31,797 raw tokens (-41% scoped)
 - **Complete MCP ToolAnnotations metadata** (+1 pts, `ann.spec_completeness`): Populate explicit destructiveHint on write tools and idempotentHint or openWorldHint on at least 50% of tools.
   - Affected tools: `add_comment_to_pending_review`, `add_issue_comment`, `add_reply_to_pull_request_comment`, `create_branch`, `create_or_update_file`, `create_pull_request`, `create_repository`, `fork_repository`, +9 more
   - Fix: Set destructiveHint: false explicitly on non-destructive writes, omit or set destructiveHint: false on read-only tools, and populate idempotentHint or openWorldHint.
-- **Connect and tools/list latency** (+1 pts, `auth.introspect_latency`): Connect + tools/list completed in 2,635 ms (target < 2,000 ms).
+- **Connect and tools/list latency** (+1 pts, `auth.introspect_latency`): Connect + tools/list completed in 2,022 ms (target < 2,000 ms).
   - Fix: Cache tool catalog metadata on the server and keep MCP initialize + tools/list under 2,000 ms.
 
 ## Operator quick-fix

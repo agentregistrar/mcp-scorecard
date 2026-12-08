@@ -396,7 +396,7 @@
             "severity": "info",
             "passed": false,
             "criticalFlag": false,
-            "summary": "Connect + tools/list completed in 2,635 ms (target < 2,000 ms).",
+            "summary": "Connect + tools/list completed in 2,022 ms (target < 2,000 ms).",
             "affectedTools": [],
             "remediation": "Cache tool catalog metadata on the server and keep MCP initialize + tools/list under 2,000 ms."
           }
@@ -692,7 +692,7 @@
         "severity": "info",
         "passed": false,
         "criticalFlag": false,
-        "summary": "Connect + tools/list completed in 2,635 ms (target < 2,000 ms).",
+        "summary": "Connect + tools/list completed in 2,022 ms (target < 2,000 ms).",
         "affectedTools": [],
         "remediation": "Cache tool catalog metadata on the server and keep MCP initialize + tools/list under 2,000 ms."
       }
@@ -1634,7 +1634,7 @@
       "supportsPkceS256": true,
       "supportsDcr": false,
       "supportsCimd": false,
-      "latencyMs": 2635
+      "latencyMs": 2022
     }
   },
   "labFieldNotes": []

@@ -21,21 +21,19 @@
     "version": "1.0.0",
     "transport": "http",
     "testedAt": "2026-12-08",
-    "score": 79,
-    "rawPointsAwarded": 79,
+    "score": 90,
+    "rawPointsAwarded": 90,
     "rawPointsMax": 100,
-    "grade": "C+",
-    "uncappedGrade": "B",
-    "gradeColor": "#fbbf24",
-    "hardCapped": true,
-    "criticalReasons": [
-      "ctx.total_tokens: Extreme context tax: 39,804 estimated tokens across 18 tools (exceeds 25,000-token threshold)."
-    ],
-    "headlineFinding": "18 tools / 39,804 raw tokens (-5% scoped)",
+    "grade": "A",
+    "uncappedGrade": "A",
+    "gradeColor": "#3ee082",
+    "hardCapped": false,
+    "criticalReasons": [],
+    "headlineFinding": "Raw tools/list consumes 6,995 estimated tokens across 18 tools (target <= 3,000 tokens).",
     "topIssues": [
-      "Extreme context tax: 39,804 estimated tokens across 18 tools (exceeds 25,000-token threshold).",
-      "Largest tool get_clickpipe consumes 11,267 tokens (target <= 500 tokens).",
-      "Parameter naming drift detected across 2 concept(s): fromDate vs from_date; toDate vs to_date."
+      "Raw tools/list consumes 6,995 estimated tokens across 18 tools (target <= 3,000 tokens).",
+      "Parameter naming drift detected across 2 concept(s): fromDate vs from_date; toDate vs to_date.",
+      "Largest tool list_postgres_slow_query_patterns consumes 896 tokens (target <= 500 tokens)."
     ],
     "metrics": {
       "totalTools": 18,
@@ -48,9 +46,9 @@
       "secretReadFlaggedTools": 0,
       "misannotatedReadTools": 0,
       "misannotatedWriteTools": 0,
-      "totalTokens": 39804,
-      "maxSingleToolTokens": 11267,
-      "maxSingleToolName": "get_clickpipe",
+      "totalTokens": 6995,
+      "maxSingleToolTokens": 896,
+      "maxSingleToolName": "list_postgres_slow_query_patterns",
       "medianDescriptionChars": 421,
       "metaBytesPct": 0,
       "driftingParamFamilies": [
@@ -67,10 +65,10 @@
     "projectedSavings": {
       "rawTools": 18,
       "scopedTools": 16,
-      "rawTokens": 39804,
-      "scopedTokens": 38025,
-      "savedTokens": 1779,
-      "savingsPercent": 4.5,
+      "rawTokens": 6995,
+      "scopedTokens": 6303,
+      "savedTokens": 692,
+      "savingsPercent": 9.9,
       "posture": "read_only_baseline"
     },
     "pillars": [
@@ -147,27 +145,27 @@
       {
         "id": "context_efficiency",
         "label": "Context Efficiency",
-        "pointsAwarded": 6,
+        "pointsAwarded": 17,
         "pointsMax": 25,
-        "percentage": 24,
+        "percentage": 68,
         "evaluated": true,
         "checks": [
           {
             "id": "ctx.total_tokens",
             "pillar": "context_efficiency",
             "title": "Total tools/list context token footprint",
-            "pointsAwarded": 0,
+            "pointsAwarded": 7,
             "pointsMax": 12,
-            "severity": "critical",
+            "severity": "warn",
             "passed": false,
-            "criticalFlag": true,
-            "summary": "Extreme context tax: 39,804 estimated tokens across 18 tools (exceeds 25,000-token threshold).",
+            "criticalFlag": false,
+            "summary": "Raw tools/list consumes 6,995 estimated tokens across 18 tools (target <= 3,000 tokens).",
             "affectedTools": [
-              "get_clickpipe",
-              "list_clickpipes",
+              "list_postgres_slow_query_patterns",
+              "get_postgres_logs",
               "get_postgres_slow_query_pattern_details",
-              "get_services_list",
-              "list_postgres_slow_query_patterns"
+              "get_postgres_metrics",
+              "run_select_query"
             ],
             "remediation": "Offer scoped toolsets or feature flags to trim default tools/list size, tighten verbose descriptions, and split mega-schemas into focused tools."
           },
@@ -175,30 +173,17 @@
             "id": "ctx.max_single_tool",
             "pillar": "context_efficiency",
             "title": "Largest single tool schema size",
-            "pointsAwarded": 0,
+            "pointsAwarded": 4,
             "pointsMax": 5,
-            "severity": "fail",
+            "severity": "warn",
             "passed": false,
             "criticalFlag": false,
-            "summary": "Largest tool get_clickpipe consumes 11,267 tokens (target <= 500 tokens).",
+            "summary": "Largest tool list_postgres_slow_query_patterns consumes 896 tokens (target <= 500 tokens).",
             "affectedTools": [
-              "get_clickpipe",
-              "list_clickpipes",
-              "get_postgres_slow_query_pattern_details",
-              "get_services_list",
               "list_postgres_slow_query_patterns",
-              "get_service_details",
-              "list_tables",
-              "get_postgres_metrics",
               "get_postgres_logs",
-              "run_select_query",
-              "get_organization_details",
-              "get_organization_cost",
-              "list_service_backups",
-              "run_postgres_select_query",
-              "get_service_backup_details",
-              "get_organizations",
-              "get_service_backup_configuration"
+              "get_postgres_slow_query_pattern_details",
+              "get_postgres_metrics"
             ],
             "remediation": "Split monolithic parameter schemas into narrower tools and remove repetitive inline enum essays from property descriptions."
           },
@@ -364,7 +349,7 @@
             "severity": "pass",
             "passed": true,
             "criticalFlag": false,
-            "summary": "Connect + tools/list completed in 1,264 ms (target < 2,000 ms).",
+            "summary": "Connect + tools/list completed in 1,219 ms (target < 2,000 ms).",
             "affectedTools": []
           }
         ]
@@ -435,18 +420,18 @@
         "id": "ctx.total_tokens",
         "pillar": "context_efficiency",
         "title": "Total tools/list context token footprint",
-        "pointsAwarded": 0,
+        "pointsAwarded": 7,
         "pointsMax": 12,
-        "severity": "critical",
+        "severity": "warn",
         "passed": false,
-        "criticalFlag": true,
-        "summary": "Extreme context tax: 39,804 estimated tokens across 18 tools (exceeds 25,000-token threshold).",
+        "criticalFlag": false,
+        "summary": "Raw tools/list consumes 6,995 estimated tokens across 18 tools (target <= 3,000 tokens).",
         "affectedTools": [
-          "get_clickpipe",
-          "list_clickpipes",
+          "list_postgres_slow_query_patterns",
+          "get_postgres_logs",
           "get_postgres_slow_query_pattern_details",
-          "get_services_list",
-          "list_postgres_slow_query_patterns"
+          "get_postgres_metrics",
+          "run_select_query"
         ],
         "remediation": "Offer scoped toolsets or feature flags to trim default tools/list size, tighten verbose descriptions, and split mega-schemas into focused tools."
       },
@@ -454,30 +439,17 @@
         "id": "ctx.max_single_tool",
         "pillar": "context_efficiency",
         "title": "Largest single tool schema size",
-        "pointsAwarded": 0,
+        "pointsAwarded": 4,
         "pointsMax": 5,
-        "severity": "fail",
+        "severity": "warn",
         "passed": false,
         "criticalFlag": false,
-        "summary": "Largest tool get_clickpipe consumes 11,267 tokens (target <= 500 tokens).",
+        "summary": "Largest tool list_postgres_slow_query_patterns consumes 896 tokens (target <= 500 tokens).",
         "affectedTools": [
-          "get_clickpipe",
-          "list_clickpipes",
-          "get_postgres_slow_query_pattern_details",
-          "get_services_list",
           "list_postgres_slow_query_patterns",
-          "get_service_details",
-          "list_tables",
-          "get_postgres_metrics",
           "get_postgres_logs",
-          "run_select_query",
-          "get_organization_details",
-          "get_organization_cost",
-          "list_service_backups",
-          "run_postgres_select_query",
-          "get_service_backup_details",
-          "get_organizations",
-          "get_service_backup_configuration"
+          "get_postgres_slow_query_pattern_details",
+          "get_postgres_metrics"
         ],
         "remediation": "Split monolithic parameter schemas into narrower tools and remove repetitive inline enum essays from property descriptions."
       },
@@ -623,7 +595,7 @@
         "severity": "pass",
         "passed": true,
         "criticalFlag": false,
-        "summary": "Connect + tools/list completed in 1,264 ms (target < 2,000 ms).",
+        "summary": "Connect + tools/list completed in 1,219 ms (target < 2,000 ms).",
         "affectedTools": []
       }
     ],
@@ -632,7 +604,7 @@
         "name": "get_clickpipe",
         "title": "Get ClickPipe",
         "descriptionLength": 247,
-        "estimatedTokens": 11267,
+        "estimatedTokens": 286,
         "hasAnnotations": true,
         "rawReadOnlyHint": true,
         "rawDestructiveHint": false,
@@ -646,15 +618,13 @@
         "propertyCount": 3,
         "requiredCount": 3,
         "metaBytes": 0,
-        "flags": [
-          "mega_schema"
-        ]
+        "flags": []
       },
       {
         "name": "get_organizations",
         "title": "Get Organizations",
         "descriptionLength": 56,
-        "estimatedTokens": 651,
+        "estimatedTokens": 94,
         "hasAnnotations": true,
         "rawReadOnlyHint": true,
         "rawDestructiveHint": false,
@@ -674,14 +644,14 @@
         "name": "run_select_query",
         "title": "Run SELECT Query",
         "descriptionLength": 543,
-        "estimatedTokens": 877,
+        "estimatedTokens": 467,
         "hasAnnotations": true,
         "rawReadOnlyHint": false,
         "rawDestructiveHint": false,
         "rawIdempotentHint": true,
         "rawOpenWorldHint": false,
         "effectiveAccessClass": "write",
-        "heuristicAccessClass": "write",
+        "heuristicAccessClass": "read",
         "capabilityKind": "sql_query",
         "sqlArgPath": "query",
         "databaseArgPath": null,
@@ -697,7 +667,7 @@
         "name": "run_postgres_select_query",
         "title": "Run Postgres SELECT query",
         "descriptionLength": 187,
-        "estimatedTokens": 685,
+        "estimatedTokens": 393,
         "hasAnnotations": true,
         "rawReadOnlyHint": true,
         "rawDestructiveHint": false,
@@ -719,7 +689,7 @@
         "name": "list_postgres_slow_query_patterns",
         "title": "List Postgres slow query patterns",
         "descriptionLength": 731,
-        "estimatedTokens": 1732,
+        "estimatedTokens": 896,
         "hasAnnotations": true,
         "rawReadOnlyHint": true,
         "rawDestructiveHint": false,
@@ -734,7 +704,6 @@
         "requiredCount": 4,
         "metaBytes": 0,
         "flags": [
-          "mega_schema",
           "verbose_description"
         ]
       },
@@ -742,7 +711,7 @@
         "name": "get_postgres_slow_query_pattern_details",
         "title": "Get Postgres slow query pattern details",
         "descriptionLength": 710,
-        "estimatedTokens": 2587,
+        "estimatedTokens": 661,
         "hasAnnotations": true,
         "rawReadOnlyHint": true,
         "rawDestructiveHint": false,
@@ -757,7 +726,6 @@
         "requiredCount": 6,
         "metaBytes": 0,
         "flags": [
-          "mega_schema",
           "verbose_description"
         ]
       },
@@ -765,7 +733,7 @@
         "name": "get_postgres_metrics",
         "title": "Get Postgres metrics",
         "descriptionLength": 798,
-        "estimatedTokens": 1039,
+        "estimatedTokens": 552,
         "hasAnnotations": true,
         "rawReadOnlyHint": true,
         "rawDestructiveHint": false,
@@ -787,7 +755,7 @@
         "name": "get_postgres_logs",
         "title": "Get Postgres logs",
         "descriptionLength": 663,
-        "estimatedTokens": 1008,
+        "estimatedTokens": 684,
         "hasAnnotations": true,
         "rawReadOnlyHint": true,
         "rawDestructiveHint": false,
@@ -809,7 +777,7 @@
         "name": "list_databases",
         "title": "List Databases",
         "descriptionLength": 556,
-        "estimatedTokens": 442,
+        "estimatedTokens": 281,
         "hasAnnotations": true,
         "rawReadOnlyHint": false,
         "rawDestructiveHint": false,
@@ -831,7 +799,7 @@
         "name": "list_tables",
         "title": "List Tables",
         "descriptionLength": 762,
-        "estimatedTokens": 1337,
+        "estimatedTokens": 411,
         "hasAnnotations": true,
         "rawReadOnlyHint": false,
         "rawDestructiveHint": false,
@@ -853,7 +821,7 @@
         "name": "get_services_list",
         "title": "Get Services List",
         "descriptionLength": 608,
-        "estimatedTokens": 1757,
+        "estimatedTokens": 288,
         "hasAnnotations": true,
         "rawReadOnlyHint": true,
         "rawDestructiveHint": false,
@@ -868,7 +836,6 @@
         "requiredCount": 1,
         "metaBytes": 0,
         "flags": [
-          "mega_schema",
           "verbose_description"
         ]
       },
@@ -876,7 +843,7 @@
         "name": "get_organization_details",
         "title": "Get Organization Details",
         "descriptionLength": 252,
-        "estimatedTokens": 794,
+        "estimatedTokens": 200,
         "hasAnnotations": true,
         "rawReadOnlyHint": true,
         "rawDestructiveHint": false,
@@ -896,7 +863,7 @@
         "name": "get_service_details",
         "title": "Get Service Details",
         "descriptionLength": 239,
-        "estimatedTokens": 1718,
+        "estimatedTokens": 292,
         "hasAnnotations": true,
         "rawReadOnlyHint": true,
         "rawDestructiveHint": false,
@@ -910,15 +877,13 @@
         "propertyCount": 2,
         "requiredCount": 2,
         "metaBytes": 0,
-        "flags": [
-          "mega_schema"
-        ]
+        "flags": []
       },
       {
         "name": "list_clickpipes",
         "title": "List ClickPipes",
         "descriptionLength": 243,
-        "estimatedTokens": 11229,
+        "estimatedTokens": 242,
         "hasAnnotations": true,
         "rawReadOnlyHint": true,
         "rawDestructiveHint": false,
@@ -932,15 +897,13 @@
         "propertyCount": 2,
         "requiredCount": 2,
         "metaBytes": 0,
-        "flags": [
-          "mega_schema"
-        ]
+        "flags": []
       },
       {
         "name": "list_service_backups",
         "title": "List Service Backups",
         "descriptionLength": 367,
-        "estimatedTokens": 711,
+        "estimatedTokens": 276,
         "hasAnnotations": true,
         "rawReadOnlyHint": true,
         "rawDestructiveHint": false,
@@ -960,7 +923,7 @@
         "name": "get_organization_cost",
         "title": "Get Organization Cost",
         "descriptionLength": 474,
-        "estimatedTokens": 756,
+        "estimatedTokens": 391,
         "hasAnnotations": true,
         "rawReadOnlyHint": true,
         "rawDestructiveHint": false,
@@ -982,7 +945,7 @@
         "name": "get_service_backup_details",
         "title": "Get Service Backup Details",
         "descriptionLength": 323,
-        "estimatedTokens": 678,
+        "estimatedTokens": 310,
         "hasAnnotations": true,
         "rawReadOnlyHint": true,
         "rawDestructiveHint": false,
@@ -1002,7 +965,7 @@
         "name": "get_service_backup_configuration",
         "title": "Get Service Backup Configuration",
         "descriptionLength": 315,
-        "estimatedTokens": 536,
+        "estimatedTokens": 271,
         "hasAnnotations": true,
         "rawReadOnlyHint": true,
         "rawDestructiveHint": false,
@@ -1026,7 +989,7 @@
       "supportsPkceS256": true,
       "supportsDcr": true,
       "supportsCimd": false,
-      "latencyMs": 1264
+      "latencyMs": 1219
     }
   },
   "labFieldNotes": []

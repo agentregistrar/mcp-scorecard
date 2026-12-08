@@ -21,19 +21,16 @@
     "version": "1.0.0",
     "transport": "http",
     "testedAt": "2026-12-08",
-    "score": 91,
-    "rawPointsAwarded": 91,
+    "score": 98,
+    "rawPointsAwarded": 98,
     "rawPointsMax": 100,
-    "grade": "C+",
-    "uncappedGrade": "A",
-    "gradeColor": "#fbbf24",
-    "hardCapped": true,
-    "criticalReasons": [
-      "auth.oauth_prm_discovery: Exposes 1 write tool(s) without requiring authentication (no HTTP 401 challenge)."
-    ],
-    "headlineFinding": "Unauthenticated write tools exposed without HTTP 401",
+    "grade": "A+",
+    "uncappedGrade": "A+",
+    "gradeColor": "#3ee082",
+    "hardCapped": false,
+    "criticalReasons": [],
+    "headlineFinding": "Largest tool query_docs_filesystem_mintlify consumes 913 tokens (target <= 500 tokens).",
     "topIssues": [
-      "Exposes 1 write tool(s) without requiring authentication (no HTTP 401 challenge).",
       "Largest tool query_docs_filesystem_mintlify consumes 913 tokens (target <= 500 tokens).",
       "Overhead detected: _meta is 0% of payload bytes; median description is 605 chars (target < 5% _meta and <= 400 chars)."
     ],
@@ -273,9 +270,9 @@
       {
         "id": "auth_transport",
         "label": "Auth, Transport & Operational Safety",
-        "pointsAwarded": 13,
+        "pointsAwarded": 20,
         "pointsMax": 20,
-        "percentage": 65,
+        "percentage": 100,
         "evaluated": true,
         "checks": [
           {
@@ -294,14 +291,13 @@
             "id": "auth.oauth_prm_discovery",
             "pillar": "auth_transport",
             "title": "OAuth 2.1 Protected Resource Metadata (RFC 9728)",
-            "pointsAwarded": 0,
+            "pointsAwarded": 7,
             "pointsMax": 7,
-            "severity": "critical",
-            "passed": false,
-            "criticalFlag": true,
-            "summary": "Exposes 1 write tool(s) without requiring authentication (no HTTP 401 challenge).",
-            "affectedTools": [],
-            "remediation": "Return HTTP 401 with WWW-Authenticate Bearer resource_metadata on unauthenticated requests and publish /.well-known/oauth-protected-resource (RFC 9728)."
+            "severity": "pass",
+            "passed": true,
+            "criticalFlag": false,
+            "summary": "Intentional public read-only MCP server (only benign feedback submission exposed unauthenticated).",
+            "affectedTools": []
           },
           {
             "id": "auth.oauth_modern_flow",
@@ -312,7 +308,7 @@
             "severity": "pass",
             "passed": true,
             "criticalFlag": false,
-            "summary": "Authorization server supports modern MCP OAuth 2.1 (PKCE S256 + DCR).",
+            "summary": "Not applicable for public read-only server (only benign feedback submission exposed unauthenticated; full credit).",
             "affectedTools": []
           },
           {
@@ -324,7 +320,7 @@
             "severity": "pass",
             "passed": true,
             "criticalFlag": false,
-            "summary": "Connect + tools/list completed in 729 ms (target < 2,000 ms).",
+            "summary": "Connect + tools/list completed in 740 ms (target < 2,000 ms).",
             "affectedTools": []
           }
         ]
@@ -522,14 +518,13 @@
         "id": "auth.oauth_prm_discovery",
         "pillar": "auth_transport",
         "title": "OAuth 2.1 Protected Resource Metadata (RFC 9728)",
-        "pointsAwarded": 0,
+        "pointsAwarded": 7,
         "pointsMax": 7,
-        "severity": "critical",
-        "passed": false,
-        "criticalFlag": true,
-        "summary": "Exposes 1 write tool(s) without requiring authentication (no HTTP 401 challenge).",
-        "affectedTools": [],
-        "remediation": "Return HTTP 401 with WWW-Authenticate Bearer resource_metadata on unauthenticated requests and publish /.well-known/oauth-protected-resource (RFC 9728)."
+        "severity": "pass",
+        "passed": true,
+        "criticalFlag": false,
+        "summary": "Intentional public read-only MCP server (only benign feedback submission exposed unauthenticated).",
+        "affectedTools": []
       },
       {
         "id": "auth.oauth_modern_flow",
@@ -540,7 +535,7 @@
         "severity": "pass",
         "passed": true,
         "criticalFlag": false,
-        "summary": "Authorization server supports modern MCP OAuth 2.1 (PKCE S256 + DCR).",
+        "summary": "Not applicable for public read-only server (only benign feedback submission exposed unauthenticated; full credit).",
         "affectedTools": []
       },
       {
@@ -552,7 +547,7 @@
         "severity": "pass",
         "passed": true,
         "criticalFlag": false,
-        "summary": "Connect + tools/list completed in 729 ms (target < 2,000 ms).",
+        "summary": "Connect + tools/list completed in 740 ms (target < 2,000 ms).",
         "affectedTools": []
       }
     ],
@@ -629,7 +624,7 @@
       "supportsPkceS256": true,
       "supportsDcr": true,
       "supportsCimd": false,
-      "latencyMs": 729
+      "latencyMs": 740
     }
   },
   "labFieldNotes": []

@@ -29,10 +29,10 @@
     "gradeColor": "#3ee082",
     "hardCapped": false,
     "criticalReasons": [],
-    "headlineFinding": "Largest tool usage_alert consumes 3,145 tokens (target <= 500 tokens).",
+    "headlineFinding": "Largest tool usage_alert consumes 1,974 tokens (target <= 500 tokens).",
     "topIssues": [
-      "Largest tool usage_alert consumes 3,145 tokens (target <= 500 tokens).",
-      "Raw tools/list consumes 8,864 estimated tokens across 7 tools (target <= 3,000 tokens).",
+      "Largest tool usage_alert consumes 1,974 tokens (target <= 500 tokens).",
+      "Raw tools/list consumes 6,674 estimated tokens across 7 tools (target <= 3,000 tokens).",
       "1 write tool(s) (execute) leave resource-scope parameters optional."
     ],
     "metrics": {
@@ -46,8 +46,8 @@
       "secretReadFlaggedTools": 0,
       "misannotatedReadTools": 0,
       "misannotatedWriteTools": 0,
-      "totalTokens": 8864,
-      "maxSingleToolTokens": 3145,
+      "totalTokens": 6674,
+      "maxSingleToolTokens": 1974,
       "maxSingleToolName": "usage_alert",
       "medianDescriptionChars": 1096,
       "metaBytesPct": 0.3,
@@ -56,10 +56,10 @@
     "projectedSavings": {
       "rawTools": 7,
       "scopedTools": 3,
-      "rawTokens": 8864,
-      "scopedTokens": 5771,
-      "savedTokens": 3093,
-      "savingsPercent": 34.9,
+      "rawTokens": 6674,
+      "scopedTokens": 3743,
+      "savedTokens": 2931,
+      "savingsPercent": 43.9,
       "posture": "read_only_baseline"
     },
     "pillars": [
@@ -150,7 +150,7 @@
             "severity": "warn",
             "passed": false,
             "criticalFlag": false,
-            "summary": "Raw tools/list consumes 8,864 estimated tokens across 7 tools (target <= 3,000 tokens).",
+            "summary": "Raw tools/list consumes 6,674 estimated tokens across 7 tools (target <= 3,000 tokens).",
             "affectedTools": [
               "usage_alert",
               "d1_studio",
@@ -169,7 +169,7 @@
             "severity": "fail",
             "passed": false,
             "criticalFlag": false,
-            "summary": "Largest tool usage_alert consumes 3,145 tokens (target <= 500 tokens).",
+            "summary": "Largest tool usage_alert consumes 1,974 tokens (target <= 500 tokens).",
             "affectedTools": [
               "usage_alert",
               "d1_studio",
@@ -339,7 +339,7 @@
             "severity": "pass",
             "passed": true,
             "criticalFlag": false,
-            "summary": "Connect + tools/list completed in 166 ms (target < 2,000 ms).",
+            "summary": "Connect + tools/list completed in 248 ms (target < 2,000 ms).",
             "affectedTools": []
           }
         ]
@@ -415,7 +415,7 @@
         "severity": "warn",
         "passed": false,
         "criticalFlag": false,
-        "summary": "Raw tools/list consumes 8,864 estimated tokens across 7 tools (target <= 3,000 tokens).",
+        "summary": "Raw tools/list consumes 6,674 estimated tokens across 7 tools (target <= 3,000 tokens).",
         "affectedTools": [
           "usage_alert",
           "d1_studio",
@@ -434,7 +434,7 @@
         "severity": "fail",
         "passed": false,
         "criticalFlag": false,
-        "summary": "Largest tool usage_alert consumes 3,145 tokens (target <= 500 tokens).",
+        "summary": "Largest tool usage_alert consumes 1,974 tokens (target <= 500 tokens).",
         "affectedTools": [
           "usage_alert",
           "d1_studio",
@@ -584,7 +584,7 @@
         "severity": "pass",
         "passed": true,
         "criticalFlag": false,
-        "summary": "Connect + tools/list completed in 166 ms (target < 2,000 ms).",
+        "summary": "Connect + tools/list completed in 248 ms (target < 2,000 ms).",
         "affectedTools": []
       }
     ],
@@ -593,7 +593,7 @@
         "name": "docs",
         "title": "Cloudflare Docs Search",
         "descriptionLength": 541,
-        "estimatedTokens": 401,
+        "estimatedTokens": 239,
         "hasAnnotations": true,
         "rawReadOnlyHint": false,
         "rawDestructiveHint": false,
@@ -660,7 +660,7 @@
         "name": "whoami",
         "title": "Current Cloudflare Identity",
         "descriptionLength": 175,
-        "estimatedTokens": 297,
+        "estimatedTokens": 153,
         "hasAnnotations": true,
         "rawReadOnlyHint": true,
         "rawDestructiveHint": false,
@@ -702,7 +702,7 @@
         "name": "usage_alert",
         "title": "Usage alert",
         "descriptionLength": 2462,
-        "estimatedTokens": 3145,
+        "estimatedTokens": 1974,
         "hasAnnotations": true,
         "rawReadOnlyHint": true,
         "rawDestructiveHint": false,
@@ -725,7 +725,7 @@
         "name": "d1_studio",
         "title": "D1 Studio",
         "descriptionLength": 947,
-        "estimatedTokens": 2329,
+        "estimatedTokens": 1616,
         "hasAnnotations": true,
         "rawReadOnlyHint": true,
         "rawDestructiveHint": false,
@@ -752,7 +752,7 @@
       "supportsPkceS256": true,
       "supportsDcr": true,
       "supportsCimd": true,
-      "latencyMs": 166
+      "latencyMs": 248
     }
   },
   "labFieldNotes": []

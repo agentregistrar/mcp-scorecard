@@ -1,4 +1,4 @@
-# ClickHouse MCP
+# ClickHouse MCP (Open Source)
 
 [![MCP Policy-Readiness Grade](https://agentregistrar.dev/scorecard/badge/mcp-clickhouse.svg)](https://agentregistrar.dev/scorecard/mcp-clickhouse)
 

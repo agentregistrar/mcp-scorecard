@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "slug": "mcp-clickhouse",
-  "name": "ClickHouse MCP",
+  "name": "ClickHouse MCP (Open Source)",
   "vendor": "ClickHouse",
   "category": "Analytics database",
   "transport": "stdio",
@@ -16,7 +16,7 @@
   "report": {
     "rubricVersion": "1.0",
     "mode": "full",
-    "serverName": "ClickHouse MCP",
+    "serverName": "ClickHouse MCP (Open Source)",
     "slug": "mcp-clickhouse",
     "version": "0.9.0",
     "transport": "stdio",
