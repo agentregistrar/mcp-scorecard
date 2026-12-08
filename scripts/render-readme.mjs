@@ -130,6 +130,7 @@ function loadServerEntries() {
     const name = String(raw.name ?? report.serverName ?? report.name ?? slug);
     const grade = String(report.grade ?? raw.grade ?? "?");
     const score = Number(report.score ?? raw.score ?? 0);
+    const hardCapped = Boolean(report.hardCapped ?? raw.hardCapped);
     const transport = String(raw.transport ?? report.transport ?? "unknown");
     const toolsList = report.tools ?? raw.tools;
     const toolCount = Number(
@@ -154,6 +155,7 @@ function loadServerEntries() {
       name,
       grade,
       score,
+      hardCapped,
       transport,
       toolCount,
       rawTokens,
@@ -163,6 +165,9 @@ function loadServerEntries() {
   }
 
   entries.sort((a, b) => {
+    const effA = a.hardCapped ? Math.min(a.score, 69) : a.score;
+    const effB = b.hardCapped ? Math.min(b.score, 69) : b.score;
+    if (effB !== effA) return effB - effA;
     if (b.score !== a.score) return b.score - a.score;
     return a.slug.localeCompare(b.slug, "en");
   });
