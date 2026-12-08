@@ -8,7 +8,7 @@
 - **Transport:** `stdio`
 - **Tested version:** `0.1.0`
 - **Tested date:** 2026-12-08
-- **Rubric version:** v1.0
+- **Scoring rules:** v1.0
 - **Upstream repository:** https://github.com/modelcontextprotocol/servers-archived
 - **Interactive report:** https://agentregistrar.dev/scorecard/server-postgres
 

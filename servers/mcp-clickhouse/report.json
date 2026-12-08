@@ -1,0 +1,644 @@
+{
+  "schemaVersion": 1,
+  "slug": "mcp-clickhouse",
+  "name": "ClickHouse MCP",
+  "vendor": "ClickHouse",
+  "category": "Analytics database",
+  "transport": "stdio",
+  "version": "0.9.0",
+  "repoUrl": "https://github.com/ClickHouse/mcp-clickhouse",
+  "endpoint": null,
+  "packageName": "mcp-clickhouse",
+  "testedAt": "2026-12-08",
+  "yamlSource": "curated",
+  "addCommand": "npx @agentregistrar/cli targets add mcp-clickhouse --stdio \"uvx mcp-clickhouse\" --env \"CLICKHOUSE_HOST=127.0.0.1\" --env \"CLICKHOUSE_PORT=8123\" --env \"CLICKHOUSE_USER=default\" --env \"CLICKHOUSE_PASSWORD=$CLICKHOUSE_PASSWORD\"",
+  "reproduceCommand": "npx @agentregistrar/cli score --stdio \"uvx mcp-clickhouse\" --env \"CLICKHOUSE_HOST=127.0.0.1\" --env \"CLICKHOUSE_PORT=8123\" --env \"CLICKHOUSE_USER=default\" --env \"CLICKHOUSE_PASSWORD=$CLICKHOUSE_PASSWORD\"",
+  "report": {
+    "rubricVersion": "1.0",
+    "mode": "full",
+    "serverName": "ClickHouse MCP",
+    "slug": "mcp-clickhouse",
+    "version": "0.9.0",
+    "transport": "stdio",
+    "testedAt": "2026-12-08",
+    "score": 98,
+    "rawPointsAwarded": 98,
+    "rawPointsMax": 100,
+    "grade": "A+",
+    "uncappedGrade": "A+",
+    "gradeColor": "#3ee082",
+    "hardCapped": false,
+    "criticalReasons": [],
+    "headlineFinding": "Populate explicit destructiveHint on write tools and idempotentHint or openWorldHint on at least 50% of tools.",
+    "topIssues": [
+      "Populate explicit destructiveHint on write tools and idempotentHint or openWorldHint on at least 50% of tools.",
+      "Largest tool run_query consumes 560 tokens (target <= 500 tokens)."
+    ],
+    "metrics": {
+      "totalTools": 3,
+      "annotatedTools": 3,
+      "annotationCoveragePct": 100,
+      "effectiveReadTools": 3,
+      "effectiveWriteTools": 0,
+      "sqlTools": 1,
+      "execTools": 0,
+      "secretReadFlaggedTools": 0,
+      "misannotatedReadTools": 0,
+      "misannotatedWriteTools": 0,
+      "totalTokens": 1050,
+      "maxSingleToolTokens": 560,
+      "maxSingleToolName": "run_query",
+      "medianDescriptionChars": 276,
+      "metaBytesPct": 1.6,
+      "driftingParamFamilies": []
+    },
+    "projectedSavings": {
+      "rawTools": 3,
+      "scopedTools": 3,
+      "rawTokens": 1050,
+      "scopedTokens": 1050,
+      "savedTokens": 0,
+      "savingsPercent": 0,
+      "posture": "read_only_baseline"
+    },
+    "pillars": [
+      {
+        "id": "annotation_hygiene",
+        "label": "Annotation Hygiene",
+        "pointsAwarded": 29,
+        "pointsMax": 30,
+        "percentage": 97,
+        "evaluated": true,
+        "checks": [
+          {
+            "id": "ann.coverage",
+            "pillar": "annotation_hygiene",
+            "title": "ToolAnnotations readOnlyHint coverage",
+            "pointsAwarded": 10,
+            "pointsMax": 10,
+            "severity": "pass",
+            "passed": true,
+            "criticalFlag": false,
+            "summary": "All 3 tools define explicit annotations.readOnlyHint booleans.",
+            "affectedTools": []
+          },
+          {
+            "id": "ann.secret_read_safety",
+            "pillar": "annotation_hygiene",
+            "title": "Secret/environment read tool safety",
+            "pointsAwarded": 8,
+            "pointsMax": 8,
+            "severity": "pass",
+            "passed": true,
+            "criticalFlag": false,
+            "summary": "No secret, credential, or environment-dump tool is marked readOnlyHint: true.",
+            "affectedTools": []
+          },
+          {
+            "id": "ann.read_misannotated_destructive",
+            "pillar": "annotation_hygiene",
+            "title": "Read-verb tools not marked destructive",
+            "pointsAwarded": 6,
+            "pointsMax": 6,
+            "severity": "pass",
+            "passed": true,
+            "criticalFlag": false,
+            "summary": "No read-verb tools are mis-annotated with destructiveHint: true.",
+            "affectedTools": []
+          },
+          {
+            "id": "ann.write_misannotated_readonly",
+            "pillar": "annotation_hygiene",
+            "title": "Mutating tools not marked read-only",
+            "pointsAwarded": 4,
+            "pointsMax": 4,
+            "severity": "pass",
+            "passed": true,
+            "criticalFlag": false,
+            "summary": "No mutating or destructive tools are mis-annotated with readOnlyHint: true.",
+            "affectedTools": []
+          },
+          {
+            "id": "ann.spec_completeness",
+            "pillar": "annotation_hygiene",
+            "title": "Complete MCP ToolAnnotations metadata",
+            "pointsAwarded": 1,
+            "pointsMax": 2,
+            "severity": "info",
+            "passed": false,
+            "criticalFlag": false,
+            "summary": "Populate explicit destructiveHint on write tools and idempotentHint or openWorldHint on at least 50% of tools.",
+            "affectedTools": [],
+            "remediation": "Set destructiveHint: false explicitly on non-destructive writes, omit or set destructiveHint: false on read-only tools, and populate idempotentHint or openWorldHint."
+          }
+        ]
+      },
+      {
+        "id": "context_efficiency",
+        "label": "Context Efficiency",
+        "pointsAwarded": 24,
+        "pointsMax": 25,
+        "percentage": 96,
+        "evaluated": true,
+        "checks": [
+          {
+            "id": "ctx.total_tokens",
+            "pillar": "context_efficiency",
+            "title": "Total tools/list context token footprint",
+            "pointsAwarded": 12,
+            "pointsMax": 12,
+            "severity": "pass",
+            "passed": true,
+            "criticalFlag": false,
+            "summary": "Compact tool surface: 1,050 estimated tokens across 3 tools.",
+            "affectedTools": []
+          },
+          {
+            "id": "ctx.max_single_tool",
+            "pillar": "context_efficiency",
+            "title": "Largest single tool schema size",
+            "pointsAwarded": 4,
+            "pointsMax": 5,
+            "severity": "warn",
+            "passed": false,
+            "criticalFlag": false,
+            "summary": "Largest tool run_query consumes 560 tokens (target <= 500 tokens).",
+            "affectedTools": [
+              "run_query"
+            ],
+            "remediation": "Split monolithic parameter schemas into narrower tools and remove repetitive inline enum essays from property descriptions."
+          },
+          {
+            "id": "ctx.tool_count",
+            "pillar": "context_efficiency",
+            "title": "Total exposed tool count",
+            "pointsAwarded": 5,
+            "pointsMax": 5,
+            "severity": "pass",
+            "passed": true,
+            "criticalFlag": false,
+            "summary": "Focused surface with 3 exposed tools (<= 15).",
+            "affectedTools": []
+          },
+          {
+            "id": "ctx.meta_and_bloat",
+            "pillar": "context_efficiency",
+            "title": "Vendor _meta overhead and description brevity",
+            "pointsAwarded": 3,
+            "pointsMax": 3,
+            "severity": "pass",
+            "passed": true,
+            "criticalFlag": false,
+            "summary": "Low overhead: _meta is 1.6% of bytes (< 5%) and median description is 276 chars (<= 400).",
+            "affectedTools": [
+              "run_query"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "scopeability",
+        "label": "Scopeability & Schema Safety",
+        "pointsAwarded": 25,
+        "pointsMax": 25,
+        "percentage": 100,
+        "evaluated": true,
+        "checks": [
+          {
+            "id": "scope.read_write_separation",
+            "pillar": "scopeability",
+            "title": "Read/write separation and focused mutation tools",
+            "pointsAwarded": 7,
+            "pointsMax": 7,
+            "severity": "pass",
+            "passed": true,
+            "criticalFlag": false,
+            "summary": "Clean separation between read tools and focused write tools.",
+            "affectedTools": []
+          },
+          {
+            "id": "scope.unbounded_exec_tools",
+            "pillar": "scopeability",
+            "title": "SQL and arbitrary code execution containment",
+            "pointsAwarded": 6,
+            "pointsMax": 6,
+            "severity": "pass",
+            "passed": true,
+            "criticalFlag": false,
+            "summary": "SQL tool (run_query) provides explicit read-only separation.",
+            "affectedTools": []
+          },
+          {
+            "id": "scope.schema_strictness",
+            "pillar": "scopeability",
+            "title": "Typed inputSchema and required resource scope on writes",
+            "pointsAwarded": 6,
+            "pointsMax": 6,
+            "severity": "pass",
+            "passed": true,
+            "criticalFlag": false,
+            "summary": "All tools declare typed object schemas and write tools require explicit resource-scope parameters.",
+            "affectedTools": []
+          },
+          {
+            "id": "scope.param_consistency",
+            "pillar": "scopeability",
+            "title": "Parameter naming consistency across tools",
+            "pointsAwarded": 3,
+            "pointsMax": 3,
+            "severity": "pass",
+            "passed": true,
+            "criticalFlag": false,
+            "summary": "Consistent parameter naming across tools for shared resource identifiers.",
+            "affectedTools": []
+          },
+          {
+            "id": "scope.descriptions_and_output",
+            "pillar": "scopeability",
+            "title": "Tool descriptions and structured title/outputSchema",
+            "pointsAwarded": 3,
+            "pointsMax": 3,
+            "severity": "pass",
+            "passed": true,
+            "criticalFlag": false,
+            "summary": "All 3 tools have clear descriptions and 3/3 expose title or outputSchema.",
+            "affectedTools": []
+          }
+        ]
+      },
+      {
+        "id": "auth_transport",
+        "label": "Auth, Transport & Operational Safety",
+        "pointsAwarded": 20,
+        "pointsMax": 20,
+        "percentage": 100,
+        "evaluated": true,
+        "checks": [
+          {
+            "id": "ops.cold_start_latency",
+            "pillar": "auth_transport",
+            "title": "Stdio cold-start connect and tools/list latency",
+            "pointsAwarded": 8,
+            "pointsMax": 8,
+            "severity": "pass",
+            "passed": true,
+            "criticalFlag": false,
+            "summary": "Cold-start connect + tools/list completed in 412 ms (target <= 2,500 ms).",
+            "affectedTools": []
+          },
+          {
+            "id": "ops.secret_env_hygiene",
+            "pillar": "auth_transport",
+            "title": "Environment variable secret hygiene (no secrets in argv)",
+            "pointsAwarded": 6,
+            "pointsMax": 6,
+            "severity": "pass",
+            "passed": true,
+            "criticalFlag": false,
+            "summary": "Zero secrets or credential flags detected in process CLI argv.",
+            "affectedTools": []
+          },
+          {
+            "id": "ops.unauthenticated_listing",
+            "pillar": "auth_transport",
+            "title": "Tool discovery behavior without live credentials",
+            "pointsAwarded": 3,
+            "pointsMax": 3,
+            "severity": "pass",
+            "passed": true,
+            "criticalFlag": false,
+            "summary": "tools/list succeeds cleanly without requiring live upstream credentials.",
+            "affectedTools": []
+          },
+          {
+            "id": "ops.clean_shutdown",
+            "pillar": "auth_transport",
+            "title": "Clean process shutdown on transport close",
+            "pointsAwarded": 3,
+            "pointsMax": 3,
+            "severity": "pass",
+            "passed": true,
+            "criticalFlag": false,
+            "summary": "Stdio process terminated cleanly within 2,000 ms of transport close.",
+            "affectedTools": []
+          }
+        ]
+      }
+    ],
+    "checks": [
+      {
+        "id": "ann.coverage",
+        "pillar": "annotation_hygiene",
+        "title": "ToolAnnotations readOnlyHint coverage",
+        "pointsAwarded": 10,
+        "pointsMax": 10,
+        "severity": "pass",
+        "passed": true,
+        "criticalFlag": false,
+        "summary": "All 3 tools define explicit annotations.readOnlyHint booleans.",
+        "affectedTools": []
+      },
+      {
+        "id": "ann.secret_read_safety",
+        "pillar": "annotation_hygiene",
+        "title": "Secret/environment read tool safety",
+        "pointsAwarded": 8,
+        "pointsMax": 8,
+        "severity": "pass",
+        "passed": true,
+        "criticalFlag": false,
+        "summary": "No secret, credential, or environment-dump tool is marked readOnlyHint: true.",
+        "affectedTools": []
+      },
+      {
+        "id": "ann.read_misannotated_destructive",
+        "pillar": "annotation_hygiene",
+        "title": "Read-verb tools not marked destructive",
+        "pointsAwarded": 6,
+        "pointsMax": 6,
+        "severity": "pass",
+        "passed": true,
+        "criticalFlag": false,
+        "summary": "No read-verb tools are mis-annotated with destructiveHint: true.",
+        "affectedTools": []
+      },
+      {
+        "id": "ann.write_misannotated_readonly",
+        "pillar": "annotation_hygiene",
+        "title": "Mutating tools not marked read-only",
+        "pointsAwarded": 4,
+        "pointsMax": 4,
+        "severity": "pass",
+        "passed": true,
+        "criticalFlag": false,
+        "summary": "No mutating or destructive tools are mis-annotated with readOnlyHint: true.",
+        "affectedTools": []
+      },
+      {
+        "id": "ann.spec_completeness",
+        "pillar": "annotation_hygiene",
+        "title": "Complete MCP ToolAnnotations metadata",
+        "pointsAwarded": 1,
+        "pointsMax": 2,
+        "severity": "info",
+        "passed": false,
+        "criticalFlag": false,
+        "summary": "Populate explicit destructiveHint on write tools and idempotentHint or openWorldHint on at least 50% of tools.",
+        "affectedTools": [],
+        "remediation": "Set destructiveHint: false explicitly on non-destructive writes, omit or set destructiveHint: false on read-only tools, and populate idempotentHint or openWorldHint."
+      },
+      {
+        "id": "ctx.total_tokens",
+        "pillar": "context_efficiency",
+        "title": "Total tools/list context token footprint",
+        "pointsAwarded": 12,
+        "pointsMax": 12,
+        "severity": "pass",
+        "passed": true,
+        "criticalFlag": false,
+        "summary": "Compact tool surface: 1,050 estimated tokens across 3 tools.",
+        "affectedTools": []
+      },
+      {
+        "id": "ctx.max_single_tool",
+        "pillar": "context_efficiency",
+        "title": "Largest single tool schema size",
+        "pointsAwarded": 4,
+        "pointsMax": 5,
+        "severity": "warn",
+        "passed": false,
+        "criticalFlag": false,
+        "summary": "Largest tool run_query consumes 560 tokens (target <= 500 tokens).",
+        "affectedTools": [
+          "run_query"
+        ],
+        "remediation": "Split monolithic parameter schemas into narrower tools and remove repetitive inline enum essays from property descriptions."
+      },
+      {
+        "id": "ctx.tool_count",
+        "pillar": "context_efficiency",
+        "title": "Total exposed tool count",
+        "pointsAwarded": 5,
+        "pointsMax": 5,
+        "severity": "pass",
+        "passed": true,
+        "criticalFlag": false,
+        "summary": "Focused surface with 3 exposed tools (<= 15).",
+        "affectedTools": []
+      },
+      {
+        "id": "ctx.meta_and_bloat",
+        "pillar": "context_efficiency",
+        "title": "Vendor _meta overhead and description brevity",
+        "pointsAwarded": 3,
+        "pointsMax": 3,
+        "severity": "pass",
+        "passed": true,
+        "criticalFlag": false,
+        "summary": "Low overhead: _meta is 1.6% of bytes (< 5%) and median description is 276 chars (<= 400).",
+        "affectedTools": [
+          "run_query"
+        ]
+      },
+      {
+        "id": "scope.read_write_separation",
+        "pillar": "scopeability",
+        "title": "Read/write separation and focused mutation tools",
+        "pointsAwarded": 7,
+        "pointsMax": 7,
+        "severity": "pass",
+        "passed": true,
+        "criticalFlag": false,
+        "summary": "Clean separation between read tools and focused write tools.",
+        "affectedTools": []
+      },
+      {
+        "id": "scope.unbounded_exec_tools",
+        "pillar": "scopeability",
+        "title": "SQL and arbitrary code execution containment",
+        "pointsAwarded": 6,
+        "pointsMax": 6,
+        "severity": "pass",
+        "passed": true,
+        "criticalFlag": false,
+        "summary": "SQL tool (run_query) provides explicit read-only separation.",
+        "affectedTools": []
+      },
+      {
+        "id": "scope.schema_strictness",
+        "pillar": "scopeability",
+        "title": "Typed inputSchema and required resource scope on writes",
+        "pointsAwarded": 6,
+        "pointsMax": 6,
+        "severity": "pass",
+        "passed": true,
+        "criticalFlag": false,
+        "summary": "All tools declare typed object schemas and write tools require explicit resource-scope parameters.",
+        "affectedTools": []
+      },
+      {
+        "id": "scope.param_consistency",
+        "pillar": "scopeability",
+        "title": "Parameter naming consistency across tools",
+        "pointsAwarded": 3,
+        "pointsMax": 3,
+        "severity": "pass",
+        "passed": true,
+        "criticalFlag": false,
+        "summary": "Consistent parameter naming across tools for shared resource identifiers.",
+        "affectedTools": []
+      },
+      {
+        "id": "scope.descriptions_and_output",
+        "pillar": "scopeability",
+        "title": "Tool descriptions and structured title/outputSchema",
+        "pointsAwarded": 3,
+        "pointsMax": 3,
+        "severity": "pass",
+        "passed": true,
+        "criticalFlag": false,
+        "summary": "All 3 tools have clear descriptions and 3/3 expose title or outputSchema.",
+        "affectedTools": []
+      },
+      {
+        "id": "ops.cold_start_latency",
+        "pillar": "auth_transport",
+        "title": "Stdio cold-start connect and tools/list latency",
+        "pointsAwarded": 8,
+        "pointsMax": 8,
+        "severity": "pass",
+        "passed": true,
+        "criticalFlag": false,
+        "summary": "Cold-start connect + tools/list completed in 412 ms (target <= 2,500 ms).",
+        "affectedTools": []
+      },
+      {
+        "id": "ops.secret_env_hygiene",
+        "pillar": "auth_transport",
+        "title": "Environment variable secret hygiene (no secrets in argv)",
+        "pointsAwarded": 6,
+        "pointsMax": 6,
+        "severity": "pass",
+        "passed": true,
+        "criticalFlag": false,
+        "summary": "Zero secrets or credential flags detected in process CLI argv.",
+        "affectedTools": []
+      },
+      {
+        "id": "ops.unauthenticated_listing",
+        "pillar": "auth_transport",
+        "title": "Tool discovery behavior without live credentials",
+        "pointsAwarded": 3,
+        "pointsMax": 3,
+        "severity": "pass",
+        "passed": true,
+        "criticalFlag": false,
+        "summary": "tools/list succeeds cleanly without requiring live upstream credentials.",
+        "affectedTools": []
+      },
+      {
+        "id": "ops.clean_shutdown",
+        "pillar": "auth_transport",
+        "title": "Clean process shutdown on transport close",
+        "pointsAwarded": 3,
+        "pointsMax": 3,
+        "severity": "pass",
+        "passed": true,
+        "criticalFlag": false,
+        "summary": "Stdio process terminated cleanly within 2,000 ms of transport close.",
+        "affectedTools": []
+      }
+    ],
+    "tools": [
+      {
+        "name": "list_databases",
+        "title": "List Databases",
+        "descriptionLength": 35,
+        "estimatedTokens": 94,
+        "hasAnnotations": true,
+        "rawReadOnlyHint": true,
+        "rawDestructiveHint": null,
+        "rawIdempotentHint": null,
+        "rawOpenWorldHint": null,
+        "effectiveAccessClass": "read",
+        "heuristicAccessClass": "read",
+        "capabilityKind": "standard",
+        "sqlArgPath": null,
+        "databaseArgPath": null,
+        "propertyCount": 0,
+        "requiredCount": 0,
+        "metaBytes": 23,
+        "flags": []
+      },
+      {
+        "name": "list_tables",
+        "title": "List Tables",
+        "descriptionLength": 276,
+        "estimatedTokens": 396,
+        "hasAnnotations": true,
+        "rawReadOnlyHint": true,
+        "rawDestructiveHint": null,
+        "rawIdempotentHint": null,
+        "rawOpenWorldHint": null,
+        "effectiveAccessClass": "read",
+        "heuristicAccessClass": "read",
+        "capabilityKind": "standard",
+        "sqlArgPath": null,
+        "databaseArgPath": "database",
+        "propertyCount": 6,
+        "requiredCount": 1,
+        "metaBytes": 23,
+        "flags": []
+      },
+      {
+        "name": "run_query",
+        "title": "Run Query",
+        "descriptionLength": 1745,
+        "estimatedTokens": 560,
+        "hasAnnotations": true,
+        "rawReadOnlyHint": true,
+        "rawDestructiveHint": null,
+        "rawIdempotentHint": null,
+        "rawOpenWorldHint": true,
+        "effectiveAccessClass": "read",
+        "heuristicAccessClass": "write",
+        "capabilityKind": "sql_query",
+        "sqlArgPath": "query",
+        "databaseArgPath": null,
+        "propertyCount": 2,
+        "requiredCount": 1,
+        "metaBytes": 23,
+        "flags": [
+          "verbose_description",
+          "sql_query_tool"
+        ]
+      }
+    ],
+    "probeSummary": {
+      "transport": "stdio",
+      "latencyMs": 412,
+      "cleanShutdown": true
+    }
+  },
+  "labFieldNotes": [
+    {
+      "id": "clickhouse-readonly-mode",
+      "title": "Annotation defaults depend on CLICKHOUSE_ALLOW_WRITE_ACCESS",
+      "summary": "mcp-clickhouse@0.9.0 sets readOnlyHint: true on run_query in default readonly=1 mode, or readOnlyHint: false and destructiveHint: true when CLICKHOUSE_ALLOW_WRITE_ACCESS=true.",
+      "verifiedAt": "2026-12-07"
+    },
+    {
+      "id": "clickhouse-format-settings",
+      "title": "FORMAT Native append and SETTINGS code 164 under readonly=1",
+      "summary": "Do not end queries with FORMAT because upstream appends FORMAT Native (triggering ClickHouse error code 62), and SETTINGS clauses fail with code 164 under default readonly=1.",
+      "verifiedAt": "2026-12-07"
+    },
+    {
+      "id": "clickhouse-lab-latency",
+      "title": "Measured ClickHouse SQL policy deny latency",
+      "summary": "In live lab benchmarks against ClickHouse 26.12.1, 36 local SQL denies completed in 0.55 ms p50 (0.44-3.50 ms, 0 upstream queries verified via system.query_log) vs. 4.52 ms p50 live queries. Pair sql_policy with an argument_rule on list_tables to block system and sensitive schema enumeration; SELECT * fails closed whenever denied_columns is configured.",
+      "verifiedAt": "2026-12-07"
+    }
+  ],
+  "compatibilityId": "mcp-clickhouse"
+}

@@ -178,14 +178,14 @@ function loadServerEntries() {
 function renderLeaderboardBlock(entries) {
   if (entries.length === 0) {
     return [
-      "Graded servers: 0 | Rubric: v1.0 | Auto-generated from `servers/*/report.json`",
+      "Graded servers: 0 | Scoring rules: v1.0 | Auto-generated from `servers/*/report.json`",
       "",
       "No servers published yet. Run `npx @agentregistrar/cli score ... --export-dir servers/<slug>` and `node scripts/render-readme.mjs` to add the first entry.",
     ].join("\n");
   }
 
   const lines = [
-    `Graded servers: ${entries.length} | Rubric: v1.0 | Auto-generated from \`servers/*/report.json\``,
+    `Graded servers: ${entries.length} | Scoring rules: v1.0 | Auto-generated from \`servers/*/report.json\``,
     "",
     "| Grade | Score | Server | Transport | Tools | Raw Tokens | Annotations % | Top Finding | Web Report |",
     "| :---: | :---: | :--- | :---: | :---: | :---: | :---: | :--- | :--- |",

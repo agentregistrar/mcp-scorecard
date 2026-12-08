@@ -2,7 +2,7 @@
 
 Open, deterministic audits of real MCP servers for `ToolAnnotations` hygiene, context token cost, scopeability, and OAuth 2.1 readiness.
 
-- **Open rubric (Apache-2.0):** [`RUBRIC.md`](RUBRIC.md) (`v1.0`)
+- **Open scoring rules (Apache-2.0):** [`RUBRIC.md`](RUBRIC.md) (`v1.0`)
 - **Interactive web leaderboard & browser grader:** [agentregistrar.dev/scorecard](https://agentregistrar.dev/scorecard)
 - **Contribute a server or re-scan:** [`CONTRIBUTING.md`](CONTRIBUTING.md)
 
@@ -13,14 +13,15 @@ Every report in `servers/<slug>/` is generated deterministically from live `tool
 ## Leaderboard
 
 <!-- LEADERBOARD:START -->
-Graded servers: 26 | Rubric: v1.0 | Auto-generated from `servers/*/report.json`
+Graded servers: 27 | Scoring rules: v1.0 | Auto-generated from `servers/*/report.json`
 
 | Grade | Score | Server | Transport | Tools | Raw Tokens | Annotations % | Top Finding | Web Report |
 | :---: | :---: | :--- | :---: | :---: | :---: | :---: | :--- | :--- |
 | `A+` | 100/100 | [Memory MCP](servers/server-memory/README.md) | stdio | 9 | 2,767 | 100% | 9 tools / 2,767 tokens, 100% ToolAnnotations coverage | [agentregistrar.dev/scorecard/server-memory](https://agentregistrar.dev/scorecard/server-memory) |
 | `A+` | 99/100 | [Cloudflare Docs MCP](servers/cloudflare-docs-mcp/README.md) | http | 2 | 434 | 100% | Populate explicit destructiveHint on write tools and idempotentHint or openWorldHint on at least 50% of tools. | [agentregistrar.dev/scorecard/cloudflare-docs-mcp](https://agentregistrar.dev/scorecard/cloudflare-docs-mcp) |
-| `A+` | 98/100 | [Agent Registrar MCP](servers/agentregistrar-mcp/README.md) | unknown | 8 | 2,176 | 100% | 1 write tool(s) (inbox_draft) leave resource-scope parameters optional. | [agentregistrar.dev/scorecard/agentregistrar-mcp](https://agentregistrar.dev/scorecard/agentregistrar-mcp) |
+| `A+` | 98/100 | [Agent Registrar MCP](servers/agentregistrar-mcp/README.md) | http | 8 | 2,176 | 100% | 1 write tool(s) (inbox_draft) leave resource-scope parameters optional. | [agentregistrar.dev/scorecard/agentregistrar-mcp](https://agentregistrar.dev/scorecard/agentregistrar-mcp) |
 | `A+` | 98/100 | [Context7 MCP](servers/context7-mcp/README.md) | http | 2 | 1,488 | 100% | Largest tool query-docs consumes 747 tokens (target <= 500 tokens). | [agentregistrar.dev/scorecard/context7-mcp](https://agentregistrar.dev/scorecard/context7-mcp) |
+| `A+` | 98/100 | [ClickHouse MCP](servers/mcp-clickhouse/README.md) | stdio | 3 | 1,050 | 100% | Populate explicit destructiveHint on write tools and idempotentHint or openWorldHint on at least 50% of tools. | [agentregistrar.dev/scorecard/mcp-clickhouse](https://agentregistrar.dev/scorecard/mcp-clickhouse) |
 | `A+` | 98/100 | [Filesystem MCP](servers/server-filesystem/README.md) | stdio | 14 | 3,279 | 100% | Raw tools/list consumes 3,279 estimated tokens across 14 tools (target <= 3,000 tokens). | [agentregistrar.dev/scorecard/server-filesystem](https://agentregistrar.dev/scorecard/server-filesystem) |
 | `A+` | 96/100 | [Exa Search MCP](servers/exa-mcp-server/README.md) | stdio | 3 | 1,657 | 100% | Largest tool agent_run consumes 1,111 tokens (target <= 500 tokens). | [agentregistrar.dev/scorecard/exa-mcp-server](https://agentregistrar.dev/scorecard/exa-mcp-server) |
 | `A` | 94/100 | [Repomix MCP](servers/repomix-mcp/README.md) | stdio | 6 | 4,398 | 100% | Largest tool pack_remote_repository consumes 1,123 tokens (target <= 500 tokens). | [agentregistrar.dev/scorecard/repomix-mcp](https://agentregistrar.dev/scorecard/repomix-mcp) |
@@ -31,14 +32,14 @@ Graded servers: 26 | Rubric: v1.0 | Auto-generated from `servers/*/report.json`
 | `A-` | 88/100 | [Chrome DevTools MCP](servers/chrome-devtools-mcp/README.md) | stdio | 33 | 8,105 | 100% | Raw tools/list consumes 8,105 estimated tokens across 33 tools (target <= 3,000 tokens). | [agentregistrar.dev/scorecard/chrome-devtools-mcp](https://agentregistrar.dev/scorecard/chrome-devtools-mcp) |
 | `A-` | 86/100 | [Brave Search MCP](servers/server-brave-search/README.md) | stdio | 2 | 363 | 0% | Omits ToolAnnotations on all 2 tools (fail-closed write) | [agentregistrar.dev/scorecard/server-brave-search](https://agentregistrar.dev/scorecard/server-brave-search) |
 | `B+` | 84/100 | [PostgreSQL MCP](servers/server-postgres/README.md) | stdio | 1 | 33 | 0% | Omits ToolAnnotations on all 1 tools (fail-closed write) | [agentregistrar.dev/scorecard/server-postgres](https://agentregistrar.dev/scorecard/server-postgres) |
-| `B+` | 84/100 | [Slack MCP (Legacy Reference)](servers/slack-mcp/README.md) | stdio | 8 | 780 | 0% | Omits ToolAnnotations on all 8 tools (fail-closed write) | [agentregistrar.dev/scorecard/slack-mcp](https://agentregistrar.dev/scorecard/slack-mcp) |
+| `B+` | 84/100 | [Slack MCP](servers/slack-mcp/README.md) | stdio | 8 | 780 | 0% | Omits ToolAnnotations on all 8 tools (fail-closed write) | [agentregistrar.dev/scorecard/slack-mcp](https://agentregistrar.dev/scorecard/slack-mcp) |
 | `B+` | 83/100 | [Puppeteer MCP](servers/server-puppeteer/README.md) | stdio | 7 | 614 | 0% | Omits ToolAnnotations on all 7 tools (fail-closed write) | [agentregistrar.dev/scorecard/server-puppeteer](https://agentregistrar.dev/scorecard/server-puppeteer) |
 | `B+` | 83/100 | [Supabase MCP](servers/supabase-mcp/README.md) | stdio | 37 | 8,869 | 100% | Raw tools/list consumes 8,869 estimated tokens across 37 tools (target <= 3,000 tokens). | [agentregistrar.dev/scorecard/supabase-mcp](https://agentregistrar.dev/scorecard/supabase-mcp) |
-| `B+` | 82/100 | [SQLite MCP (npm)](servers/mcp-sqlite/README.md) | stdio | 8 | 775 | 0% | Omits ToolAnnotations on all 8 tools (fail-closed write) | [agentregistrar.dev/scorecard/mcp-sqlite](https://agentregistrar.dev/scorecard/mcp-sqlite) |
+| `B+` | 82/100 | [SQLite MCP](servers/mcp-sqlite/README.md) | stdio | 8 | 775 | 0% | Omits ToolAnnotations on all 8 tools (fail-closed write) | [agentregistrar.dev/scorecard/mcp-sqlite](https://agentregistrar.dev/scorecard/mcp-sqlite) |
 | `B+` | 82/100 | [Tavily MCP](servers/tavily-mcp/README.md) | stdio | 5 | 1,923 | 0% | Omits ToolAnnotations on all 5 tools (fail-closed write) | [agentregistrar.dev/scorecard/tavily-mcp](https://agentregistrar.dev/scorecard/tavily-mcp) |
-| `B` | 78/100 | [GitHub MCP (npm Reference)](servers/server-github/README.md) | stdio | 26 | 3,967 | 0% | Omits ToolAnnotations on all 26 tools (fail-closed write) | [agentregistrar.dev/scorecard/server-github](https://agentregistrar.dev/scorecard/server-github) |
+| `B` | 78/100 | [GitHub MCP](servers/server-github/README.md) | stdio | 26 | 3,967 | 0% | Omits ToolAnnotations on all 26 tools (fail-closed write) | [agentregistrar.dev/scorecard/server-github](https://agentregistrar.dev/scorecard/server-github) |
 | `B` | 76/100 | [Notion MCP](servers/notion-mcp/README.md) | stdio | 24 | 19,057 | 50% | 2 read tools mis-annotated destructiveHint: true | [agentregistrar.dev/scorecard/notion-mcp](https://agentregistrar.dev/scorecard/notion-mcp) |
-| `C+` | 92/100 | [Everything MCP (Reference Test)](servers/server-everything/README.md) | stdio | 13 | 1,915 | 100% | get-env marked readOnlyHint: true | [agentregistrar.dev/scorecard/server-everything](https://agentregistrar.dev/scorecard/server-everything) |
+| `C+` | 92/100 | [MCP Everything](servers/server-everything/README.md) | stdio | 13 | 1,915 | 100% | get-env marked readOnlyHint: true | [agentregistrar.dev/scorecard/server-everything](https://agentregistrar.dev/scorecard/server-everything) |
 | `C+` | 76/100 | [DeepWiki MCP](servers/deepwiki-mcp/README.md) | http | 3 | 428 | 0% | Unauthenticated write tools exposed without HTTP 401 | [agentregistrar.dev/scorecard/deepwiki-mcp](https://agentregistrar.dev/scorecard/deepwiki-mcp) |
 | `C+` | 73/100 | [Sentry MCP](servers/sentry-mcp/README.md) | stdio | 79 | 72,164 | 100% | 79 tools / 72,164 raw tokens (-27% scoped) | [agentregistrar.dev/scorecard/sentry-mcp](https://agentregistrar.dev/scorecard/sentry-mcp) |
 | `C+` | 71/100 | [GitMCP](servers/gitmcp/README.md) | http | 4 | 444 | 0% | Unauthenticated write tools exposed without HTTP 401 | [agentregistrar.dev/scorecard/gitmcp](https://agentregistrar.dev/scorecard/gitmcp) |

@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "slug": "mcp-sqlite",
-  "name": "SQLite MCP (npm)",
+  "name": "SQLite MCP",
   "vendor": "Community",
   "category": "Databases and data warehouses",
   "transport": "stdio",
@@ -16,7 +16,7 @@
   "report": {
     "rubricVersion": "1.0",
     "mode": "full",
-    "serverName": "SQLite MCP (npm)",
+    "serverName": "SQLite MCP",
     "slug": "mcp-sqlite",
     "version": "1.0.0",
     "transport": "stdio",

@@ -1,0 +1,49 @@
+# Curated lab policy pack for ClickHouse MCP (clickhouse-readonly)
+# Grade: A+ (98/100) | SQL dialect inspection + sensitive database isolation
+version: 1
+mode: monitor # verify Shadow Mode logs, then switch to "enforce"
+targets:
+  mcp-clickhouse:
+    name: "ClickHouse MCP"
+    transport: stdio
+    command: uvx
+    args: ["mcp-clickhouse"]
+    env:
+      CLICKHOUSE_HOST: "$CLICKHOUSE_HOST"
+      CLICKHOUSE_PORT: "$CLICKHOUSE_PORT"
+      CLICKHOUSE_USER: "$CLICKHOUSE_USER"
+      CLICKHOUSE_PASSWORD: "$CLICKHOUSE_PASSWORD"
+policy_rules:
+  - id: clickhouse-readonly-curated
+    description: "Read-only ClickHouse profile with dialect guards, mandatory LIMIT, PII/secret table and column blocking, and system/sensitive database isolation."
+    target_slug: mcp-clickhouse
+    max_access: read
+    allowed_tools:
+      - list_databases
+      - list_tables
+      - run_query
+    denied_databases: ["system", "sensitive"]
+    sql_policy:
+      dialect: clickhouse
+      allowed_statement_classes: ["read_only"]
+      denied_databases: ["system", "sensitive"]
+      denied_tables: ["pii.*", "*pii*", "*secrets*", "billing.*", "system.query_log", "system.users"]
+      denied_columns: ["password_hash", "ssn", "api_key", "auth_token"]
+      require_limit_on_select: true
+      require_where_on_write: true
+      allow_multi_statement: false
+      on_ambiguous: deny
+    argument_rules:
+      - id: clickhouse-deny-list-tables-sensitive-dbs
+        tool_pattern: list_tables
+        action: deny
+        reason: "Listing tables in system or sensitive databases is blocked by policy."
+        when:
+          - path: database
+            op: in
+            value: ["system", "sensitive"]
+            case_insensitive: true
+    rate_limits:
+      max_calls_per_minute: 60
+      max_writes_per_hour: 1
+      max_consecutive_denies: 10

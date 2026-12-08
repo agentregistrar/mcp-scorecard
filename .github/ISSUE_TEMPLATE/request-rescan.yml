@@ -6,7 +6,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        Use this form when an already-graded MCP server shipped changes that affect its `RUBRIC.md` score. You can also run `npx @agentregistrar/cli score ... --export-dir servers/<slug>` locally and open a pull request directly.
+        Use this form when an already-graded MCP server shipped changes that affect its score under the v1.0 scoring rules (`RUBRIC.md`). You can also run `npx @agentregistrar/cli score ... --export-dir servers/<slug>` locally and open a pull request directly.
   - type: input
     id: server_slug
     attributes:

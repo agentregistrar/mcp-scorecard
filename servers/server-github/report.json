@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "slug": "server-github",
-  "name": "GitHub MCP (npm Reference)",
+  "name": "GitHub MCP",
   "vendor": "Anthropic / MCP Reference",
   "category": "Developer tools",
   "transport": "stdio",
@@ -16,7 +16,7 @@
   "report": {
     "rubricVersion": "1.0",
     "mode": "full",
-    "serverName": "GitHub MCP (npm Reference)",
+    "serverName": "GitHub MCP",
     "slug": "server-github",
     "version": "0.6.2",
     "transport": "stdio",

@@ -41,7 +41,7 @@ npx @agentregistrar/cli score https://mcp.example.com/mcp \
 
 This creates three required files in `servers/<slug>/`:
 
-- `servers/<slug>/report.json` - deterministic v1.0 rubric score, check results, tool table, and metadata
+- `servers/<slug>/report.json` - deterministic v1.0 score report, check results, tool table, and metadata
 - `servers/<slug>/agentregistrar.yaml` - Shadow Mode (`mode: monitor`) guardrail policy generated from the report
 - `servers/<slug>/README.md` - human-readable summary with findings and fix steps
 

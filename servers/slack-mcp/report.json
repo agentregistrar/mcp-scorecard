@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "slug": "slack-mcp",
-  "name": "Slack MCP (Legacy Reference)",
+  "name": "Slack MCP",
   "vendor": "Anthropic / MCP Reference",
   "category": "Messaging and notifications",
   "transport": "stdio",
@@ -16,7 +16,7 @@
   "report": {
     "rubricVersion": "1.0",
     "mode": "full",
-    "serverName": "Slack MCP (Legacy Reference)",
+    "serverName": "Slack MCP",
     "slug": "slack-mcp",
     "version": "1.0.0",
     "transport": "stdio",

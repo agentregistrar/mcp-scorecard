@@ -1,4 +1,4 @@
-# Slack MCP (Legacy Reference)
+# Slack MCP
 
 [![MCP Policy-Readiness Grade](https://agentregistrar.dev/scorecard/badge/slack-mcp.svg)](https://agentregistrar.dev/scorecard/slack-mcp)
 
@@ -8,7 +8,7 @@
 - **Transport:** `stdio`
 - **Tested version:** `1.0.0`
 - **Tested date:** 2026-12-08
-- **Rubric version:** v1.0
+- **Scoring rules:** v1.0
 - **Upstream repository:** https://github.com/modelcontextprotocol/servers-archived
 - **Interactive report:** https://agentregistrar.dev/scorecard/slack-mcp
 
@@ -66,7 +66,7 @@ version: 1
 mode: monitor # verify Shadow Mode logs, then switch to "enforce"
 targets:
   slack-mcp:
-    name: "Slack MCP (Legacy Reference)"
+    name: "Slack MCP"
     transport: stdio
     command: npx
     args: ["-y", "@modelcontextprotocol/server-slack"]

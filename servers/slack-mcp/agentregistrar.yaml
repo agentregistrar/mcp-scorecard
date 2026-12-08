@@ -4,7 +4,7 @@ version: 1
 mode: monitor # verify Shadow Mode logs, then switch to "enforce"
 targets:
   slack-mcp:
-    name: "Slack MCP (Legacy Reference)"
+    name: "Slack MCP"
     transport: stdio
     command: npx
     args: ["-y", "@modelcontextprotocol/server-slack"]
