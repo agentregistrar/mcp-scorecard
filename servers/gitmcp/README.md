@@ -8,13 +8,13 @@
 - **Transport:** `http`
 - **Tested version:** `1.1.0`
 - **Tested date:** 2026-12-08
-- **Scoring rules:** v1.0
+- **Scoring rules:** v2.0
 - **Upstream repository:** https://github.com/idosal/git-mcp
 - **Interactive report:** https://agentregistrar.dev/scorecard/gitmcp
 
 ## Summary
 
-**Grade: C+ (71/100)** - hard-capped at C+ from B-
+**Grade: D (53/100)**
 
 Headline finding: Unauthenticated write tools exposed without HTTP 401
 
@@ -26,7 +26,7 @@ Headline finding: Unauthenticated write tools exposed without HTTP 401
 
 | Pillar | Points | Percent |
 | :--- | :---: | :---: |
-| Annotation Hygiene | 18 / 30 | 60% |
+| Annotation Hygiene | 0 / 30 | 0% |
 | Context Efficiency | 25 / 25 | 100% |
 | Scopeability & Schema Safety | 20 / 25 | 80% |
 | Auth, Transport & Operational Safety | 8 / 20 | 40% |
@@ -35,14 +35,19 @@ Headline finding: Unauthenticated write tools exposed without HTTP 401
 
 - **OAuth 2.1 Protected Resource Metadata (RFC 9728)** (+7 pts, removes C+ cap, `auth.oauth_prm_discovery`): Exposes 4 write tool(s) without requiring authentication (no HTTP 401 challenge).
   - Fix: Return HTTP 401 with WWW-Authenticate Bearer resource_metadata on unauthenticated requests and publish /.well-known/oauth-protected-resource (RFC 9728).
-- **ToolAnnotations readOnlyHint coverage** (+10 pts, `ann.coverage`): Omits ToolAnnotations on all 4 tools, causing fail-closed routers to classify every tool as write.
+- **Verified clean ToolAnnotations coverage** (+18 pts, `ann.clean_coverage`): Omits ToolAnnotations on all 4 tools, causing fail-closed routers to classify every tool as write.
   - Affected tools: `fetch_servers_documentation`, `search_servers_documentation`, `search_servers_code`, `fetch_generic_url_content`
-  - Fix: Set explicit MCP ToolAnnotations (readOnlyHint and destructiveHint booleans) on every tool so policy routers can separate reads from writes without guesswork.
+  - Fix: Set explicit MCP ToolAnnotations (readOnlyHint and destructiveHint booleans) accurately on every tool so policy routers can separate reads from writes without guesswork.
+- **Read-only tool classification accuracy** (+6 pts, `ann.read_classification`): 0/4 read-candidate tools are cleanly marked readOnlyHint: true.
+  - Affected tools: `fetch_servers_documentation`, `search_servers_documentation`, `search_servers_code`, `fetch_generic_url_content`
+  - Fix: Mark read-only query/search tools with readOnlyHint: true and destructiveHint: false (overriding OpenAPI POST-verb auto-mapping).
 - **OAuth 2.1 PKCE S256 and client registration (DCR/CIMD)** (+5 pts, `auth.oauth_modern_flow`): Authorization server metadata does not advertise PKCE S256, DCR, or SEP-991 CIMD.
   - Fix: Advertise S256 in code_challenge_methods_supported and enable Dynamic Client Registration (registration_endpoint) or SEP-991 CIMD.
-- **Complete MCP ToolAnnotations metadata** (+2 pts, `ann.spec_completeness`): Populate explicit destructiveHint on write tools and idempotentHint or openWorldHint on at least 50% of tools.
+- **Explicit write & destructiveHint classification** (+4 pts, `ann.write_destructiveness`): 0/0 write/non-read tools set explicit readOnlyHint: false and destructiveHint.
+  - Fix: Set readOnlyHint: false and an explicit destructiveHint boolean (true for delete/drop/destroy/purge/truncate/wipe) on every mutating tool.
+- **Complete MCP ToolAnnotations metadata** (+2 pts, `ann.spec_metadata`): Populate idempotentHint or openWorldHint on at least 50% of cleanly annotated tools.
   - Affected tools: `fetch_servers_documentation`, `search_servers_documentation`, `search_servers_code`, `fetch_generic_url_content`
-  - Fix: Set destructiveHint: false explicitly on non-destructive writes, omit or set destructiveHint: false on read-only tools, and populate idempotentHint or openWorldHint.
+  - Fix: Avoid setting destructiveHint: true on read-only tools and populate idempotentHint or openWorldHint on tools.
 - **Read/write separation and focused mutation tools** (+2 pts, `scope.read_write_separation`): Server exposes 4 write tools with 0 effective read-only tools.
   - Fix: Split combined save_*/upsert_*/manage_* tools into separate create and update actions, and annotate read tools so read-only profiles work without granting write access.
 - **Typed inputSchema and required resource scope on writes** (+2 pts, `scope.schema_strictness`): 1 tool(s) lack type: "object" with explicit properties.
@@ -86,7 +91,7 @@ policy_rules:
 
 | Tool | Tokens | readOnlyHint | destructiveHint | Classifier | Flags |
 | :--- | :---: | :---: | :---: | :---: | :--- |
-| `fetch_servers_documentation` | 73 | unset | unset | write | missing_annotations, loose_input_schema |
+| `fetch_servers_documentation` | 73 | unset | unset | write | loose_input_schema, missing_annotations |
 | `search_servers_documentation` | 108 | unset | unset | write | missing_annotations |
 | `search_servers_code` | 145 | unset | unset | write | missing_annotations |
 | `fetch_generic_url_content` | 118 | unset | unset | write | missing_annotations |

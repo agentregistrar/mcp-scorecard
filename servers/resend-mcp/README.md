@@ -8,7 +8,7 @@
 - **Transport:** `http`
 - **Tested version:** `1.2.4`
 - **Tested date:** 2026-12-08
-- **Scoring rules:** v1.0
+- **Scoring rules:** v2.0
 - **Upstream repository:** https://github.com/resend/resend-mcp
 - **Interactive report:** https://agentregistrar.dev/scorecard/resend-mcp
 
@@ -17,10 +17,6 @@
 **Grade: C+ (68/100)**
 
 Headline finding: 143 tools / 88,682 raw tokens (-68% scoped)
-
-### Critical flags
-
-- ctx.total_tokens: Extreme context tax: 88,682 estimated tokens across 143 tools (exceeds 25,000-token threshold).
 
 ## Pillar scores
 
@@ -33,7 +29,7 @@ Headline finding: 143 tools / 88,682 raw tokens (-68% scoped)
 
 ## Maintainer fix plan
 
-- **Total tools/list context token footprint** (+12 pts, removes C+ cap, `ctx.total_tokens`): Extreme context tax: 88,682 estimated tokens across 143 tools (exceeds 25,000-token threshold).
+- **Total tools/list context token footprint** (+12 pts, `ctx.total_tokens`): Extreme context tax: 88,682 estimated tokens across 143 tools (exceeds 25,000-token threshold).
   - Affected tools: `update-automation`, `create-automation`, `reply-to-inbox-thread-email`, `forward-inbox-thread-email`, `send-new-inbox-email`
   - Fix: Offer scoped toolsets or feature flags to trim default tools/list size, tighten verbose descriptions, and split mega-schemas into focused tools.
 - **Read/write separation and focused mutation tools** (+7 pts, `scope.read_write_separation`): 4 combined upsert or wide-surface write tool(s) (send-email, manage-events, reply-to-inbox-thread-email, forward-inbox-thread-email) complicate least-privilege scoping.
@@ -147,7 +143,7 @@ policy_rules:
 
 | Tool | Tokens | readOnlyHint | destructiveHint | Classifier | Flags |
 | :--- | :---: | :---: | :---: | :---: | :--- |
-| `get-tiptap-json-content` | 690 | false | false | write | verbose_description |
+| `get-tiptap-json-content` | 690 | false | false | write | verbose_description, read_marked_non_readonly |
 | `connect-to-editor` | 488 | false | false | write | verbose_description |
 | `disconnect-from-editor` | 301 | false | false | write | optional_scope_on_write |
 | `create-api-key` | 413 | false | false | write | optional_scope_on_write |

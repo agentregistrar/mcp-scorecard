@@ -8,13 +8,13 @@
 - **Transport:** `stdio`
 - **Tested version:** `0.1.0`
 - **Tested date:** 2026-12-08
-- **Scoring rules:** v1.0
+- **Scoring rules:** v2.0
 - **Upstream repository:** https://github.com/modelcontextprotocol/servers-archived
 - **Interactive report:** https://agentregistrar.dev/scorecard/server-brave-search
 
 ## Summary
 
-**Grade: A- (86/100)**
+**Grade: C+ (66/100)**
 
 Headline finding: Omits ToolAnnotations on all 2 tools (fail-closed write)
 
@@ -22,19 +22,25 @@ Headline finding: Omits ToolAnnotations on all 2 tools (fail-closed write)
 
 | Pillar | Points | Percent |
 | :--- | :---: | :---: |
-| Annotation Hygiene | 18 / 30 | 60% |
+| Annotation Hygiene | 0 / 30 | 0% |
 | Context Efficiency | 25 / 25 | 100% |
-| Scopeability & Schema Safety | 24 / 25 | 96% |
+| Scopeability & Schema Safety | 22 / 25 | 88% |
 | Auth, Transport & Operational Safety | 19 / 20 | 95% |
 
 ## Maintainer fix plan
 
-- **ToolAnnotations readOnlyHint coverage** (+10 pts, `ann.coverage`): Omits ToolAnnotations on all 2 tools, causing fail-closed routers to classify every tool as write.
+- **Verified clean ToolAnnotations coverage** (+18 pts, `ann.clean_coverage`): Omits ToolAnnotations on all 2 tools, causing fail-closed routers to classify every tool as write.
   - Affected tools: `brave_web_search`, `brave_local_search`
-  - Fix: Set explicit MCP ToolAnnotations (readOnlyHint and destructiveHint booleans) on every tool so policy routers can separate reads from writes without guesswork.
-- **Complete MCP ToolAnnotations metadata** (+2 pts, `ann.spec_completeness`): Populate explicit destructiveHint on write tools and idempotentHint or openWorldHint on at least 50% of tools.
+  - Fix: Set explicit MCP ToolAnnotations (readOnlyHint and destructiveHint booleans) accurately on every tool so policy routers can separate reads from writes without guesswork.
+- **Read-only tool classification accuracy** (+6 pts, `ann.read_classification`): 0/2 read-candidate tools are cleanly marked readOnlyHint: true.
   - Affected tools: `brave_web_search`, `brave_local_search`
-  - Fix: Set destructiveHint: false explicitly on non-destructive writes, omit or set destructiveHint: false on read-only tools, and populate idempotentHint or openWorldHint.
+  - Fix: Mark read-only query/search tools with readOnlyHint: true and destructiveHint: false (overriding OpenAPI POST-verb auto-mapping).
+- **Explicit write & destructiveHint classification** (+4 pts, `ann.write_destructiveness`): 0/0 write/non-read tools set explicit readOnlyHint: false and destructiveHint.
+  - Fix: Set readOnlyHint: false and an explicit destructiveHint boolean (true for delete/drop/destroy/purge/truncate/wipe) on every mutating tool.
+- **Complete MCP ToolAnnotations metadata** (+2 pts, `ann.spec_metadata`): Populate idempotentHint or openWorldHint on at least 50% of cleanly annotated tools.
+  - Affected tools: `brave_web_search`, `brave_local_search`
+  - Fix: Avoid setting destructiveHint: true on read-only tools and populate idempotentHint or openWorldHint on tools.
+- **Read/write separation and focused mutation tools** (+2 pts, `scope.read_write_separation`): Server exposes 2 write tools with 0 effective read-only tools.
 - **Tool discovery behavior without live credentials** (+1 pts, `ops.unauthenticated_listing`): Server requires live upstream credentials before listing tools (clean error).
   - Fix: Allow static tools/list inspection without live upstream tokens so policy tooling can audit schemas in CI.
 - **Tool descriptions and structured title/outputSchema** (+1 pts, `scope.descriptions_and_output`): All tools have descriptions, but only 0/2 expose MCP title or outputSchema (< 50%).
@@ -82,7 +88,7 @@ policy_rules:
 | Tool | Tokens | readOnlyHint | destructiveHint | Classifier | Flags |
 | :--- | :---: | :---: | :---: | :---: | :--- |
 | `brave_web_search` | 178 | unset | unset | write | missing_annotations |
-| `brave_local_search` | 185 | unset | unset | write | missing_annotations, verbose_description |
+| `brave_local_search` | 185 | unset | unset | write | verbose_description, missing_annotations |
 
 ## Reproduce and re-scan
 

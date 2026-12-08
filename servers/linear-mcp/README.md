@@ -8,7 +8,7 @@
 - **Transport:** `http`
 - **Tested version:** `1.0.2`
 - **Tested date:** 2026-12-08
-- **Scoring rules:** v1.0
+- **Scoring rules:** v2.0
 - **Interactive report:** https://agentregistrar.dev/scorecard/linear-mcp
 
 ## Summary
@@ -16,10 +16,6 @@
 **Grade: C+ (66/100)**
 
 Headline finding: 76 tools / 31,440 raw tokens (-62% scoped)
-
-### Critical flags
-
-- ctx.total_tokens: Extreme context tax: 31,440 estimated tokens across 76 tools (exceeds 25,000-token threshold).
 
 ## Pillar scores
 
@@ -32,7 +28,7 @@ Headline finding: 76 tools / 31,440 raw tokens (-62% scoped)
 
 ## Maintainer fix plan
 
-- **Total tools/list context token footprint** (+12 pts, removes C+ cap, `ctx.total_tokens`): Extreme context tax: 31,440 estimated tokens across 76 tools (exceeds 25,000-token threshold).
+- **Total tools/list context token footprint** (+12 pts, `ctx.total_tokens`): Extreme context tax: 31,440 estimated tokens across 76 tools (exceeds 25,000-token threshold).
   - Affected tools: `save_issue`, `save_document`, `save_project`, `update_diff`, `save_release_note`
   - Fix: Offer scoped toolsets or feature flags to trim default tools/list size, tighten verbose descriptions, and split mega-schemas into focused tools.
 - **Read/write separation and focused mutation tools** (+7 pts, `scope.read_write_separation`): 13 combined upsert or wide-surface write tool(s) (save_comment, save_document, save_home_section, save_home_pin) complicate least-privilege scoping.
@@ -198,7 +194,7 @@ policy_rules:
 | `submit_diff_review` | 275 | false | true | write | - |
 | `update_diff` | 1,030 | false | true | write | - |
 | `merge_diff` | 183 | false | true | write | - |
-| `whoami` | 149 | false | false | write | - |
+| `whoami` | 149 | false | false | write | read_marked_non_readonly |
 | `get_status_updates` | 498 | true | false | read | - |
 | `save_status_update` | 404 | false | true | write | god_upsert_tool, optional_scope_on_write |
 | `delete_status_update` | 181 | false | true | write | - |

@@ -8,33 +8,36 @@
 - **Transport:** `stdio`
 - **Tested version:** `0.13.2`
 - **Tested date:** 2026-12-08
-- **Scoring rules:** v1.0
+- **Scoring rules:** v2.0
 - **Upstream repository:** https://github.com/GLips/Figma-Context-MCP
 - **Interactive report:** https://agentregistrar.dev/scorecard/figma-developer-mcp
 
 ## Summary
 
-**Grade: A (92/100)**
+**Grade: B+ (83/100)**
 
-Headline finding: 1/2 tools (50%) define annotations.readOnlyHint.
+Headline finding: 1/2 tools (50% effective) have verified clean annotations.
 
 ## Pillar scores
 
 | Pillar | Points | Percent |
 | :--- | :---: | :---: |
-| Annotation Hygiene | 24 / 30 | 80% |
+| Annotation Hygiene | 15 / 30 | 50% |
 | Context Efficiency | 24 / 25 | 96% |
 | Scopeability & Schema Safety | 25 / 25 | 100% |
 | Auth, Transport & Operational Safety | 19 / 20 | 95% |
 
 ## Maintainer fix plan
 
-- **ToolAnnotations readOnlyHint coverage** (+5 pts, `ann.coverage`): 1/2 tools (50%) define annotations.readOnlyHint.
+- **Verified clean ToolAnnotations coverage** (+9 pts, `ann.clean_coverage`): 1/2 tools (50% effective) have verified clean annotations.
   - Affected tools: `download_figma_images`
-  - Fix: Set explicit MCP ToolAnnotations (readOnlyHint and destructiveHint booleans) on every tool so policy routers can separate reads from writes without guesswork.
-- **Complete MCP ToolAnnotations metadata** (+1 pts, `ann.spec_completeness`): Populate explicit destructiveHint on write tools and idempotentHint or openWorldHint on at least 50% of tools.
+  - Fix: Set explicit MCP ToolAnnotations (readOnlyHint and destructiveHint booleans) accurately on every tool so policy routers can separate reads from writes without guesswork.
+- **Explicit write & destructiveHint classification** (+4 pts, `ann.write_destructiveness`): 0/1 write/non-read tools set explicit readOnlyHint: false and destructiveHint.
   - Affected tools: `download_figma_images`
-  - Fix: Set destructiveHint: false explicitly on non-destructive writes, omit or set destructiveHint: false on read-only tools, and populate idempotentHint or openWorldHint.
+  - Fix: Set readOnlyHint: false and an explicit destructiveHint boolean (true for delete/drop/destroy/purge/truncate/wipe) on every mutating tool.
+- **Complete MCP ToolAnnotations metadata** (+2 pts, `ann.spec_metadata`): Populate idempotentHint or openWorldHint on at least 50% of cleanly annotated tools.
+  - Affected tools: `get_figma_data`
+  - Fix: Avoid setting destructiveHint: true on read-only tools and populate idempotentHint or openWorldHint on tools.
 - **Largest single tool schema size** (+1 pts, `ctx.max_single_tool`): Largest tool download_figma_images consumes 685 tokens (target <= 500 tokens).
   - Affected tools: `download_figma_images`
   - Fix: Split monolithic parameter schemas into narrower tools and remove repetitive inline enum essays from property descriptions.

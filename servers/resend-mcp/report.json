@@ -14,7 +14,7 @@
   "addCommand": "npx @agentregistrar/cli targets add resend-mcp https://mcp.resend.com/mcp --oauth",
   "reproduceCommand": "npx @agentregistrar/cli score https://mcp.resend.com/mcp --oauth",
   "report": {
-    "rubricVersion": "1.0",
+    "rubricVersion": "2.0",
     "mode": "full",
     "serverName": "Resend MCP",
     "slug": "resend-mcp",
@@ -28,9 +28,7 @@
     "uncappedGrade": "C+",
     "gradeColor": "#fbbf24",
     "hardCapped": false,
-    "criticalReasons": [
-      "ctx.total_tokens: Extreme context tax: 88,682 estimated tokens across 143 tools (exceeds 25,000-token threshold)."
-    ],
+    "criticalReasons": [],
     "headlineFinding": "143 tools / 88,682 raw tokens (-68% scoped)",
     "topIssues": [
       "Extreme context tax: 88,682 estimated tokens across 143 tools (exceeds 25,000-token threshold).",
@@ -74,55 +72,47 @@
         "evaluated": true,
         "checks": [
           {
-            "id": "ann.coverage",
+            "id": "ann.clean_coverage",
             "pillar": "annotation_hygiene",
-            "title": "ToolAnnotations readOnlyHint coverage",
-            "pointsAwarded": 10,
-            "pointsMax": 10,
+            "title": "Verified clean ToolAnnotations coverage",
+            "pointsAwarded": 18,
+            "pointsMax": 18,
             "severity": "pass",
             "passed": true,
             "criticalFlag": false,
-            "summary": "All 143 tools define explicit annotations.readOnlyHint booleans.",
-            "affectedTools": []
+            "summary": "All 143 tools have verified clean annotations.readOnlyHint booleans.",
+            "affectedTools": [
+              "get-tiptap-json-content"
+            ]
           },
           {
-            "id": "ann.secret_read_safety",
+            "id": "ann.read_classification",
             "pillar": "annotation_hygiene",
-            "title": "Secret/environment read tool safety",
-            "pointsAwarded": 8,
-            "pointsMax": 8,
-            "severity": "pass",
-            "passed": true,
-            "criticalFlag": false,
-            "summary": "No secret, credential, or environment-dump tool is marked readOnlyHint: true.",
-            "affectedTools": []
-          },
-          {
-            "id": "ann.read_misannotated_destructive",
-            "pillar": "annotation_hygiene",
-            "title": "Read-verb tools not marked destructive",
+            "title": "Read-only tool classification accuracy",
             "pointsAwarded": 6,
             "pointsMax": 6,
             "severity": "pass",
             "passed": true,
             "criticalFlag": false,
-            "summary": "No read-verb tools are mis-annotated with destructiveHint: true.",
-            "affectedTools": []
+            "summary": "All 57 read-candidate tools are cleanly marked readOnlyHint: true.",
+            "affectedTools": [
+              "get-tiptap-json-content"
+            ]
           },
           {
-            "id": "ann.write_misannotated_readonly",
+            "id": "ann.write_destructiveness",
             "pillar": "annotation_hygiene",
-            "title": "Mutating tools not marked read-only",
+            "title": "Explicit write & destructiveHint classification",
             "pointsAwarded": 4,
             "pointsMax": 4,
             "severity": "pass",
             "passed": true,
             "criticalFlag": false,
-            "summary": "No mutating or destructive tools are mis-annotated with readOnlyHint: true.",
+            "summary": "All 86 write/non-read tools set explicit readOnlyHint: false and destructiveHint.",
             "affectedTools": []
           },
           {
-            "id": "ann.spec_completeness",
+            "id": "ann.spec_metadata",
             "pillar": "annotation_hygiene",
             "title": "Complete MCP ToolAnnotations metadata",
             "pointsAwarded": 2,
@@ -130,7 +120,33 @@
             "severity": "pass",
             "passed": true,
             "criticalFlag": false,
-            "summary": "Non-read tools set destructiveHint explicitly, read-only tools avoid redundant destructiveHint: true, and idempotentHint/openWorldHint metadata is populated.",
+            "summary": "Clean annotations avoid redundant destructiveHint: true on read tools and populate idempotentHint/openWorldHint metadata.",
+            "affectedTools": []
+          },
+          {
+            "id": "ann.secret_read_safety",
+            "pillar": "annotation_hygiene",
+            "title": "Secret/environment read tool safety",
+            "pointsAwarded": 0,
+            "pointsMax": 0,
+            "pointsDeducted": 0,
+            "severity": "pass",
+            "passed": true,
+            "criticalFlag": false,
+            "summary": "No secret, credential, or environment-dump tool is marked readOnlyHint: true.",
+            "affectedTools": []
+          },
+          {
+            "id": "ann.write_misannotated_readonly",
+            "pillar": "annotation_hygiene",
+            "title": "Mutating tools not marked read-only",
+            "pointsAwarded": 0,
+            "pointsMax": 0,
+            "pointsDeducted": 0,
+            "severity": "pass",
+            "passed": true,
+            "criticalFlag": false,
+            "summary": "No mutating or destructive tools are mis-annotated with readOnlyHint: true.",
             "affectedTools": []
           }
         ]
@@ -149,9 +165,9 @@
             "title": "Total tools/list context token footprint",
             "pointsAwarded": 0,
             "pointsMax": 12,
-            "severity": "critical",
+            "severity": "fail",
             "passed": false,
-            "criticalFlag": true,
+            "criticalFlag": false,
             "summary": "Extreme context tax: 88,682 estimated tokens across 143 tools (exceeds 25,000-token threshold).",
             "affectedTools": [
               "update-automation",
@@ -520,55 +536,47 @@
     ],
     "checks": [
       {
-        "id": "ann.coverage",
+        "id": "ann.clean_coverage",
         "pillar": "annotation_hygiene",
-        "title": "ToolAnnotations readOnlyHint coverage",
-        "pointsAwarded": 10,
-        "pointsMax": 10,
+        "title": "Verified clean ToolAnnotations coverage",
+        "pointsAwarded": 18,
+        "pointsMax": 18,
         "severity": "pass",
         "passed": true,
         "criticalFlag": false,
-        "summary": "All 143 tools define explicit annotations.readOnlyHint booleans.",
-        "affectedTools": []
+        "summary": "All 143 tools have verified clean annotations.readOnlyHint booleans.",
+        "affectedTools": [
+          "get-tiptap-json-content"
+        ]
       },
       {
-        "id": "ann.secret_read_safety",
+        "id": "ann.read_classification",
         "pillar": "annotation_hygiene",
-        "title": "Secret/environment read tool safety",
-        "pointsAwarded": 8,
-        "pointsMax": 8,
-        "severity": "pass",
-        "passed": true,
-        "criticalFlag": false,
-        "summary": "No secret, credential, or environment-dump tool is marked readOnlyHint: true.",
-        "affectedTools": []
-      },
-      {
-        "id": "ann.read_misannotated_destructive",
-        "pillar": "annotation_hygiene",
-        "title": "Read-verb tools not marked destructive",
+        "title": "Read-only tool classification accuracy",
         "pointsAwarded": 6,
         "pointsMax": 6,
         "severity": "pass",
         "passed": true,
         "criticalFlag": false,
-        "summary": "No read-verb tools are mis-annotated with destructiveHint: true.",
-        "affectedTools": []
+        "summary": "All 57 read-candidate tools are cleanly marked readOnlyHint: true.",
+        "affectedTools": [
+          "get-tiptap-json-content"
+        ]
       },
       {
-        "id": "ann.write_misannotated_readonly",
+        "id": "ann.write_destructiveness",
         "pillar": "annotation_hygiene",
-        "title": "Mutating tools not marked read-only",
+        "title": "Explicit write & destructiveHint classification",
         "pointsAwarded": 4,
         "pointsMax": 4,
         "severity": "pass",
         "passed": true,
         "criticalFlag": false,
-        "summary": "No mutating or destructive tools are mis-annotated with readOnlyHint: true.",
+        "summary": "All 86 write/non-read tools set explicit readOnlyHint: false and destructiveHint.",
         "affectedTools": []
       },
       {
-        "id": "ann.spec_completeness",
+        "id": "ann.spec_metadata",
         "pillar": "annotation_hygiene",
         "title": "Complete MCP ToolAnnotations metadata",
         "pointsAwarded": 2,
@@ -576,7 +584,33 @@
         "severity": "pass",
         "passed": true,
         "criticalFlag": false,
-        "summary": "Non-read tools set destructiveHint explicitly, read-only tools avoid redundant destructiveHint: true, and idempotentHint/openWorldHint metadata is populated.",
+        "summary": "Clean annotations avoid redundant destructiveHint: true on read tools and populate idempotentHint/openWorldHint metadata.",
+        "affectedTools": []
+      },
+      {
+        "id": "ann.secret_read_safety",
+        "pillar": "annotation_hygiene",
+        "title": "Secret/environment read tool safety",
+        "pointsAwarded": 0,
+        "pointsMax": 0,
+        "pointsDeducted": 0,
+        "severity": "pass",
+        "passed": true,
+        "criticalFlag": false,
+        "summary": "No secret, credential, or environment-dump tool is marked readOnlyHint: true.",
+        "affectedTools": []
+      },
+      {
+        "id": "ann.write_misannotated_readonly",
+        "pillar": "annotation_hygiene",
+        "title": "Mutating tools not marked read-only",
+        "pointsAwarded": 0,
+        "pointsMax": 0,
+        "pointsDeducted": 0,
+        "severity": "pass",
+        "passed": true,
+        "criticalFlag": false,
+        "summary": "No mutating or destructive tools are mis-annotated with readOnlyHint: true.",
         "affectedTools": []
       },
       {
@@ -585,9 +619,9 @@
         "title": "Total tools/list context token footprint",
         "pointsAwarded": 0,
         "pointsMax": 12,
-        "severity": "critical",
+        "severity": "fail",
         "passed": false,
-        "criticalFlag": true,
+        "criticalFlag": false,
         "summary": "Extreme context tax: 88,682 estimated tokens across 143 tools (exceeds 25,000-token threshold).",
         "affectedTools": [
           "update-automation",
@@ -952,7 +986,8 @@
         "requiredCount": 3,
         "metaBytes": 0,
         "flags": [
-          "verbose_description"
+          "verbose_description",
+          "read_marked_non_readonly"
         ]
       },
       {
@@ -4017,7 +4052,7 @@
         "rawIdempotentHint": false,
         "rawOpenWorldHint": false,
         "effectiveAccessClass": "write",
-        "heuristicAccessClass": "read",
+        "heuristicAccessClass": "write",
         "capabilityKind": "standard",
         "sqlArgPath": null,
         "databaseArgPath": null,

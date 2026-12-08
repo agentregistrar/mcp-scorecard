@@ -230,8 +230,8 @@ function validateReportJson(slug, filePath, errors) {
   }
 
   const rubricVersion = report.rubricVersion ?? raw.rubricVersion;
-  if (rubricVersion !== "1.0") {
-    errors.push(`${relPath}: rubricVersion must be "1.0" (got ${JSON.stringify(rubricVersion)})`);
+  if (rubricVersion !== "2.0") {
+    errors.push(`${relPath}: rubricVersion must be "2.0" (got ${JSON.stringify(rubricVersion)})`);
   }
 
   const mode = report.mode ?? raw.mode;
@@ -313,16 +313,31 @@ function validateReportJson(slug, filePath, errors) {
 
     if (Array.isArray(pillar.checks)) {
       let checkAwardedSum = 0;
+      let checkDeductedSum = 0;
       let checkMaxSum = 0;
       for (const check of pillar.checks) {
         if (check?.notEvaluated === true) continue;
         const cAwarded = check?.pointsAwarded ?? check?.score ?? 0;
         const cMax = check?.pointsMax ?? check?.maxPoints ?? 0;
+        if (cMax === 0) {
+          const cDeducted = check?.pointsDeducted ?? 0;
+          if (
+            typeof cAwarded !== "number" ||
+            cAwarded !== 0 ||
+            typeof cDeducted !== "number" ||
+            cDeducted < 0
+          ) {
+            errors.push(`${relPath}: gate check "${check?.id ?? "unknown"}" has invalid points`);
+          } else {
+            checkDeductedSum += cDeducted;
+          }
+          continue;
+        }
         if (
           typeof cAwarded !== "number" ||
           typeof cMax !== "number" ||
           cAwarded < 0 ||
-          cMax <= 0 ||
+          cMax < 0 ||
           cAwarded > cMax + 1e-6
         ) {
           errors.push(`${relPath}: check "${check?.id ?? "unknown"}" has invalid points`);
@@ -331,12 +346,10 @@ function validateReportJson(slug, filePath, errors) {
           checkMaxSum += cMax;
         }
       }
-      if (
-        Math.abs(Math.round(checkAwardedSum) - awarded) > 1e-6 &&
-        Math.abs(checkAwardedSum - awarded) > 1e-6
-      ) {
+      const expectedPillarAwarded = Math.max(0, Math.round(checkAwardedSum - checkDeductedSum));
+      if (Math.abs(expectedPillarAwarded - awarded) > 1e-6) {
         errors.push(
-          `${relPath}: pillar "${pillarLabel}" pointsAwarded (${awarded}) != sum of checks (${checkAwardedSum})`,
+          `${relPath}: pillar "${pillarLabel}" pointsAwarded (${awarded}) != net checks (${checkAwardedSum} - ${checkDeductedSum} = ${expectedPillarAwarded})`,
         );
       }
       if (Math.abs(checkMaxSum - maxPts) > 1e-6) {
@@ -386,6 +399,8 @@ function validateReportJson(slug, filePath, errors) {
     if (check.passed === false || check.status === "fail") return true;
     const cAwarded = check.pointsAwarded ?? check.score;
     const cMax = check.pointsMax ?? check.maxPoints;
+    const cDeducted = check.pointsDeducted ?? 0;
+    if (cMax === 0) return cDeducted > 0;
     return typeof cAwarded === "number" && typeof cMax === "number" && cAwarded < cMax;
   });
 

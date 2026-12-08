@@ -8,32 +8,42 @@
 - **Transport:** `http`
 - **Tested version:** `0.1.0`
 - **Tested date:** 2026-12-08
-- **Scoring rules:** v1.0
+- **Scoring rules:** v2.0
 - **Interactive report:** https://agentregistrar.dev/scorecard/workos-mcp
 
 ## Summary
 
-**Grade: A+ (100/100)**
+**Grade: C+ (86/100)** - hard-capped at C+ from A-
 
-Headline finding: 5 tools / 799 tokens, 100% ToolAnnotations coverage
+Headline finding: mutate mis-annotated readOnlyHint: true
+
+### Critical flags
+
+- ann.write_misannotated_readonly: 1 mutating tool(s) (mutate) are annotated readOnlyHint: true (-8 pts, C+ cap).
 
 ## Pillar scores
 
 | Pillar | Points | Percent |
 | :--- | :---: | :---: |
-| Annotation Hygiene | 30 / 30 | 100% |
+| Annotation Hygiene | 16 / 30 | 53% |
 | Context Efficiency | 25 / 25 | 100% |
 | Scopeability & Schema Safety | 25 / 25 | 100% |
 | Auth, Transport & Operational Safety | 20 / 20 | 100% |
 
 ## Maintainer fix plan
 
-Zero deductions recorded under scoring rules v1.0.
+- **Mutating tools not marked read-only** (+8 pts penalty removed, removes C+ cap, `ann.write_misannotated_readonly`): 1 mutating tool(s) (mutate) are annotated readOnlyHint: true (-8 pts, C+ cap).
+  - Affected tools: `mutate`
+  - Fix: Set readOnlyHint: false on all state-mutating tools so read-only policies reliably block writes.
+- **Verified clean ToolAnnotations coverage** (+4 pts, `ann.clean_coverage`): 4/5 tools (80% effective) have verified clean annotations.
+  - Fix: Set explicit MCP ToolAnnotations (readOnlyHint and destructiveHint booleans) accurately on every tool so policy routers can separate reads from writes without guesswork.
+- **Explicit write & destructiveHint classification** (+2 pts, `ann.write_destructiveness`): 1/2 write/non-read tools set explicit readOnlyHint: false and destructiveHint.
+  - Fix: Set readOnlyHint: false and an explicit destructiveHint boolean (true for delete/drop/destroy/purge/truncate/wipe) on every mutating tool.
 
 ## Operator quick-fix
 
 - **Policy pack source:** `auto-generated` (see [`agentregistrar.yaml`](./agentregistrar.yaml))
-- **Projected context savings:** 799 -> 535 tokens (-33%)
+- **Projected context savings:** 799 -> 422 tokens (-47.2%)
 
 ```shell
 npx @agentregistrar/cli targets add workos-mcp https://mcp.workos.com/mcp --oauth
@@ -76,7 +86,7 @@ policy_rules:
 | `setup_account` | 264 | false | false | write | verbose_description |
 | `list_operations` | 120 | true | false | read | - |
 | `query` | 112 | true | false | read | - |
-| `mutate` | 113 | true | false | read | - |
+| `mutate` | 113 | true | false | write | write_misannotated_readonly |
 
 ## Reproduce and re-scan
 

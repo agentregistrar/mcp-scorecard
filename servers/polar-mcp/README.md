@@ -8,15 +8,15 @@
 - **Transport:** `http`
 - **Tested version:** `0.1.0`
 - **Tested date:** 2026-12-08
-- **Scoring rules:** v1.0
+- **Scoring rules:** v2.0
 - **Upstream repository:** https://github.com/polarsource/polar
 - **Interactive report:** https://agentregistrar.dev/scorecard/polar-mcp
 
 ## Summary
 
-**Grade: A+ (98/100)**
+**Grade: A (93/100)**
 
-Headline finding: Largest tool search consumes 726 tokens (target <= 500 tokens).
+Headline finding: Exposes 1 arbitrary shell or code execution tool(s) (execute) without a narrow allowlist enum.
 
 ## Pillar scores
 
@@ -24,11 +24,13 @@ Headline finding: Largest tool search consumes 726 tokens (target <= 500 tokens)
 | :--- | :---: | :---: |
 | Annotation Hygiene | 30 / 30 | 100% |
 | Context Efficiency | 23 / 25 | 92% |
-| Scopeability & Schema Safety | 25 / 25 | 100% |
+| Scopeability & Schema Safety | 20 / 25 | 80% |
 | Auth, Transport & Operational Safety | 20 / 20 | 100% |
 
 ## Maintainer fix plan
 
+- **SQL and arbitrary code execution containment** (+5 pts, `scope.unbounded_exec_tools`): Exposes 1 arbitrary shell or code execution tool(s) (execute) without a narrow allowlist enum.
+  - Affected tools: `execute`
 - **Largest single tool schema size** (+1 pts, `ctx.max_single_tool`): Largest tool search consumes 726 tokens (target <= 500 tokens).
   - Affected tools: `search`, `execute`, `feedback`
   - Fix: Split monolithic parameter schemas into narrower tools and remove repetitive inline enum essays from property descriptions.
@@ -78,7 +80,7 @@ policy_rules:
 | Tool | Tokens | readOnlyHint | destructiveHint | Classifier | Flags |
 | :--- | :---: | :---: | :---: | :---: | :--- |
 | `search` | 726 | true | unset | read | verbose_description |
-| `execute` | 548 | false | true | write | verbose_description |
+| `execute` | 548 | false | true | write | verbose_description, shell_or_code_exec_tool |
 | `search_docs` | 257 | true | false | read | - |
 | `read_docs_page` | 224 | true | false | read | - |
 | `feedback` | 535 | false | false | write | verbose_description |

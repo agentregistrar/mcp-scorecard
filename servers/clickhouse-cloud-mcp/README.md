@@ -8,12 +8,12 @@
 - **Transport:** `http`
 - **Tested version:** `1.0.0`
 - **Tested date:** 2026-12-08
-- **Scoring rules:** v1.0
+- **Scoring rules:** v2.0
 - **Interactive report:** https://agentregistrar.dev/scorecard/clickhouse-cloud-mcp
 
 ## Summary
 
-**Grade: A (90/100)**
+**Grade: A- (87/100)**
 
 Headline finding: Raw tools/list consumes 6,995 estimated tokens across 18 tools (target <= 3,000 tokens).
 
@@ -21,7 +21,7 @@ Headline finding: Raw tools/list consumes 6,995 estimated tokens across 18 tools
 
 | Pillar | Points | Percent |
 | :--- | :---: | :---: |
-| Annotation Hygiene | 30 / 30 | 100% |
+| Annotation Hygiene | 27 / 30 | 90% |
 | Context Efficiency | 17 / 25 | 68% |
 | Scopeability & Schema Safety | 23 / 25 | 92% |
 | Auth, Transport & Operational Safety | 20 / 20 | 100% |
@@ -31,8 +31,14 @@ Headline finding: Raw tools/list consumes 6,995 estimated tokens across 18 tools
 - **Total tools/list context token footprint** (+5 pts, `ctx.total_tokens`): Raw tools/list consumes 6,995 estimated tokens across 18 tools (target <= 3,000 tokens).
   - Affected tools: `list_postgres_slow_query_patterns`, `get_postgres_logs`, `get_postgres_slow_query_pattern_details`, `get_postgres_metrics`, `run_select_query`
   - Fix: Offer scoped toolsets or feature flags to trim default tools/list size, tighten verbose descriptions, and split mega-schemas into focused tools.
+- **Verified clean ToolAnnotations coverage** (+2 pts, `ann.clean_coverage`): 3 read-verb tool(s) are marked readOnlyHint: false (15/18 verified clean).
+  - Affected tools: `run_select_query`, `list_databases`, `list_tables`
+  - Fix: Set explicit MCP ToolAnnotations (readOnlyHint and destructiveHint booleans) accurately on every tool so policy routers can separate reads from writes without guesswork.
 - **Parameter naming consistency across tools** (+2 pts, `scope.param_consistency`): Parameter naming drift detected across 2 concept(s): fromDate vs from_date; toDate vs to_date.
   - Fix: Standardize shared resource identifier keys across tools (for example use teamId or team_id consistently) so argument policies do not require duplicate rules.
+- **Read-only tool classification accuracy** (+1 pts, `ann.read_classification`): 15/18 read-candidate tools are cleanly marked readOnlyHint: true.
+  - Affected tools: `run_select_query`, `list_databases`, `list_tables`
+  - Fix: Mark read-only query/search tools with readOnlyHint: true and destructiveHint: false (overriding OpenAPI POST-verb auto-mapping).
 - **Largest single tool schema size** (+1 pts, `ctx.max_single_tool`): Largest tool list_postgres_slow_query_patterns consumes 896 tokens (target <= 500 tokens).
   - Affected tools: `list_postgres_slow_query_patterns`, `get_postgres_logs`, `get_postgres_slow_query_pattern_details`, `get_postgres_metrics`
   - Fix: Split monolithic parameter schemas into narrower tools and remove repetitive inline enum essays from property descriptions.
@@ -106,14 +112,14 @@ policy_rules:
 | :--- | :---: | :---: | :---: | :---: | :--- |
 | `get_clickpipe` | 286 | true | false | read | - |
 | `get_organizations` | 94 | true | false | read | - |
-| `run_select_query` | 467 | false | false | write | verbose_description, sql_query_tool |
+| `run_select_query` | 467 | false | false | write | verbose_description, sql_query_tool, read_marked_non_readonly |
 | `run_postgres_select_query` | 393 | true | false | read | sql_query_tool |
 | `list_postgres_slow_query_patterns` | 896 | true | false | read | verbose_description |
 | `get_postgres_slow_query_pattern_details` | 661 | true | false | read | verbose_description |
 | `get_postgres_metrics` | 552 | true | false | read | verbose_description |
 | `get_postgres_logs` | 684 | true | false | read | verbose_description |
-| `list_databases` | 281 | false | false | write | verbose_description |
-| `list_tables` | 411 | false | false | write | verbose_description |
+| `list_databases` | 281 | false | false | write | verbose_description, read_marked_non_readonly |
+| `list_tables` | 411 | false | false | write | verbose_description, read_marked_non_readonly |
 | `get_services_list` | 288 | true | false | read | verbose_description |
 | `get_organization_details` | 200 | true | false | read | - |
 | `get_service_details` | 292 | true | false | read | - |

@@ -8,13 +8,13 @@
 - **Transport:** `stdio`
 - **Tested version:** `1.0.0`
 - **Tested date:** 2026-12-08
-- **Scoring rules:** v1.0
+- **Scoring rules:** v2.0
 - **Upstream repository:** https://www.npmjs.com/package/mcp-sqlite
 - **Interactive report:** https://agentregistrar.dev/scorecard/mcp-sqlite
 
 ## Summary
 
-**Grade: B+ (82/100)**
+**Grade: C (64/100)**
 
 Headline finding: Omits ToolAnnotations on all 8 tools (fail-closed write)
 
@@ -22,22 +22,28 @@ Headline finding: Omits ToolAnnotations on all 8 tools (fail-closed write)
 
 | Pillar | Points | Percent |
 | :--- | :---: | :---: |
-| Annotation Hygiene | 18 / 30 | 60% |
+| Annotation Hygiene | 0 / 30 | 0% |
 | Context Efficiency | 25 / 25 | 100% |
 | Scopeability & Schema Safety | 19 / 25 | 76% |
 | Auth, Transport & Operational Safety | 20 / 20 | 100% |
 
 ## Maintainer fix plan
 
-- **ToolAnnotations readOnlyHint coverage** (+10 pts, `ann.coverage`): Omits ToolAnnotations on all 8 tools, causing fail-closed routers to classify every tool as write.
+- **Verified clean ToolAnnotations coverage** (+18 pts, `ann.clean_coverage`): Omits ToolAnnotations on all 8 tools, causing fail-closed routers to classify every tool as write.
   - Affected tools: `db_info`, `query`, `list_tables`, `get_table_schema`, `create_record`, `read_records`, `update_records`, `delete_records`
-  - Fix: Set explicit MCP ToolAnnotations (readOnlyHint and destructiveHint booleans) on every tool so policy routers can separate reads from writes without guesswork.
+  - Fix: Set explicit MCP ToolAnnotations (readOnlyHint and destructiveHint booleans) accurately on every tool so policy routers can separate reads from writes without guesswork.
+- **Read-only tool classification accuracy** (+6 pts, `ann.read_classification`): 0/4 read-candidate tools are cleanly marked readOnlyHint: true.
+  - Affected tools: `query`, `list_tables`, `get_table_schema`, `read_records`
+  - Fix: Mark read-only query/search tools with readOnlyHint: true and destructiveHint: false (overriding OpenAPI POST-verb auto-mapping).
+- **Explicit write & destructiveHint classification** (+4 pts, `ann.write_destructiveness`): 0/4 write/non-read tools set explicit readOnlyHint: false and destructiveHint.
+  - Affected tools: `db_info`, `create_record`, `update_records`, `delete_records`
+  - Fix: Set readOnlyHint: false and an explicit destructiveHint boolean (true for delete/drop/destroy/purge/truncate/wipe) on every mutating tool.
 - **SQL and arbitrary code execution containment** (+3 pts, `scope.unbounded_exec_tools`): Generic SQL tool (query) accepts raw SQL strings without a dedicated read-only counterpart or readOnly parameter.
   - Affected tools: `query`
   - Fix: Expose a dedicated read-only SELECT tool (or explicit readOnly boolean parameter), and pair with Agent Registrar sql_policy to enforce read-only statement classes and LIMIT guards.
-- **Complete MCP ToolAnnotations metadata** (+2 pts, `ann.spec_completeness`): Populate explicit destructiveHint on write tools and idempotentHint or openWorldHint on at least 50% of tools.
+- **Complete MCP ToolAnnotations metadata** (+2 pts, `ann.spec_metadata`): Populate idempotentHint or openWorldHint on at least 50% of cleanly annotated tools.
   - Affected tools: `db_info`, `query`, `list_tables`, `get_table_schema`, `create_record`, `read_records`, `update_records`, `delete_records`
-  - Fix: Set destructiveHint: false explicitly on non-destructive writes, omit or set destructiveHint: false on read-only tools, and populate idempotentHint or openWorldHint.
+  - Fix: Avoid setting destructiveHint: true on read-only tools and populate idempotentHint or openWorldHint on tools.
 - **Read/write separation and focused mutation tools** (+2 pts, `scope.read_write_separation`): Server exposes 8 write tools with 0 effective read-only tools.
   - Fix: Split combined save_*/upsert_*/manage_* tools into separate create and update actions, and annotate read tools so read-only profiles work without granting write access.
 - **Tool descriptions and structured title/outputSchema** (+1 pts, `scope.descriptions_and_output`): All tools have descriptions, but only 0/8 expose MCP title or outputSchema (< 50%).
@@ -90,7 +96,7 @@ policy_rules:
 | Tool | Tokens | readOnlyHint | destructiveHint | Classifier | Flags |
 | :--- | :---: | :---: | :---: | :---: | :--- |
 | `db_info` | 67 | unset | unset | write | missing_annotations |
-| `query` | 93 | unset | unset | write | missing_annotations, sql_query_tool, unbounded_sql_tool |
+| `query` | 93 | unset | unset | write | sql_query_tool, unbounded_sql_tool, missing_annotations |
 | `list_tables` | 62 | unset | unset | write | missing_annotations |
 | `get_table_schema` | 78 | unset | unset | write | missing_annotations |
 | `create_record` | 104 | unset | unset | write | missing_annotations |

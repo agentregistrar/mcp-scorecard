@@ -1,6 +1,6 @@
-# MCP Policy-Readiness Scorecard Rubric (v1.0)
+# MCP Policy-Readiness Scorecard Rubric (v2.0)
 
-`RUBRIC_VERSION = "1.0"` | License: Apache-2.0
+`RUBRIC_VERSION = "2.0"` | License: Apache-2.0
 
 This rubric defines the deterministic scoring rules used by `@agentregistrar/shared/mcp-score`, `npx @agentregistrar/cli score`, PR validation in this repository, and [agentregistrar.dev/scorecard](https://agentregistrar.dev/scorecard). Every point awarded or deducted is reproducible from `tools/list` schema output and transport probe metadata, with no LLM judgment or subjective grading.
 
@@ -21,13 +21,23 @@ In Static Schema Mode, `report.json` sets `mode: "static_schema"` and marks Pill
 
 ## 2. Pillar 1: Annotation hygiene (30 pts)
 
+Every tool is classified into a single mutually exclusive bucket (`secret_lie`, `write_lie`, `read_dest_bug`, `read_ro_false`, `unannotated`, `destructive_lie`, or `clean`). A smooth read-separation factor (`phi_sep = 0.5 + 0.5 * min(1, rho_R / 0.5)`) prevents blanket `readOnlyHint: false` spam while keeping legitimate write-only servers at full credit. Zero annotated tools always yields `0/30`.
+
+### Earned checks (30 pts max)
+
 | Check ID | Max pts | Deterministic rule | Severity on fail |
 | :--- | :---: | :--- | :--- |
-| `ann.coverage` | 10 | Ratio of tools with an explicit `annotations` object defining `readOnlyHint` as a boolean: `Math.round(10 * annotatedRatio)`. Zero annotated tools yields `0/10` and triggers a fail-closed write classification warning. | `fail` if `< 0.5`, `warn` if `< 1.0` |
-| `ann.secret_read_safety` | 8 | Zero tools matching `SECRET_READ_HEURISTIC_PATTERN` (`env`, `environ`, `environment`, `secret`, `secrets`, `credential`, `credentials`, `token`, `tokens`, `keychain`, `passwd`, `password`, `passwords`, `private_key`) are annotated `readOnlyHint: true`. Any violation scores `0/8` and sets a `critical` flag. | `critical` |
-| `ann.read_misannotated_destructive` | 6 | Tools whose name matches a read-only verb heuristic (`^(?:(?:api\|notion\|slack\|github\|linear\|stripe\|sentry)[_-])?(?:get\|list\|search\|find\|read\|retrieve\|query\|describe\|fetch\|lookup\|view\|show\|check\|count)(?:[_-]\|$)` or compound read patterns such as `post-search`, `query-data-source`) that are annotated `readOnlyHint !== true` and `destructiveHint === true`. Deduct `2 pts` per offending tool (floor `0`). Catches OpenAPI HTTP-verb auto-mapping mismatches. | `fail` if `> 0` |
-| `ann.write_misannotated_readonly` | 4 | Tools whose name matches a mutation or destructive verb (`delete`, `drop`, `remove`, `destroy`, `purge`, `truncate`, `create`, `update`, `patch`, `put`, `post`, `write`, `save`, `send`, `archive`, `trash`, `move`, `merge`, `exec`, `execute`) - excluding read compounds (`post-search`, `query-data-source`) - that are annotated `readOnlyHint: true`. Deduct `2 pts` per offending tool (floor `0`). | `fail` if `> 0` |
-| `ann.spec_completeness` | 2 | `1 pt` if `>= 80%` of non-read-only tools explicitly set `destructiveHint`; `1 pt` if no read-only tool redundantly sets `destructiveHint: true` alongside `readOnlyHint: true` and `idempotentHint` or `openWorldHint` is populated on `>= 50%` of tools. | `info` / `warn` |
+| `ann.clean_coverage` | 18 | `Math.round(18 * r_eff)`, where `r_eff = ((N_clean + 0.5 * rho_R * k_rf) * phi_sep) / N`. Unannotated tools, security lies, OpenAPI bugs, and blanket-`false` reads earn `0` clean credit. | `fail` if `< 0.5`, `warn` if `< 1.0` |
+| `ann.read_classification` | 6 | `Math.max(0, Math.round(6 * rho_R - 2 * k_rd))` across read-candidate tools (or `Math.round(6 * r_eff)` if the server has 0 read candidates). Catches OpenAPI POST-verb `destructiveHint: true` mismatches and read tools marked `readOnlyHint: false`. | `warn` / `fail` |
+| `ann.write_destructiveness` | 4 | `Math.max(0, Math.round(4 * w_dest_ratio) - 2 * k_dest_lie)` across write/non-read tools (requires explicit `readOnlyHint: false` + `destructiveHint`, and penalizes irreversible `delete`/`drop`/`destroy`/`purge`/`truncate`/`wipe` tools marked `destructiveHint: false`). | `warn` / `fail` |
+| `ann.spec_metadata` | 2 | `2 pts` if `r_eff > 0`, no read-only tool redundantly sets `destructiveHint: true`, and `>= 50%` of clean tools (scaled by `phi_sep`) set `idempotentHint` or `openWorldHint`; `1 pt` if `r_eff >= 0.8`. | `info` / `warn` |
+
+### Security gates (`pointsMax = 0`, deducted from earned total)
+
+| Check ID | Deduction | Deterministic rule | Severity on fail |
+| :--- | :---: | :--- | :--- |
+| `ann.secret_read_safety` | `-8` to `-12` | Zero tools matching `SECRET_READ_HEURISTIC_PATTERN` (including `envs`, `connection_string`, `dsn`, excluding scanner/deployment-env nouns) are annotated `readOnlyHint: true`. Deducts `min(12, 8 + 2 * (k_sec - 1))` pts and sets a `critical` flag (`C+` cap). | `critical` |
+| `ann.write_misannotated_readonly` | `-4` or `-8` to `-12` | Mutating tools annotated `readOnlyHint: true` (and forced to fail-closed `write` across Pillars 3–4). Isolated single soft-write verb (`< 10%` of tools): `-4 pts` (`fail`). Hard-destructive verb (`delete`, `drop`, `mutate`, `exec`, etc.), `>= 2` tools, or `>= 10%` of tools: `-min(12, 8 + 2 * (k_wr - 1))` pts + `critical` flag (`C+` cap). | `fail` / `critical` |
 
 ---
 
@@ -41,7 +51,7 @@ estimateToolTokens(tool) = Math.max(1, Math.ceil(JSON.stringify(tool).length / 4
 
 | Check ID | Max pts | Deterministic rule | Severity on fail |
 | :--- | :---: | :--- | :--- |
-| `ctx.total_tokens` | 12 | Piecewise score on total raw `tools/list` schema tokens: `<= 3,000` = `12`; `3,001-6,000` = `10`; `6,001-10,000` = `7`; `10,001-15,000` = `4`; `15,001-25,000` = `2`; `> 25,000` = `0` + `critical` flag (extreme context tax). | `warn` / `fail` / `critical` |
+| `ctx.total_tokens` | 12 | Piecewise score on total raw `tools/list` schema tokens: `<= 3,000` = `12`; `3,001-6,000` = `10`; `6,001-10,000` = `7`; `10,001-15,000` = `4`; `15,001-25,000` = `2`; `> 25,000` = `0` (`fail`, no critical cap). | `warn` / `fail` |
 | `ctx.max_single_tool` | 5 | Largest individual tool schema token count: `<= 500` = `5`; `501-1,000` = `4`; `1,001-1,500` = `2`; `> 1,500` = `0`. | `warn` / `fail` |
 | `ctx.tool_count` | 5 | Total exposed tools: `<= 15` = `5`; `16-25` = `4`; `26-40` = `2`; `> 40` = `0`. | `warn` / `fail` |
 | `ctx.meta_and_bloat` | 3 | `1.5 pts` if raw vendor `_meta` fields contribute `< 5%` of serialized bytes; `1.5 pts` if median tool description length is `<= 400` characters. Rounded to an integer (`0-3`). | `warn` |
@@ -52,7 +62,7 @@ estimateToolTokens(tool) = Math.max(1, Math.ceil(JSON.stringify(tool).length / 4
 
 | Check ID | Max pts | Deterministic rule | Severity on fail |
 | :--- | :---: | :--- | :--- |
-| `scope.read_write_separation` | 7 | Detects combined upsert/god-tools (`save_*`, `upsert_*`, `manage_*`, `*_action`, or single write tools with `>= 15` input properties lacking create/update separation). Deduct `2 pts` per god/upsert tool (floor `0`). If the server has `>= 4` tools and exposes writes with `0` read-only tools, deduct `2 pts`. | `warn` / `fail` |
+| `scope.read_write_separation` | 7 | Detects combined upsert/god-tools (`save_*`, `upsert_*`, `manage_*`, `*_action`, or single write tools with `>= 15` input properties lacking create/update separation). Deduct `2 pts` per god/upsert tool (floor `0`). If the server has `>= 2` tools and exposes read-candidate tools with `0` effective read-only tools, deduct `2 pts`. | `warn` / `fail` |
 | `scope.unbounded_exec_tools` | 6 | Matches `SQL_TOOL_NAME_PATTERN` (`run_query`, `query`, `execute_sql`, `sql_query`, `run_sql`, `exec_sql`, `db_query`, `execute_query`, `sql`) and shell/code-exec patterns (`run_command`, `exec_shell`, `bash`, `eval`, `run_script`, `execute_code`). No raw exec/SQL tool, or SQL tool with a dedicated read-only counterpart or explicit `readOnly` parameter = `6/6`. Generic single SQL tool with a string `sql` argument and no read-only separation = `3/6` (`warn`). Arbitrary shell/code execution tool without a narrow allowlist enum = `1/6` (`fail`). | `warn` / `fail` |
 | `scope.schema_strictness` | 6 | Inspects `inputSchema` across all tools: `2 pts` if every tool has `type: "object"` with explicit `properties`; `2 pts` if `< 10%` of properties are untyped (no `type`, `anyOf`, `oneOf`, `enum`, or `$ref`) or freeform catch-all objects (`additionalProperties: true` with no properties); `2 pts` if write/destructive tools with resource-scope properties (`*id*`, `team*`, `channel*`, `repo*`, `path*`, `table*`, `database*`) declare at least one resource-scope parameter in `required`. | `warn` / `fail` |
 | `scope.param_consistency` | 3 | Detects naming drift across tools in the same server for the same concept (for example `team` vs. `teamId` vs. `team_id`, `channel` vs. `channel_id`, `page_id` vs. `pageId`). `3` if consistent, `1` if `1-2` drifting families, `0` if `>= 3`. | `warn` |

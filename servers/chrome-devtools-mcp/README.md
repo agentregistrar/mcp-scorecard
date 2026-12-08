@@ -8,13 +8,13 @@
 - **Transport:** `stdio`
 - **Tested version:** `1.15.0`
 - **Tested date:** 2026-12-08
-- **Scoring rules:** v1.0
+- **Scoring rules:** v2.0
 - **Upstream repository:** https://github.com/ChromeDevTools/chrome-devtools-mcp
 - **Interactive report:** https://agentregistrar.dev/scorecard/chrome-devtools-mcp
 
 ## Summary
 
-**Grade: A- (88/100)**
+**Grade: B (79/100)**
 
 Headline finding: Raw tools/list consumes 8,105 estimated tokens across 33 tools (target <= 3,000 tokens).
 
@@ -22,9 +22,9 @@ Headline finding: Raw tools/list consumes 8,105 estimated tokens across 33 tools
 
 | Pillar | Points | Percent |
 | :--- | :---: | :---: |
-| Annotation Hygiene | 28 / 30 | 93% |
+| Annotation Hygiene | 24 / 30 | 80% |
 | Context Efficiency | 16 / 25 | 64% |
-| Scopeability & Schema Safety | 24 / 25 | 96% |
+| Scopeability & Schema Safety | 19 / 25 | 76% |
 | Auth, Transport & Operational Safety | 20 / 20 | 100% |
 
 ## Maintainer fix plan
@@ -32,11 +32,19 @@ Headline finding: Raw tools/list consumes 8,105 estimated tokens across 33 tools
 - **Total tools/list context token footprint** (+5 pts, `ctx.total_tokens`): Raw tools/list consumes 8,105 estimated tokens across 33 tools (target <= 3,000 tokens).
   - Affected tools: `emulate`, `get_css_styles`, `set_logpoints`, `evaluate_script`, `list_console_messages`
   - Fix: Offer scoped toolsets or feature flags to trim default tools/list size, tighten verbose descriptions, and split mega-schemas into focused tools.
+- **SQL and arbitrary code execution containment** (+5 pts, `scope.unbounded_exec_tools`): Exposes 1 arbitrary shell or code execution tool(s) (evaluate_script) without a narrow allowlist enum.
+  - Affected tools: `evaluate_script`
+- **Explicit write & destructiveHint classification** (+4 pts, `ann.write_destructiveness`): 0/24 write/non-read tools set explicit readOnlyHint: false and destructiveHint.
+  - Affected tools: `click`, `close_page`, `drag`, `emulate`, `evaluate_script`, `fill`, `fill_form`, `handle_dialog`, +16 more
+  - Fix: Set readOnlyHint: false and an explicit destructiveHint boolean (true for delete/drop/destroy/purge/truncate/wipe) on every mutating tool.
 - **Total exposed tool count** (+3 pts, `ctx.tool_count`): Exposes 33 tools by default (target <= 15 tools per focused profile).
   - Fix: Support opt-in toolsets (for example --toolsets issues,comments) or pair the server with an Agent Registrar Policy Pack to filter unused tools out of tools/list.
-- **Complete MCP ToolAnnotations metadata** (+2 pts, `ann.spec_completeness`): Populate explicit destructiveHint on write tools and idempotentHint or openWorldHint on at least 50% of tools.
-  - Affected tools: `click`, `close_page`, `drag`, `emulate`, `evaluate_script`, `fill`, `fill_form`, `get_network_request`, +17 more
-  - Fix: Set destructiveHint: false explicitly on non-destructive writes, omit or set destructiveHint: false on read-only tools, and populate idempotentHint or openWorldHint.
+- **Read-only tool classification accuracy** (+1 pts, `ann.read_classification`): 8/9 read-candidate tools are cleanly marked readOnlyHint: true.
+  - Affected tools: `get_network_request`
+  - Fix: Mark read-only query/search tools with readOnlyHint: true and destructiveHint: false (overriding OpenAPI POST-verb auto-mapping).
+- **Complete MCP ToolAnnotations metadata** (+1 pts, `ann.spec_metadata`): Populate idempotentHint or openWorldHint on at least 50% of cleanly annotated tools.
+  - Affected tools: `click`, `close_page`, `drag`, `emulate`, `evaluate_script`, `fill`, `fill_form`, `get_console_message`, +25 more
+  - Fix: Avoid setting destructiveHint: true on read-only tools and populate idempotentHint or openWorldHint on tools.
 - **Largest single tool schema size** (+1 pts, `ctx.max_single_tool`): Largest tool emulate consumes 615 tokens (target <= 500 tokens).
   - Affected tools: `emulate`, `get_css_styles`, `set_logpoints`, `evaluate_script`
   - Fix: Split monolithic parameter schemas into narrower tools and remove repetitive inline enum essays from property descriptions.
@@ -92,12 +100,12 @@ policy_rules:
 | `close_page` | 100 | false | unset | write | - |
 | `drag` | 157 | false | unset | write | - |
 | `emulate` | 615 | false | unset | write | - |
-| `evaluate_script` | 512 | false | unset | write | - |
+| `evaluate_script` | 512 | false | unset | write | shell_or_code_exec_tool |
 | `fill` | 189 | false | unset | write | - |
 | `fill_form` | 290 | false | unset | write | - |
 | `get_console_message` | 133 | true | unset | read | - |
 | `get_css_styles` | 537 | true | unset | read | verbose_description |
-| `get_network_request` | 270 | false | unset | write | - |
+| `get_network_request` | 270 | false | unset | write | read_marked_non_readonly |
 | `handle_dialog` | 146 | false | unset | write | - |
 | `hover` | 140 | false | unset | write | - |
 | `lighthouse_audit` | 234 | false | unset | write | - |

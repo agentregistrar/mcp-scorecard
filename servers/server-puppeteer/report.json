@@ -14,26 +14,26 @@
   "addCommand": "npx @agentregistrar/cli targets add server-puppeteer --stdio \"npx -y @modelcontextprotocol/server-puppeteer\"",
   "reproduceCommand": "npx @agentregistrar/cli score --stdio \"npx -y @modelcontextprotocol/server-puppeteer\"",
   "report": {
-    "rubricVersion": "1.0",
+    "rubricVersion": "2.0",
     "mode": "full",
     "serverName": "Puppeteer MCP",
     "slug": "server-puppeteer",
     "version": "0.1.0",
     "transport": "stdio",
     "testedAt": "2026-12-08",
-    "score": 83,
-    "rawPointsAwarded": 83,
+    "score": 62,
+    "rawPointsAwarded": 62,
     "rawPointsMax": 100,
-    "grade": "B+",
-    "uncappedGrade": "B+",
-    "gradeColor": "#7dd3fc",
+    "grade": "C",
+    "uncappedGrade": "C",
+    "gradeColor": "#fbbf24",
     "hardCapped": false,
     "criticalReasons": [],
     "headlineFinding": "Omits ToolAnnotations on all 7 tools (fail-closed write)",
     "topIssues": [
       "Omits ToolAnnotations on all 7 tools, causing fail-closed routers to classify every tool as write.",
-      "Populate explicit destructiveHint on write tools and idempotentHint or openWorldHint on at least 50% of tools.",
-      "Server exposes 7 write tools with 0 effective read-only tools."
+      "0/0 read-candidate tools are cleanly marked readOnlyHint: true.",
+      "Exposes 1 arbitrary shell or code execution tool(s) (puppeteer_evaluate) without a narrow allowlist enum."
     ],
     "metrics": {
       "totalTools": 7,
@@ -42,7 +42,7 @@
       "effectiveReadTools": 0,
       "effectiveWriteTools": 7,
       "sqlTools": 0,
-      "execTools": 0,
+      "execTools": 1,
       "secretReadFlaggedTools": 0,
       "misannotatedReadTools": 0,
       "misannotatedWriteTools": 0,
@@ -55,28 +55,28 @@
     },
     "projectedSavings": {
       "rawTools": 7,
-      "scopedTools": 7,
+      "scopedTools": 6,
       "rawTokens": 614,
-      "scopedTokens": 614,
-      "savedTokens": 0,
-      "savingsPercent": 0,
+      "scopedTokens": 557,
+      "savedTokens": 57,
+      "savingsPercent": 9.3,
       "posture": "guarded_write_baseline"
     },
     "pillars": [
       {
         "id": "annotation_hygiene",
         "label": "Annotation Hygiene",
-        "pointsAwarded": 18,
+        "pointsAwarded": 0,
         "pointsMax": 30,
-        "percentage": 60,
+        "percentage": 0,
         "evaluated": true,
         "checks": [
           {
-            "id": "ann.coverage",
+            "id": "ann.clean_coverage",
             "pillar": "annotation_hygiene",
-            "title": "ToolAnnotations readOnlyHint coverage",
+            "title": "Verified clean ToolAnnotations coverage",
             "pointsAwarded": 0,
-            "pointsMax": 10,
+            "pointsMax": 18,
             "severity": "fail",
             "passed": false,
             "criticalFlag": false,
@@ -90,55 +90,32 @@
               "puppeteer_hover",
               "puppeteer_evaluate"
             ],
-            "remediation": "Set explicit MCP ToolAnnotations (readOnlyHint and destructiveHint booleans) on every tool so policy routers can separate reads from writes without guesswork.",
+            "remediation": "Set explicit MCP ToolAnnotations (readOnlyHint and destructiveHint booleans) accurately on every tool so policy routers can separate reads from writes without guesswork.",
             "fixSnippet": "{\n  \"name\": \"puppeteer_navigate\",\n  \"annotations\": {\n    \"readOnlyHint\": true,\n    \"destructiveHint\": false,\n    \"idempotentHint\": true\n  }\n}"
           },
           {
-            "id": "ann.secret_read_safety",
+            "id": "ann.read_classification",
             "pillar": "annotation_hygiene",
-            "title": "Secret/environment read tool safety",
-            "pointsAwarded": 8,
-            "pointsMax": 8,
-            "severity": "pass",
-            "passed": true,
-            "criticalFlag": false,
-            "summary": "No secret, credential, or environment-dump tool is marked readOnlyHint: true.",
-            "affectedTools": []
-          },
-          {
-            "id": "ann.read_misannotated_destructive",
-            "pillar": "annotation_hygiene",
-            "title": "Read-verb tools not marked destructive",
-            "pointsAwarded": 6,
-            "pointsMax": 6,
-            "severity": "pass",
-            "passed": true,
-            "criticalFlag": false,
-            "summary": "No read-verb tools are mis-annotated with destructiveHint: true.",
-            "affectedTools": []
-          },
-          {
-            "id": "ann.write_misannotated_readonly",
-            "pillar": "annotation_hygiene",
-            "title": "Mutating tools not marked read-only",
-            "pointsAwarded": 4,
-            "pointsMax": 4,
-            "severity": "pass",
-            "passed": true,
-            "criticalFlag": false,
-            "summary": "No mutating or destructive tools are mis-annotated with readOnlyHint: true.",
-            "affectedTools": []
-          },
-          {
-            "id": "ann.spec_completeness",
-            "pillar": "annotation_hygiene",
-            "title": "Complete MCP ToolAnnotations metadata",
+            "title": "Read-only tool classification accuracy",
             "pointsAwarded": 0,
-            "pointsMax": 2,
-            "severity": "warn",
+            "pointsMax": 6,
+            "severity": "fail",
             "passed": false,
             "criticalFlag": false,
-            "summary": "Populate explicit destructiveHint on write tools and idempotentHint or openWorldHint on at least 50% of tools.",
+            "summary": "0/0 read-candidate tools are cleanly marked readOnlyHint: true.",
+            "affectedTools": [],
+            "remediation": "Mark read-only query/search tools with readOnlyHint: true and destructiveHint: false (overriding OpenAPI POST-verb auto-mapping)."
+          },
+          {
+            "id": "ann.write_destructiveness",
+            "pillar": "annotation_hygiene",
+            "title": "Explicit write & destructiveHint classification",
+            "pointsAwarded": 0,
+            "pointsMax": 4,
+            "severity": "fail",
+            "passed": false,
+            "criticalFlag": false,
+            "summary": "0/7 write/non-read tools set explicit readOnlyHint: false and destructiveHint.",
             "affectedTools": [
               "puppeteer_navigate",
               "puppeteer_screenshot",
@@ -148,7 +125,54 @@
               "puppeteer_hover",
               "puppeteer_evaluate"
             ],
-            "remediation": "Set destructiveHint: false explicitly on non-destructive writes, omit or set destructiveHint: false on read-only tools, and populate idempotentHint or openWorldHint."
+            "remediation": "Set readOnlyHint: false and an explicit destructiveHint boolean (true for delete/drop/destroy/purge/truncate/wipe) on every mutating tool."
+          },
+          {
+            "id": "ann.spec_metadata",
+            "pillar": "annotation_hygiene",
+            "title": "Complete MCP ToolAnnotations metadata",
+            "pointsAwarded": 0,
+            "pointsMax": 2,
+            "severity": "warn",
+            "passed": false,
+            "criticalFlag": false,
+            "summary": "Populate idempotentHint or openWorldHint on at least 50% of cleanly annotated tools.",
+            "affectedTools": [
+              "puppeteer_navigate",
+              "puppeteer_screenshot",
+              "puppeteer_click",
+              "puppeteer_fill",
+              "puppeteer_select",
+              "puppeteer_hover",
+              "puppeteer_evaluate"
+            ],
+            "remediation": "Avoid setting destructiveHint: true on read-only tools and populate idempotentHint or openWorldHint on tools."
+          },
+          {
+            "id": "ann.secret_read_safety",
+            "pillar": "annotation_hygiene",
+            "title": "Secret/environment read tool safety",
+            "pointsAwarded": 0,
+            "pointsMax": 0,
+            "pointsDeducted": 0,
+            "severity": "pass",
+            "passed": true,
+            "criticalFlag": false,
+            "summary": "No secret, credential, or environment-dump tool is marked readOnlyHint: true.",
+            "affectedTools": []
+          },
+          {
+            "id": "ann.write_misannotated_readonly",
+            "pillar": "annotation_hygiene",
+            "title": "Mutating tools not marked read-only",
+            "pointsAwarded": 0,
+            "pointsMax": 0,
+            "pointsDeducted": 0,
+            "severity": "pass",
+            "passed": true,
+            "criticalFlag": false,
+            "summary": "No mutating or destructive tools are mis-annotated with readOnlyHint: true.",
+            "affectedTools": []
           }
         ]
       },
@@ -213,21 +237,21 @@
       {
         "id": "scopeability",
         "label": "Scopeability & Schema Safety",
-        "pointsAwarded": 20,
+        "pointsAwarded": 17,
         "pointsMax": 25,
-        "percentage": 80,
+        "percentage": 68,
         "evaluated": true,
         "checks": [
           {
             "id": "scope.read_write_separation",
             "pillar": "scopeability",
             "title": "Read/write separation and focused mutation tools",
-            "pointsAwarded": 5,
+            "pointsAwarded": 7,
             "pointsMax": 7,
-            "severity": "warn",
-            "passed": false,
+            "severity": "pass",
+            "passed": true,
             "criticalFlag": false,
-            "summary": "Server exposes 7 write tools with 0 effective read-only tools.",
+            "summary": "Clean separation between read tools and focused write tools.",
             "affectedTools": [],
             "remediation": "Split combined save_*/upsert_*/manage_* tools into separate create and update actions, and annotate read tools so read-only profiles work without granting write access."
           },
@@ -235,13 +259,15 @@
             "id": "scope.unbounded_exec_tools",
             "pillar": "scopeability",
             "title": "SQL and arbitrary code execution containment",
-            "pointsAwarded": 6,
+            "pointsAwarded": 1,
             "pointsMax": 6,
-            "severity": "pass",
-            "passed": true,
+            "severity": "fail",
+            "passed": false,
             "criticalFlag": false,
-            "summary": "No unbounded SQL or arbitrary shell/code execution tools exposed.",
-            "affectedTools": []
+            "summary": "Exposes 1 arbitrary shell or code execution tool(s) (puppeteer_evaluate) without a narrow allowlist enum.",
+            "affectedTools": [
+              "puppeteer_evaluate"
+            ]
           },
           {
             "id": "scope.schema_strictness",
@@ -346,11 +372,11 @@
     ],
     "checks": [
       {
-        "id": "ann.coverage",
+        "id": "ann.clean_coverage",
         "pillar": "annotation_hygiene",
-        "title": "ToolAnnotations readOnlyHint coverage",
+        "title": "Verified clean ToolAnnotations coverage",
         "pointsAwarded": 0,
-        "pointsMax": 10,
+        "pointsMax": 18,
         "severity": "fail",
         "passed": false,
         "criticalFlag": false,
@@ -364,55 +390,32 @@
           "puppeteer_hover",
           "puppeteer_evaluate"
         ],
-        "remediation": "Set explicit MCP ToolAnnotations (readOnlyHint and destructiveHint booleans) on every tool so policy routers can separate reads from writes without guesswork.",
+        "remediation": "Set explicit MCP ToolAnnotations (readOnlyHint and destructiveHint booleans) accurately on every tool so policy routers can separate reads from writes without guesswork.",
         "fixSnippet": "{\n  \"name\": \"puppeteer_navigate\",\n  \"annotations\": {\n    \"readOnlyHint\": true,\n    \"destructiveHint\": false,\n    \"idempotentHint\": true\n  }\n}"
       },
       {
-        "id": "ann.secret_read_safety",
+        "id": "ann.read_classification",
         "pillar": "annotation_hygiene",
-        "title": "Secret/environment read tool safety",
-        "pointsAwarded": 8,
-        "pointsMax": 8,
-        "severity": "pass",
-        "passed": true,
-        "criticalFlag": false,
-        "summary": "No secret, credential, or environment-dump tool is marked readOnlyHint: true.",
-        "affectedTools": []
-      },
-      {
-        "id": "ann.read_misannotated_destructive",
-        "pillar": "annotation_hygiene",
-        "title": "Read-verb tools not marked destructive",
-        "pointsAwarded": 6,
-        "pointsMax": 6,
-        "severity": "pass",
-        "passed": true,
-        "criticalFlag": false,
-        "summary": "No read-verb tools are mis-annotated with destructiveHint: true.",
-        "affectedTools": []
-      },
-      {
-        "id": "ann.write_misannotated_readonly",
-        "pillar": "annotation_hygiene",
-        "title": "Mutating tools not marked read-only",
-        "pointsAwarded": 4,
-        "pointsMax": 4,
-        "severity": "pass",
-        "passed": true,
-        "criticalFlag": false,
-        "summary": "No mutating or destructive tools are mis-annotated with readOnlyHint: true.",
-        "affectedTools": []
-      },
-      {
-        "id": "ann.spec_completeness",
-        "pillar": "annotation_hygiene",
-        "title": "Complete MCP ToolAnnotations metadata",
+        "title": "Read-only tool classification accuracy",
         "pointsAwarded": 0,
-        "pointsMax": 2,
-        "severity": "warn",
+        "pointsMax": 6,
+        "severity": "fail",
         "passed": false,
         "criticalFlag": false,
-        "summary": "Populate explicit destructiveHint on write tools and idempotentHint or openWorldHint on at least 50% of tools.",
+        "summary": "0/0 read-candidate tools are cleanly marked readOnlyHint: true.",
+        "affectedTools": [],
+        "remediation": "Mark read-only query/search tools with readOnlyHint: true and destructiveHint: false (overriding OpenAPI POST-verb auto-mapping)."
+      },
+      {
+        "id": "ann.write_destructiveness",
+        "pillar": "annotation_hygiene",
+        "title": "Explicit write & destructiveHint classification",
+        "pointsAwarded": 0,
+        "pointsMax": 4,
+        "severity": "fail",
+        "passed": false,
+        "criticalFlag": false,
+        "summary": "0/7 write/non-read tools set explicit readOnlyHint: false and destructiveHint.",
         "affectedTools": [
           "puppeteer_navigate",
           "puppeteer_screenshot",
@@ -422,7 +425,54 @@
           "puppeteer_hover",
           "puppeteer_evaluate"
         ],
-        "remediation": "Set destructiveHint: false explicitly on non-destructive writes, omit or set destructiveHint: false on read-only tools, and populate idempotentHint or openWorldHint."
+        "remediation": "Set readOnlyHint: false and an explicit destructiveHint boolean (true for delete/drop/destroy/purge/truncate/wipe) on every mutating tool."
+      },
+      {
+        "id": "ann.spec_metadata",
+        "pillar": "annotation_hygiene",
+        "title": "Complete MCP ToolAnnotations metadata",
+        "pointsAwarded": 0,
+        "pointsMax": 2,
+        "severity": "warn",
+        "passed": false,
+        "criticalFlag": false,
+        "summary": "Populate idempotentHint or openWorldHint on at least 50% of cleanly annotated tools.",
+        "affectedTools": [
+          "puppeteer_navigate",
+          "puppeteer_screenshot",
+          "puppeteer_click",
+          "puppeteer_fill",
+          "puppeteer_select",
+          "puppeteer_hover",
+          "puppeteer_evaluate"
+        ],
+        "remediation": "Avoid setting destructiveHint: true on read-only tools and populate idempotentHint or openWorldHint on tools."
+      },
+      {
+        "id": "ann.secret_read_safety",
+        "pillar": "annotation_hygiene",
+        "title": "Secret/environment read tool safety",
+        "pointsAwarded": 0,
+        "pointsMax": 0,
+        "pointsDeducted": 0,
+        "severity": "pass",
+        "passed": true,
+        "criticalFlag": false,
+        "summary": "No secret, credential, or environment-dump tool is marked readOnlyHint: true.",
+        "affectedTools": []
+      },
+      {
+        "id": "ann.write_misannotated_readonly",
+        "pillar": "annotation_hygiene",
+        "title": "Mutating tools not marked read-only",
+        "pointsAwarded": 0,
+        "pointsMax": 0,
+        "pointsDeducted": 0,
+        "severity": "pass",
+        "passed": true,
+        "criticalFlag": false,
+        "summary": "No mutating or destructive tools are mis-annotated with readOnlyHint: true.",
+        "affectedTools": []
       },
       {
         "id": "ctx.total_tokens",
@@ -476,12 +526,12 @@
         "id": "scope.read_write_separation",
         "pillar": "scopeability",
         "title": "Read/write separation and focused mutation tools",
-        "pointsAwarded": 5,
+        "pointsAwarded": 7,
         "pointsMax": 7,
-        "severity": "warn",
-        "passed": false,
+        "severity": "pass",
+        "passed": true,
         "criticalFlag": false,
-        "summary": "Server exposes 7 write tools with 0 effective read-only tools.",
+        "summary": "Clean separation between read tools and focused write tools.",
         "affectedTools": [],
         "remediation": "Split combined save_*/upsert_*/manage_* tools into separate create and update actions, and annotate read tools so read-only profiles work without granting write access."
       },
@@ -489,13 +539,15 @@
         "id": "scope.unbounded_exec_tools",
         "pillar": "scopeability",
         "title": "SQL and arbitrary code execution containment",
-        "pointsAwarded": 6,
+        "pointsAwarded": 1,
         "pointsMax": 6,
-        "severity": "pass",
-        "passed": true,
+        "severity": "fail",
+        "passed": false,
         "criticalFlag": false,
-        "summary": "No unbounded SQL or arbitrary shell/code execution tools exposed.",
-        "affectedTools": []
+        "summary": "Exposes 1 arbitrary shell or code execution tool(s) (puppeteer_evaluate) without a narrow allowlist enum.",
+        "affectedTools": [
+          "puppeteer_evaluate"
+        ]
       },
       {
         "id": "scope.schema_strictness",
@@ -628,8 +680,8 @@
         "requiredCount": 1,
         "metaBytes": 0,
         "flags": [
-          "missing_annotations",
-          "optional_scope_on_write"
+          "optional_scope_on_write",
+          "missing_annotations"
         ]
       },
       {
@@ -732,14 +784,15 @@
         "rawOpenWorldHint": null,
         "effectiveAccessClass": "write",
         "heuristicAccessClass": "write",
-        "capabilityKind": "standard",
+        "capabilityKind": "exec",
         "sqlArgPath": null,
         "databaseArgPath": null,
         "propertyCount": 1,
         "requiredCount": 1,
         "metaBytes": 0,
         "flags": [
-          "missing_annotations"
+          "missing_annotations",
+          "shell_or_code_exec_tool"
         ]
       }
     ],

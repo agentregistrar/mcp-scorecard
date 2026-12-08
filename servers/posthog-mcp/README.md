@@ -8,13 +8,13 @@
 - **Transport:** `http`
 - **Tested version:** `1.0.0`
 - **Tested date:** 2026-12-08
-- **Scoring rules:** v1.0
+- **Scoring rules:** v2.0
 - **Upstream repository:** https://github.com/PostHog/mcp
 - **Interactive report:** https://agentregistrar.dev/scorecard/posthog-mcp
 
 ## Summary
 
-**Grade: A (90/100)**
+**Grade: A- (85/100)**
 
 Headline finding: Largest tool exec consumes 4,477 tokens (target <= 500 tokens).
 
@@ -24,7 +24,7 @@ Headline finding: Largest tool exec consumes 4,477 tokens (target <= 500 tokens)
 | :--- | :---: | :---: |
 | Annotation Hygiene | 30 / 30 | 100% |
 | Context Efficiency | 17 / 25 | 68% |
-| Scopeability & Schema Safety | 23 / 25 | 92% |
+| Scopeability & Schema Safety | 18 / 25 | 72% |
 | Auth, Transport & Operational Safety | 20 / 20 | 100% |
 
 ## Maintainer fix plan
@@ -32,6 +32,8 @@ Headline finding: Largest tool exec consumes 4,477 tokens (target <= 500 tokens)
 - **Largest single tool schema size** (+5 pts, `ctx.max_single_tool`): Largest tool exec consumes 4,477 tokens (target <= 500 tokens).
   - Affected tools: `exec`
   - Fix: Split monolithic parameter schemas into narrower tools and remove repetitive inline enum essays from property descriptions.
+- **SQL and arbitrary code execution containment** (+5 pts, `scope.unbounded_exec_tools`): Exposes 1 arbitrary shell or code execution tool(s) (exec) without a narrow allowlist enum.
+  - Affected tools: `exec`
 - **Total tools/list context token footprint** (+2 pts, `ctx.total_tokens`): Raw tools/list consumes 4,477 estimated tokens across 1 tools (target <= 3,000 tokens).
   - Affected tools: `exec`
   - Fix: Offer scoped toolsets or feature flags to trim default tools/list size, tighten verbose descriptions, and split mega-schemas into focused tools.
@@ -81,7 +83,7 @@ policy_rules:
 
 | Tool | Tokens | readOnlyHint | destructiveHint | Classifier | Flags |
 | :--- | :---: | :---: | :---: | :---: | :--- |
-| `exec` | 4,477 | false | false | write | mega_schema, verbose_description, optional_scope_on_write |
+| `exec` | 4,477 | false | false | write | mega_schema, verbose_description, optional_scope_on_write, shell_or_code_exec_tool |
 
 ## Reproduce and re-scan
 

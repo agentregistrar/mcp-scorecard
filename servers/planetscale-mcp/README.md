@@ -8,7 +8,7 @@
 - **Transport:** `http`
 - **Tested version:** `0.1.0`
 - **Tested date:** 2026-12-08
-- **Scoring rules:** v1.0
+- **Scoring rules:** v2.0
 - **Interactive report:** https://agentregistrar.dev/scorecard/planetscale-mcp
 
 ## Summary

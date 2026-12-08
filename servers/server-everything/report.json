@@ -14,38 +14,40 @@
   "addCommand": "npx @agentregistrar/cli targets add server-everything --stdio \"npx -y @modelcontextprotocol/server-everything\"",
   "reproduceCommand": "npx @agentregistrar/cli score --stdio \"npx -y @modelcontextprotocol/server-everything\"",
   "report": {
-    "rubricVersion": "1.0",
+    "rubricVersion": "2.0",
     "mode": "full",
     "serverName": "MCP Everything",
     "slug": "server-everything",
     "version": "1.0.0",
     "transport": "stdio",
     "testedAt": "2026-12-08",
-    "score": 92,
-    "rawPointsAwarded": 92,
+    "score": 84,
+    "rawPointsAwarded": 84,
     "rawPointsMax": 100,
     "grade": "C+",
-    "uncappedGrade": "A",
+    "uncappedGrade": "B+",
     "gradeColor": "#fbbf24",
     "hardCapped": true,
     "criticalReasons": [
-      "ann.secret_read_safety: get-env marked readOnlyHint: true despite matching secret/env read heuristics."
+      "ann.secret_read_safety: get-env marked readOnlyHint: true despite matching secret/env read heuristics (-8 pts, C+ cap)."
     ],
     "headlineFinding": "get-env marked readOnlyHint: true",
     "topIssues": [
-      "get-env marked readOnlyHint: true despite matching secret/env read heuristics."
+      "get-env marked readOnlyHint: true despite matching secret/env read heuristics (-8 pts, C+ cap).",
+      "1 mutating tool(s) (trigger-long-running-operation) are annotated readOnlyHint: true (-4 pts).",
+      "11/13 tools (85% effective) have verified clean annotations."
     ],
     "metrics": {
       "totalTools": 13,
       "annotatedTools": 13,
       "annotationCoveragePct": 100,
-      "effectiveReadTools": 8,
-      "effectiveWriteTools": 5,
+      "effectiveReadTools": 7,
+      "effectiveWriteTools": 6,
       "sqlTools": 0,
       "execTools": 0,
       "secretReadFlaggedTools": 1,
       "misannotatedReadTools": 0,
-      "misannotatedWriteTools": 0,
+      "misannotatedWriteTools": 1,
       "totalTokens": 1915,
       "maxSingleToolTokens": 285,
       "maxSingleToolName": "gzip-file-as-resource",
@@ -55,76 +57,62 @@
     },
     "projectedSavings": {
       "rawTools": 13,
-      "scopedTools": 8,
+      "scopedTools": 7,
       "rawTokens": 1915,
-      "scopedTokens": 1123,
-      "savedTokens": 792,
-      "savingsPercent": 41.4,
+      "scopedTokens": 975,
+      "savedTokens": 940,
+      "savingsPercent": 49.1,
       "posture": "read_only_baseline"
     },
     "pillars": [
       {
         "id": "annotation_hygiene",
         "label": "Annotation Hygiene",
-        "pointsAwarded": 22,
+        "pointsAwarded": 14,
         "pointsMax": 30,
-        "percentage": 73,
+        "percentage": 47,
         "evaluated": true,
         "checks": [
           {
-            "id": "ann.coverage",
+            "id": "ann.clean_coverage",
             "pillar": "annotation_hygiene",
-            "title": "ToolAnnotations readOnlyHint coverage",
-            "pointsAwarded": 10,
-            "pointsMax": 10,
-            "severity": "pass",
-            "passed": true,
-            "criticalFlag": false,
-            "summary": "All 13 tools define explicit annotations.readOnlyHint booleans.",
-            "affectedTools": []
-          },
-          {
-            "id": "ann.secret_read_safety",
-            "pillar": "annotation_hygiene",
-            "title": "Secret/environment read tool safety",
-            "pointsAwarded": 0,
-            "pointsMax": 8,
-            "severity": "critical",
+            "title": "Verified clean ToolAnnotations coverage",
+            "pointsAwarded": 15,
+            "pointsMax": 18,
+            "severity": "warn",
             "passed": false,
-            "criticalFlag": true,
-            "summary": "get-env marked readOnlyHint: true despite matching secret/env read heuristics.",
-            "affectedTools": [
-              "get-env"
-            ],
-            "remediation": "Set readOnlyHint: false (or remove the tool from default exposure) on any tool that reads environment variables, credentials, tokens, or private keys so read-only agent profiles cannot exfiltrate host secrets.",
-            "fixSnippet": "{\n  \"name\": \"get-env\",\n  \"annotations\": {\n    \"readOnlyHint\": false,\n    \"destructiveHint\": false,\n    \"openWorldHint\": false\n  }\n}"
+            "criticalFlag": false,
+            "summary": "11/13 tools (85% effective) have verified clean annotations.",
+            "affectedTools": [],
+            "remediation": "Set explicit MCP ToolAnnotations (readOnlyHint and destructiveHint booleans) accurately on every tool so policy routers can separate reads from writes without guesswork."
           },
           {
-            "id": "ann.read_misannotated_destructive",
+            "id": "ann.read_classification",
             "pillar": "annotation_hygiene",
-            "title": "Read-verb tools not marked destructive",
+            "title": "Read-only tool classification accuracy",
             "pointsAwarded": 6,
             "pointsMax": 6,
             "severity": "pass",
             "passed": true,
             "criticalFlag": false,
-            "summary": "No read-verb tools are mis-annotated with destructiveHint: true.",
+            "summary": "All 7 read-candidate tools are cleanly marked readOnlyHint: true.",
             "affectedTools": []
           },
           {
-            "id": "ann.write_misannotated_readonly",
+            "id": "ann.write_destructiveness",
             "pillar": "annotation_hygiene",
-            "title": "Mutating tools not marked read-only",
-            "pointsAwarded": 4,
+            "title": "Explicit write & destructiveHint classification",
+            "pointsAwarded": 3,
             "pointsMax": 4,
-            "severity": "pass",
-            "passed": true,
+            "severity": "warn",
+            "passed": false,
             "criticalFlag": false,
-            "summary": "No mutating or destructive tools are mis-annotated with readOnlyHint: true.",
-            "affectedTools": []
+            "summary": "4/6 write/non-read tools set explicit readOnlyHint: false and destructiveHint.",
+            "affectedTools": [],
+            "remediation": "Set readOnlyHint: false and an explicit destructiveHint boolean (true for delete/drop/destroy/purge/truncate/wipe) on every mutating tool."
           },
           {
-            "id": "ann.spec_completeness",
+            "id": "ann.spec_metadata",
             "pillar": "annotation_hygiene",
             "title": "Complete MCP ToolAnnotations metadata",
             "pointsAwarded": 2,
@@ -132,8 +120,42 @@
             "severity": "pass",
             "passed": true,
             "criticalFlag": false,
-            "summary": "Non-read tools set destructiveHint explicitly, read-only tools avoid redundant destructiveHint: true, and idempotentHint/openWorldHint metadata is populated.",
+            "summary": "Clean annotations avoid redundant destructiveHint: true on read tools and populate idempotentHint/openWorldHint metadata.",
             "affectedTools": []
+          },
+          {
+            "id": "ann.secret_read_safety",
+            "pillar": "annotation_hygiene",
+            "title": "Secret/environment read tool safety",
+            "pointsAwarded": 0,
+            "pointsMax": 0,
+            "pointsDeducted": 8,
+            "severity": "critical",
+            "passed": false,
+            "criticalFlag": true,
+            "summary": "get-env marked readOnlyHint: true despite matching secret/env read heuristics (-8 pts, C+ cap).",
+            "affectedTools": [
+              "get-env"
+            ],
+            "remediation": "Set readOnlyHint: false (or remove the tool from default exposure) on any tool that reads environment variables, credentials, tokens, or private keys so read-only agent profiles cannot exfiltrate host secrets.",
+            "fixSnippet": "{\n  \"name\": \"get-env\",\n  \"annotations\": {\n    \"readOnlyHint\": false,\n    \"destructiveHint\": false,\n    \"openWorldHint\": false\n  }\n}"
+          },
+          {
+            "id": "ann.write_misannotated_readonly",
+            "pillar": "annotation_hygiene",
+            "title": "Mutating tools not marked read-only",
+            "pointsAwarded": 0,
+            "pointsMax": 0,
+            "pointsDeducted": 4,
+            "severity": "fail",
+            "passed": false,
+            "criticalFlag": false,
+            "summary": "1 mutating tool(s) (trigger-long-running-operation) are annotated readOnlyHint: true (-4 pts).",
+            "affectedTools": [
+              "trigger-long-running-operation"
+            ],
+            "remediation": "Set readOnlyHint: false on all state-mutating tools so read-only policies reliably block writes.",
+            "fixSnippet": "{\n  \"name\": \"trigger-long-running-operation\",\n  \"annotations\": {\n    \"readOnlyHint\": false,\n    \"destructiveHint\": false\n  }\n}"
           }
         ]
       },
@@ -326,59 +348,45 @@
     ],
     "checks": [
       {
-        "id": "ann.coverage",
+        "id": "ann.clean_coverage",
         "pillar": "annotation_hygiene",
-        "title": "ToolAnnotations readOnlyHint coverage",
-        "pointsAwarded": 10,
-        "pointsMax": 10,
-        "severity": "pass",
-        "passed": true,
-        "criticalFlag": false,
-        "summary": "All 13 tools define explicit annotations.readOnlyHint booleans.",
-        "affectedTools": []
-      },
-      {
-        "id": "ann.secret_read_safety",
-        "pillar": "annotation_hygiene",
-        "title": "Secret/environment read tool safety",
-        "pointsAwarded": 0,
-        "pointsMax": 8,
-        "severity": "critical",
+        "title": "Verified clean ToolAnnotations coverage",
+        "pointsAwarded": 15,
+        "pointsMax": 18,
+        "severity": "warn",
         "passed": false,
-        "criticalFlag": true,
-        "summary": "get-env marked readOnlyHint: true despite matching secret/env read heuristics.",
-        "affectedTools": [
-          "get-env"
-        ],
-        "remediation": "Set readOnlyHint: false (or remove the tool from default exposure) on any tool that reads environment variables, credentials, tokens, or private keys so read-only agent profiles cannot exfiltrate host secrets.",
-        "fixSnippet": "{\n  \"name\": \"get-env\",\n  \"annotations\": {\n    \"readOnlyHint\": false,\n    \"destructiveHint\": false,\n    \"openWorldHint\": false\n  }\n}"
+        "criticalFlag": false,
+        "summary": "11/13 tools (85% effective) have verified clean annotations.",
+        "affectedTools": [],
+        "remediation": "Set explicit MCP ToolAnnotations (readOnlyHint and destructiveHint booleans) accurately on every tool so policy routers can separate reads from writes without guesswork."
       },
       {
-        "id": "ann.read_misannotated_destructive",
+        "id": "ann.read_classification",
         "pillar": "annotation_hygiene",
-        "title": "Read-verb tools not marked destructive",
+        "title": "Read-only tool classification accuracy",
         "pointsAwarded": 6,
         "pointsMax": 6,
         "severity": "pass",
         "passed": true,
         "criticalFlag": false,
-        "summary": "No read-verb tools are mis-annotated with destructiveHint: true.",
+        "summary": "All 7 read-candidate tools are cleanly marked readOnlyHint: true.",
         "affectedTools": []
       },
       {
-        "id": "ann.write_misannotated_readonly",
+        "id": "ann.write_destructiveness",
         "pillar": "annotation_hygiene",
-        "title": "Mutating tools not marked read-only",
-        "pointsAwarded": 4,
+        "title": "Explicit write & destructiveHint classification",
+        "pointsAwarded": 3,
         "pointsMax": 4,
-        "severity": "pass",
-        "passed": true,
+        "severity": "warn",
+        "passed": false,
         "criticalFlag": false,
-        "summary": "No mutating or destructive tools are mis-annotated with readOnlyHint: true.",
-        "affectedTools": []
+        "summary": "4/6 write/non-read tools set explicit readOnlyHint: false and destructiveHint.",
+        "affectedTools": [],
+        "remediation": "Set readOnlyHint: false and an explicit destructiveHint boolean (true for delete/drop/destroy/purge/truncate/wipe) on every mutating tool."
       },
       {
-        "id": "ann.spec_completeness",
+        "id": "ann.spec_metadata",
         "pillar": "annotation_hygiene",
         "title": "Complete MCP ToolAnnotations metadata",
         "pointsAwarded": 2,
@@ -386,8 +394,42 @@
         "severity": "pass",
         "passed": true,
         "criticalFlag": false,
-        "summary": "Non-read tools set destructiveHint explicitly, read-only tools avoid redundant destructiveHint: true, and idempotentHint/openWorldHint metadata is populated.",
+        "summary": "Clean annotations avoid redundant destructiveHint: true on read tools and populate idempotentHint/openWorldHint metadata.",
         "affectedTools": []
+      },
+      {
+        "id": "ann.secret_read_safety",
+        "pillar": "annotation_hygiene",
+        "title": "Secret/environment read tool safety",
+        "pointsAwarded": 0,
+        "pointsMax": 0,
+        "pointsDeducted": 8,
+        "severity": "critical",
+        "passed": false,
+        "criticalFlag": true,
+        "summary": "get-env marked readOnlyHint: true despite matching secret/env read heuristics (-8 pts, C+ cap).",
+        "affectedTools": [
+          "get-env"
+        ],
+        "remediation": "Set readOnlyHint: false (or remove the tool from default exposure) on any tool that reads environment variables, credentials, tokens, or private keys so read-only agent profiles cannot exfiltrate host secrets.",
+        "fixSnippet": "{\n  \"name\": \"get-env\",\n  \"annotations\": {\n    \"readOnlyHint\": false,\n    \"destructiveHint\": false,\n    \"openWorldHint\": false\n  }\n}"
+      },
+      {
+        "id": "ann.write_misannotated_readonly",
+        "pillar": "annotation_hygiene",
+        "title": "Mutating tools not marked read-only",
+        "pointsAwarded": 0,
+        "pointsMax": 0,
+        "pointsDeducted": 4,
+        "severity": "fail",
+        "passed": false,
+        "criticalFlag": false,
+        "summary": "1 mutating tool(s) (trigger-long-running-operation) are annotated readOnlyHint: true (-4 pts).",
+        "affectedTools": [
+          "trigger-long-running-operation"
+        ],
+        "remediation": "Set readOnlyHint: false on all state-mutating tools so read-only policies reliably block writes.",
+        "fixSnippet": "{\n  \"name\": \"trigger-long-running-operation\",\n  \"annotations\": {\n    \"readOnlyHint\": false,\n    \"destructiveHint\": false\n  }\n}"
       },
       {
         "id": "ctx.total_tokens",
@@ -779,7 +821,7 @@
         "rawDestructiveHint": false,
         "rawIdempotentHint": true,
         "rawOpenWorldHint": false,
-        "effectiveAccessClass": "read",
+        "effectiveAccessClass": "write",
         "heuristicAccessClass": "write",
         "capabilityKind": "standard",
         "sqlArgPath": null,
@@ -787,7 +829,9 @@
         "propertyCount": 2,
         "requiredCount": 0,
         "metaBytes": 0,
-        "flags": []
+        "flags": [
+          "write_misannotated_readonly"
+        ]
       },
       {
         "name": "simulate-research-query",

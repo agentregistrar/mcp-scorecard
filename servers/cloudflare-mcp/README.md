@@ -8,13 +8,13 @@
 - **Transport:** `http`
 - **Tested version:** `0.1.0`
 - **Tested date:** 2026-12-08
-- **Scoring rules:** v1.0
+- **Scoring rules:** v2.0
 - **Upstream repository:** https://github.com/cloudflare/mcp
 - **Interactive report:** https://agentregistrar.dev/scorecard/cloudflare-mcp
 
 ## Summary
 
-**Grade: A- (87/100)**
+**Grade: B (79/100)**
 
 Headline finding: Largest tool usage_alert consumes 1,974 tokens (target <= 500 tokens).
 
@@ -22,9 +22,9 @@ Headline finding: Largest tool usage_alert consumes 1,974 tokens (target <= 500 
 
 | Pillar | Points | Percent |
 | :--- | :---: | :---: |
-| Annotation Hygiene | 30 / 30 | 100% |
+| Annotation Hygiene | 27 / 30 | 90% |
 | Context Efficiency | 14 / 25 | 56% |
-| Scopeability & Schema Safety | 23 / 25 | 92% |
+| Scopeability & Schema Safety | 18 / 25 | 72% |
 | Auth, Transport & Operational Safety | 20 / 20 | 100% |
 
 ## Maintainer fix plan
@@ -35,9 +35,17 @@ Headline finding: Largest tool usage_alert consumes 1,974 tokens (target <= 500 
 - **Total tools/list context token footprint** (+5 pts, `ctx.total_tokens`): Raw tools/list consumes 6,674 estimated tokens across 7 tools (target <= 3,000 tokens).
   - Affected tools: `usage_alert`, `d1_studio`, `execute`, `search`, `submit_feedback`
   - Fix: Offer scoped toolsets or feature flags to trim default tools/list size, tighten verbose descriptions, and split mega-schemas into focused tools.
+- **SQL and arbitrary code execution containment** (+5 pts, `scope.unbounded_exec_tools`): Exposes 1 arbitrary shell or code execution tool(s) (execute) without a narrow allowlist enum.
+  - Affected tools: `execute`
+- **Verified clean ToolAnnotations coverage** (+2 pts, `ann.clean_coverage`): 1 read-verb tool(s) are marked readOnlyHint: false (6/7 verified clean).
+  - Affected tools: `search`
+  - Fix: Set explicit MCP ToolAnnotations (readOnlyHint and destructiveHint booleans) accurately on every tool so policy routers can separate reads from writes without guesswork.
 - **Typed inputSchema and required resource scope on writes** (+2 pts, `scope.schema_strictness`): 1 write tool(s) (execute) leave resource-scope parameters optional.
   - Affected tools: `execute`
   - Fix: Declare type: "object" with typed properties on every tool, avoid catch-all additionalProperties: true objects, and mark resource-scope keys (such as team, repo, channel_id, path, or id) as required on write tools.
+- **Read-only tool classification accuracy** (+1 pts, `ann.read_classification`): 3/4 read-candidate tools are cleanly marked readOnlyHint: true.
+  - Affected tools: `search`
+  - Fix: Mark read-only query/search tools with readOnlyHint: true and destructiveHint: false (overriding OpenAPI POST-verb auto-mapping).
 - **Vendor _meta overhead and description brevity** (+1 pts, `ctx.meta_and_bloat`): Overhead detected: _meta is 0.3% of payload bytes; median description is 1096 chars (target < 5% _meta and <= 400 chars).
   - Affected tools: `docs`, `search`, `execute`, `submit_feedback`, `usage_alert`, `d1_studio`
   - Fix: Keep tool descriptions concise (<= 400 chars median) and move bulky vendor _meta blobs out of tools/list responses.
@@ -84,8 +92,8 @@ policy_rules:
 | Tool | Tokens | readOnlyHint | destructiveHint | Classifier | Flags |
 | :--- | :---: | :---: | :---: | :---: | :--- |
 | `docs` | 239 | false | false | write | verbose_description |
-| `search` | 720 | false | false | write | verbose_description |
-| `execute` | 1,275 | false | true | write | verbose_description, optional_scope_on_write |
+| `search` | 720 | false | false | write | verbose_description, read_marked_non_readonly |
+| `execute` | 1,275 | false | true | write | verbose_description, optional_scope_on_write, shell_or_code_exec_tool |
 | `whoami` | 153 | true | false | read | - |
 | `submit_feedback` | 697 | false | false | write | verbose_description |
 | `usage_alert` | 1,974 | true | false | read | mega_schema, verbose_description |

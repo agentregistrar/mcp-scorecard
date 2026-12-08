@@ -8,33 +8,36 @@
 - **Transport:** `http`
 - **Tested version:** `0.1.0`
 - **Tested date:** 2026-12-08
-- **Scoring rules:** v1.0
+- **Scoring rules:** v2.0
 - **Upstream repository:** https://github.com/langfuse/langfuse-docs
 - **Interactive report:** https://agentregistrar.dev/scorecard/langfuse-docs-mcp
 
 ## Summary
 
-**Grade: A (94/100)**
+**Grade: A- (88/100)**
 
-Headline finding: 3/4 tools (75%) define annotations.readOnlyHint.
+Headline finding: 3/4 tools (75% effective) have verified clean annotations.
 
 ## Pillar scores
 
 | Pillar | Points | Percent |
 | :--- | :---: | :---: |
-| Annotation Hygiene | 26 / 30 | 87% |
+| Annotation Hygiene | 20 / 30 | 67% |
 | Context Efficiency | 24 / 25 | 96% |
 | Scopeability & Schema Safety | 24 / 25 | 96% |
 | Auth, Transport & Operational Safety | 20 / 20 | 100% |
 
 ## Maintainer fix plan
 
-- **ToolAnnotations readOnlyHint coverage** (+2 pts, `ann.coverage`): 3/4 tools (75%) define annotations.readOnlyHint.
+- **Verified clean ToolAnnotations coverage** (+4 pts, `ann.clean_coverage`): 3/4 tools (75% effective) have verified clean annotations.
   - Affected tools: `submitFeedback`
-  - Fix: Set explicit MCP ToolAnnotations (readOnlyHint and destructiveHint booleans) on every tool so policy routers can separate reads from writes without guesswork.
-- **Complete MCP ToolAnnotations metadata** (+2 pts, `ann.spec_completeness`): Populate explicit destructiveHint on write tools and idempotentHint or openWorldHint on at least 50% of tools.
+  - Fix: Set explicit MCP ToolAnnotations (readOnlyHint and destructiveHint booleans) accurately on every tool so policy routers can separate reads from writes without guesswork.
+- **Explicit write & destructiveHint classification** (+4 pts, `ann.write_destructiveness`): 0/1 write/non-read tools set explicit readOnlyHint: false and destructiveHint.
   - Affected tools: `submitFeedback`
-  - Fix: Set destructiveHint: false explicitly on non-destructive writes, omit or set destructiveHint: false on read-only tools, and populate idempotentHint or openWorldHint.
+  - Fix: Set readOnlyHint: false and an explicit destructiveHint boolean (true for delete/drop/destroy/purge/truncate/wipe) on every mutating tool.
+- **Complete MCP ToolAnnotations metadata** (+2 pts, `ann.spec_metadata`): Populate idempotentHint or openWorldHint on at least 50% of cleanly annotated tools.
+  - Affected tools: `submitFeedback`, `searchLangfuseDocs`, `getLangfuseDocsPage`, `getLangfuseOverview`
+  - Fix: Avoid setting destructiveHint: true on read-only tools and populate idempotentHint or openWorldHint on tools.
 - **Vendor _meta overhead and description brevity** (+1 pts, `ctx.meta_and_bloat`): Overhead detected: _meta is 0% of payload bytes; median description is 451 chars (target < 5% _meta and <= 400 chars).
   - Affected tools: `submitFeedback`, `searchLangfuseDocs`, `getLangfuseDocsPage`
   - Fix: Keep tool descriptions concise (<= 400 chars median) and move bulky vendor _meta blobs out of tools/list responses.
@@ -80,7 +83,7 @@ policy_rules:
 
 | Tool | Tokens | readOnlyHint | destructiveHint | Classifier | Flags |
 | :--- | :---: | :---: | :---: | :---: | :--- |
-| `submitFeedback` | 331 | unset | unset | write | missing_annotations, verbose_description |
+| `submitFeedback` | 331 | unset | unset | write | verbose_description, missing_annotations |
 | `searchLangfuseDocs` | 240 | true | unset | read | verbose_description |
 | `getLangfuseDocsPage` | 305 | true | unset | read | verbose_description |
 | `getLangfuseOverview` | 138 | true | unset | read | - |

@@ -8,13 +8,13 @@
 - **Transport:** `http`
 - **Tested version:** `1.0.0`
 - **Tested date:** 2026-12-08
-- **Scoring rules:** v1.0
+- **Scoring rules:** v2.0
 - **Upstream repository:** https://github.com/withastro/docs
 - **Interactive report:** https://agentregistrar.dev/scorecard/astro-docs-mcp
 
 ## Summary
 
-**Grade: C+ (76/100)** - hard-capped at C+ from B
+**Grade: C- (58/100)**
 
 Headline finding: Unauthenticated write tools exposed without HTTP 401
 
@@ -26,7 +26,7 @@ Headline finding: Unauthenticated write tools exposed without HTTP 401
 
 | Pillar | Points | Percent |
 | :--- | :---: | :---: |
-| Annotation Hygiene | 18 / 30 | 60% |
+| Annotation Hygiene | 0 / 30 | 0% |
 | Context Efficiency | 25 / 25 | 100% |
 | Scopeability & Schema Safety | 25 / 25 | 100% |
 | Auth, Transport & Operational Safety | 8 / 20 | 40% |
@@ -35,14 +35,19 @@ Headline finding: Unauthenticated write tools exposed without HTTP 401
 
 - **OAuth 2.1 Protected Resource Metadata (RFC 9728)** (+7 pts, removes C+ cap, `auth.oauth_prm_discovery`): Exposes 1 write tool(s) without requiring authentication (no HTTP 401 challenge).
   - Fix: Return HTTP 401 with WWW-Authenticate Bearer resource_metadata on unauthenticated requests and publish /.well-known/oauth-protected-resource (RFC 9728).
-- **ToolAnnotations readOnlyHint coverage** (+10 pts, `ann.coverage`): Omits ToolAnnotations on all 1 tools, causing fail-closed routers to classify every tool as write.
+- **Verified clean ToolAnnotations coverage** (+18 pts, `ann.clean_coverage`): Omits ToolAnnotations on all 1 tools, causing fail-closed routers to classify every tool as write.
   - Affected tools: `search_astro_docs`
-  - Fix: Set explicit MCP ToolAnnotations (readOnlyHint and destructiveHint booleans) on every tool so policy routers can separate reads from writes without guesswork.
+  - Fix: Set explicit MCP ToolAnnotations (readOnlyHint and destructiveHint booleans) accurately on every tool so policy routers can separate reads from writes without guesswork.
+- **Read-only tool classification accuracy** (+6 pts, `ann.read_classification`): 0/1 read-candidate tools are cleanly marked readOnlyHint: true.
+  - Affected tools: `search_astro_docs`
+  - Fix: Mark read-only query/search tools with readOnlyHint: true and destructiveHint: false (overriding OpenAPI POST-verb auto-mapping).
 - **OAuth 2.1 PKCE S256 and client registration (DCR/CIMD)** (+5 pts, `auth.oauth_modern_flow`): Authorization server metadata does not advertise PKCE S256, DCR, or SEP-991 CIMD.
   - Fix: Advertise S256 in code_challenge_methods_supported and enable Dynamic Client Registration (registration_endpoint) or SEP-991 CIMD.
-- **Complete MCP ToolAnnotations metadata** (+2 pts, `ann.spec_completeness`): Populate explicit destructiveHint on write tools and idempotentHint or openWorldHint on at least 50% of tools.
+- **Explicit write & destructiveHint classification** (+4 pts, `ann.write_destructiveness`): 0/0 write/non-read tools set explicit readOnlyHint: false and destructiveHint.
+  - Fix: Set readOnlyHint: false and an explicit destructiveHint boolean (true for delete/drop/destroy/purge/truncate/wipe) on every mutating tool.
+- **Complete MCP ToolAnnotations metadata** (+2 pts, `ann.spec_metadata`): Populate idempotentHint or openWorldHint on at least 50% of cleanly annotated tools.
   - Affected tools: `search_astro_docs`
-  - Fix: Set destructiveHint: false explicitly on non-destructive writes, omit or set destructiveHint: false on read-only tools, and populate idempotentHint or openWorldHint.
+  - Fix: Avoid setting destructiveHint: true on read-only tools and populate idempotentHint or openWorldHint on tools.
 
 ## Operator quick-fix
 

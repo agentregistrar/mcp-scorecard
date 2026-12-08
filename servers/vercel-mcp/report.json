@@ -14,28 +14,27 @@
   "addCommand": "npx @agentregistrar/cli targets add vercel-mcp https://mcp.vercel.com --oauth",
   "reproduceCommand": "npx @agentregistrar/cli score https://mcp.vercel.com --oauth",
   "report": {
-    "rubricVersion": "1.0",
+    "rubricVersion": "2.0",
     "mode": "full",
     "serverName": "Vercel MCP",
     "slug": "vercel-mcp",
     "version": "0.1.0",
     "transport": "http",
     "testedAt": "2026-12-08",
-    "score": 50,
-    "rawPointsAwarded": 50,
+    "score": 40,
+    "rawPointsAwarded": 40,
     "rawPointsMax": 100,
-    "grade": "D",
-    "uncappedGrade": "D",
+    "grade": "F",
+    "uncappedGrade": "F",
     "gradeColor": "#f87171",
     "hardCapped": false,
     "criticalReasons": [
-      "ann.secret_read_safety: get_shared_env_var, get_edge_config_token, get_edge_config_tokens, get_project_env, get_custom_environment marked readOnlyHint: true despite matching secret/env read heuristics.",
-      "ctx.total_tokens: Extreme context tax: 192,219 estimated tokens across 300 tools (exceeds 25,000-token threshold)."
+      "ann.secret_read_safety: get_shared_env_var, get_edge_config_token, get_edge_config_tokens, get_project_env, filter_project_envs marked readOnlyHint: true despite matching secret/env read heuristics (-12 pts, C+ cap)."
     ],
     "headlineFinding": "5 secret-read tools marked readOnlyHint: true",
     "topIssues": [
+      "get_shared_env_var, get_edge_config_token, get_edge_config_tokens, get_project_env, filter_project_envs marked readOnlyHint: true despite matching secret/env read heuristics (-12 pts, C+ cap).",
       "Extreme context tax: 192,219 estimated tokens across 300 tools (exceeds 25,000-token threshold).",
-      "get_shared_env_var, get_edge_config_token, get_edge_config_tokens, get_project_env, get_custom_environment marked readOnlyHint: true despite matching secret/env read heuristics.",
       "4 combined upsert or wide-surface write tool(s) (manage_board_task, upsert_connector_project_connection, upsert_ai_gateway_budget, upsert_ai_gateway_budget_default) complicate least-privilege scoping."
     ],
     "metrics": {
@@ -45,10 +44,10 @@
       "effectiveReadTools": 164,
       "effectiveWriteTools": 136,
       "sqlTools": 0,
-      "execTools": 0,
+      "execTools": 1,
       "secretReadFlaggedTools": 5,
-      "misannotatedReadTools": 2,
-      "misannotatedWriteTools": 1,
+      "misannotatedReadTools": 3,
+      "misannotatedWriteTools": 0,
       "totalTokens": 192219,
       "maxSingleToolTokens": 6170,
       "maxSingleToolName": "update_project",
@@ -71,89 +70,71 @@
     },
     "projectedSavings": {
       "rawTools": 300,
-      "scopedTools": 165,
+      "scopedTools": 167,
       "rawTokens": 192219,
-      "scopedTokens": 71778,
-      "savedTokens": 120441,
-      "savingsPercent": 62.7,
+      "scopedTokens": 72678,
+      "savedTokens": 119541,
+      "savingsPercent": 62.2,
       "posture": "read_only_baseline"
     },
     "pillars": [
       {
         "id": "annotation_hygiene",
         "label": "Annotation Hygiene",
-        "pointsAwarded": 16,
+        "pointsAwarded": 11,
         "pointsMax": 30,
-        "percentage": 53,
+        "percentage": 37,
         "evaluated": true,
         "checks": [
           {
-            "id": "ann.coverage",
+            "id": "ann.clean_coverage",
             "pillar": "annotation_hygiene",
-            "title": "ToolAnnotations readOnlyHint coverage",
-            "pointsAwarded": 10,
-            "pointsMax": 10,
-            "severity": "pass",
-            "passed": true,
-            "criticalFlag": false,
-            "summary": "All 300 tools define explicit annotations.readOnlyHint booleans.",
-            "affectedTools": []
-          },
-          {
-            "id": "ann.secret_read_safety",
-            "pillar": "annotation_hygiene",
-            "title": "Secret/environment read tool safety",
-            "pointsAwarded": 0,
-            "pointsMax": 8,
-            "severity": "critical",
+            "title": "Verified clean ToolAnnotations coverage",
+            "pointsAwarded": 17,
+            "pointsMax": 18,
+            "severity": "warn",
             "passed": false,
-            "criticalFlag": true,
-            "summary": "get_shared_env_var, get_edge_config_token, get_edge_config_tokens, get_project_env, get_custom_environment marked readOnlyHint: true despite matching secret/env read heuristics.",
+            "criticalFlag": false,
+            "summary": "1 read-verb tool(s) are marked readOnlyHint: false (291/300 verified clean).",
             "affectedTools": [
-              "get_shared_env_var",
-              "get_edge_config_token",
-              "get_edge_config_tokens",
-              "get_project_env",
-              "get_custom_environment"
+              "web_fetch_vercel_url"
             ],
-            "remediation": "Set readOnlyHint: false (or remove the tool from default exposure) on any tool that reads environment variables, credentials, tokens, or private keys so read-only agent profiles cannot exfiltrate host secrets.",
-            "fixSnippet": "{\n  \"name\": \"get_shared_env_var\",\n  \"annotations\": {\n    \"readOnlyHint\": false,\n    \"destructiveHint\": false,\n    \"openWorldHint\": false\n  }\n}"
+            "remediation": "Set explicit MCP ToolAnnotations (readOnlyHint and destructiveHint booleans) accurately on every tool so policy routers can separate reads from writes without guesswork.",
+            "fixSnippet": "{\n  \"name\": \"web_fetch_vercel_url\",\n  \"annotations\": {\n    \"readOnlyHint\": true,\n    \"destructiveHint\": false,\n    \"idempotentHint\": true\n  }\n}"
           },
           {
-            "id": "ann.read_misannotated_destructive",
+            "id": "ann.read_classification",
             "pillar": "annotation_hygiene",
-            "title": "Read-verb tools not marked destructive",
-            "pointsAwarded": 2,
+            "title": "Read-only tool classification accuracy",
+            "pointsAwarded": 0,
             "pointsMax": 6,
             "severity": "fail",
             "passed": false,
             "criticalFlag": false,
-            "summary": "2 read-verb tool(s) (get_named_sandbox, read_session_file) are annotated destructiveHint: true without readOnlyHint: true.",
+            "summary": "3 read-verb tool(s) (get_named_sandbox, read_session_file, artifact_query) are annotated destructiveHint: true without readOnlyHint: true.",
             "affectedTools": [
               "get_named_sandbox",
-              "read_session_file"
+              "read_session_file",
+              "artifact_query",
+              "web_fetch_vercel_url"
             ],
-            "remediation": "Override HTTP-verb auto-mapping (such as POST search or query endpoints) so read-only query tools set readOnlyHint: true and destructiveHint: false.",
+            "remediation": "Mark read-only query/search tools with readOnlyHint: true and destructiveHint: false (overriding OpenAPI POST-verb auto-mapping).",
             "fixSnippet": "{\n  \"name\": \"get_named_sandbox\",\n  \"annotations\": {\n    \"readOnlyHint\": true,\n    \"destructiveHint\": false,\n    \"idempotentHint\": true\n  }\n}"
           },
           {
-            "id": "ann.write_misannotated_readonly",
+            "id": "ann.write_destructiveness",
             "pillar": "annotation_hygiene",
-            "title": "Mutating tools not marked read-only",
-            "pointsAwarded": 2,
+            "title": "Explicit write & destructiveHint classification",
+            "pointsAwarded": 4,
             "pointsMax": 4,
-            "severity": "fail",
-            "passed": false,
+            "severity": "pass",
+            "passed": true,
             "criticalFlag": false,
-            "summary": "1 mutating tool(s) (create_observability_query) are annotated readOnlyHint: true.",
-            "affectedTools": [
-              "create_observability_query"
-            ],
-            "remediation": "Set readOnlyHint: false on all state-mutating tools so read-only policies reliably block writes.",
-            "fixSnippet": "{\n  \"name\": \"create_observability_query\",\n  \"annotations\": {\n    \"readOnlyHint\": false,\n    \"destructiveHint\": true\n  }\n}"
+            "summary": "All 132 write/non-read tools set explicit readOnlyHint: false and destructiveHint.",
+            "affectedTools": []
           },
           {
-            "id": "ann.spec_completeness",
+            "id": "ann.spec_metadata",
             "pillar": "annotation_hygiene",
             "title": "Complete MCP ToolAnnotations metadata",
             "pointsAwarded": 2,
@@ -161,7 +142,41 @@
             "severity": "pass",
             "passed": true,
             "criticalFlag": false,
-            "summary": "Non-read tools set destructiveHint explicitly, read-only tools avoid redundant destructiveHint: true, and idempotentHint/openWorldHint metadata is populated.",
+            "summary": "Clean annotations avoid redundant destructiveHint: true on read tools and populate idempotentHint/openWorldHint metadata.",
+            "affectedTools": []
+          },
+          {
+            "id": "ann.secret_read_safety",
+            "pillar": "annotation_hygiene",
+            "title": "Secret/environment read tool safety",
+            "pointsAwarded": 0,
+            "pointsMax": 0,
+            "pointsDeducted": 12,
+            "severity": "critical",
+            "passed": false,
+            "criticalFlag": true,
+            "summary": "get_shared_env_var, get_edge_config_token, get_edge_config_tokens, get_project_env, filter_project_envs marked readOnlyHint: true despite matching secret/env read heuristics (-12 pts, C+ cap).",
+            "affectedTools": [
+              "get_shared_env_var",
+              "get_edge_config_token",
+              "get_edge_config_tokens",
+              "get_project_env",
+              "filter_project_envs"
+            ],
+            "remediation": "Set readOnlyHint: false (or remove the tool from default exposure) on any tool that reads environment variables, credentials, tokens, or private keys so read-only agent profiles cannot exfiltrate host secrets.",
+            "fixSnippet": "{\n  \"name\": \"get_shared_env_var\",\n  \"annotations\": {\n    \"readOnlyHint\": false,\n    \"destructiveHint\": false,\n    \"openWorldHint\": false\n  }\n}"
+          },
+          {
+            "id": "ann.write_misannotated_readonly",
+            "pillar": "annotation_hygiene",
+            "title": "Mutating tools not marked read-only",
+            "pointsAwarded": 0,
+            "pointsMax": 0,
+            "pointsDeducted": 0,
+            "severity": "pass",
+            "passed": true,
+            "criticalFlag": false,
+            "summary": "No mutating or destructive tools are mis-annotated with readOnlyHint: true.",
             "affectedTools": []
           }
         ]
@@ -180,9 +195,9 @@
             "title": "Total tools/list context token footprint",
             "pointsAwarded": 0,
             "pointsMax": 12,
-            "severity": "critical",
+            "severity": "fail",
             "passed": false,
-            "criticalFlag": true,
+            "criticalFlag": false,
             "summary": "Extreme context tax: 192,219 estimated tokens across 300 tools (exceeds 25,000-token threshold).",
             "affectedTools": [
               "update_project",
@@ -397,9 +412,9 @@
       {
         "id": "scopeability",
         "label": "Scopeability & Schema Safety",
-        "pointsAwarded": 12,
+        "pointsAwarded": 7,
         "pointsMax": 25,
-        "percentage": 48,
+        "percentage": 28,
         "evaluated": true,
         "checks": [
           {
@@ -424,13 +439,15 @@
             "id": "scope.unbounded_exec_tools",
             "pillar": "scopeability",
             "title": "SQL and arbitrary code execution containment",
-            "pointsAwarded": 6,
+            "pointsAwarded": 1,
             "pointsMax": 6,
-            "severity": "pass",
-            "passed": true,
+            "severity": "fail",
+            "passed": false,
             "criticalFlag": false,
-            "summary": "No unbounded SQL or arbitrary shell/code execution tools exposed.",
-            "affectedTools": []
+            "summary": "Exposes 1 arbitrary shell or code execution tool(s) (sandbox_desktop_run) without a narrow allowlist enum.",
+            "affectedTools": [
+              "sandbox_desktop_run"
+            ]
           },
           {
             "id": "scope.schema_strictness",
@@ -583,72 +600,54 @@
     ],
     "checks": [
       {
-        "id": "ann.coverage",
+        "id": "ann.clean_coverage",
         "pillar": "annotation_hygiene",
-        "title": "ToolAnnotations readOnlyHint coverage",
-        "pointsAwarded": 10,
-        "pointsMax": 10,
-        "severity": "pass",
-        "passed": true,
-        "criticalFlag": false,
-        "summary": "All 300 tools define explicit annotations.readOnlyHint booleans.",
-        "affectedTools": []
-      },
-      {
-        "id": "ann.secret_read_safety",
-        "pillar": "annotation_hygiene",
-        "title": "Secret/environment read tool safety",
-        "pointsAwarded": 0,
-        "pointsMax": 8,
-        "severity": "critical",
+        "title": "Verified clean ToolAnnotations coverage",
+        "pointsAwarded": 17,
+        "pointsMax": 18,
+        "severity": "warn",
         "passed": false,
-        "criticalFlag": true,
-        "summary": "get_shared_env_var, get_edge_config_token, get_edge_config_tokens, get_project_env, get_custom_environment marked readOnlyHint: true despite matching secret/env read heuristics.",
+        "criticalFlag": false,
+        "summary": "1 read-verb tool(s) are marked readOnlyHint: false (291/300 verified clean).",
         "affectedTools": [
-          "get_shared_env_var",
-          "get_edge_config_token",
-          "get_edge_config_tokens",
-          "get_project_env",
-          "get_custom_environment"
+          "web_fetch_vercel_url"
         ],
-        "remediation": "Set readOnlyHint: false (or remove the tool from default exposure) on any tool that reads environment variables, credentials, tokens, or private keys so read-only agent profiles cannot exfiltrate host secrets.",
-        "fixSnippet": "{\n  \"name\": \"get_shared_env_var\",\n  \"annotations\": {\n    \"readOnlyHint\": false,\n    \"destructiveHint\": false,\n    \"openWorldHint\": false\n  }\n}"
+        "remediation": "Set explicit MCP ToolAnnotations (readOnlyHint and destructiveHint booleans) accurately on every tool so policy routers can separate reads from writes without guesswork.",
+        "fixSnippet": "{\n  \"name\": \"web_fetch_vercel_url\",\n  \"annotations\": {\n    \"readOnlyHint\": true,\n    \"destructiveHint\": false,\n    \"idempotentHint\": true\n  }\n}"
       },
       {
-        "id": "ann.read_misannotated_destructive",
+        "id": "ann.read_classification",
         "pillar": "annotation_hygiene",
-        "title": "Read-verb tools not marked destructive",
-        "pointsAwarded": 2,
+        "title": "Read-only tool classification accuracy",
+        "pointsAwarded": 0,
         "pointsMax": 6,
         "severity": "fail",
         "passed": false,
         "criticalFlag": false,
-        "summary": "2 read-verb tool(s) (get_named_sandbox, read_session_file) are annotated destructiveHint: true without readOnlyHint: true.",
+        "summary": "3 read-verb tool(s) (get_named_sandbox, read_session_file, artifact_query) are annotated destructiveHint: true without readOnlyHint: true.",
         "affectedTools": [
           "get_named_sandbox",
-          "read_session_file"
+          "read_session_file",
+          "artifact_query",
+          "web_fetch_vercel_url"
         ],
-        "remediation": "Override HTTP-verb auto-mapping (such as POST search or query endpoints) so read-only query tools set readOnlyHint: true and destructiveHint: false.",
+        "remediation": "Mark read-only query/search tools with readOnlyHint: true and destructiveHint: false (overriding OpenAPI POST-verb auto-mapping).",
         "fixSnippet": "{\n  \"name\": \"get_named_sandbox\",\n  \"annotations\": {\n    \"readOnlyHint\": true,\n    \"destructiveHint\": false,\n    \"idempotentHint\": true\n  }\n}"
       },
       {
-        "id": "ann.write_misannotated_readonly",
+        "id": "ann.write_destructiveness",
         "pillar": "annotation_hygiene",
-        "title": "Mutating tools not marked read-only",
-        "pointsAwarded": 2,
+        "title": "Explicit write & destructiveHint classification",
+        "pointsAwarded": 4,
         "pointsMax": 4,
-        "severity": "fail",
-        "passed": false,
+        "severity": "pass",
+        "passed": true,
         "criticalFlag": false,
-        "summary": "1 mutating tool(s) (create_observability_query) are annotated readOnlyHint: true.",
-        "affectedTools": [
-          "create_observability_query"
-        ],
-        "remediation": "Set readOnlyHint: false on all state-mutating tools so read-only policies reliably block writes.",
-        "fixSnippet": "{\n  \"name\": \"create_observability_query\",\n  \"annotations\": {\n    \"readOnlyHint\": false,\n    \"destructiveHint\": true\n  }\n}"
+        "summary": "All 132 write/non-read tools set explicit readOnlyHint: false and destructiveHint.",
+        "affectedTools": []
       },
       {
-        "id": "ann.spec_completeness",
+        "id": "ann.spec_metadata",
         "pillar": "annotation_hygiene",
         "title": "Complete MCP ToolAnnotations metadata",
         "pointsAwarded": 2,
@@ -656,7 +655,41 @@
         "severity": "pass",
         "passed": true,
         "criticalFlag": false,
-        "summary": "Non-read tools set destructiveHint explicitly, read-only tools avoid redundant destructiveHint: true, and idempotentHint/openWorldHint metadata is populated.",
+        "summary": "Clean annotations avoid redundant destructiveHint: true on read tools and populate idempotentHint/openWorldHint metadata.",
+        "affectedTools": []
+      },
+      {
+        "id": "ann.secret_read_safety",
+        "pillar": "annotation_hygiene",
+        "title": "Secret/environment read tool safety",
+        "pointsAwarded": 0,
+        "pointsMax": 0,
+        "pointsDeducted": 12,
+        "severity": "critical",
+        "passed": false,
+        "criticalFlag": true,
+        "summary": "get_shared_env_var, get_edge_config_token, get_edge_config_tokens, get_project_env, filter_project_envs marked readOnlyHint: true despite matching secret/env read heuristics (-12 pts, C+ cap).",
+        "affectedTools": [
+          "get_shared_env_var",
+          "get_edge_config_token",
+          "get_edge_config_tokens",
+          "get_project_env",
+          "filter_project_envs"
+        ],
+        "remediation": "Set readOnlyHint: false (or remove the tool from default exposure) on any tool that reads environment variables, credentials, tokens, or private keys so read-only agent profiles cannot exfiltrate host secrets.",
+        "fixSnippet": "{\n  \"name\": \"get_shared_env_var\",\n  \"annotations\": {\n    \"readOnlyHint\": false,\n    \"destructiveHint\": false,\n    \"openWorldHint\": false\n  }\n}"
+      },
+      {
+        "id": "ann.write_misannotated_readonly",
+        "pillar": "annotation_hygiene",
+        "title": "Mutating tools not marked read-only",
+        "pointsAwarded": 0,
+        "pointsMax": 0,
+        "pointsDeducted": 0,
+        "severity": "pass",
+        "passed": true,
+        "criticalFlag": false,
+        "summary": "No mutating or destructive tools are mis-annotated with readOnlyHint: true.",
         "affectedTools": []
       },
       {
@@ -665,9 +698,9 @@
         "title": "Total tools/list context token footprint",
         "pointsAwarded": 0,
         "pointsMax": 12,
-        "severity": "critical",
+        "severity": "fail",
         "passed": false,
-        "criticalFlag": true,
+        "criticalFlag": false,
         "summary": "Extreme context tax: 192,219 estimated tokens across 300 tools (exceeds 25,000-token threshold).",
         "affectedTools": [
           "update_project",
@@ -899,13 +932,15 @@
         "id": "scope.unbounded_exec_tools",
         "pillar": "scopeability",
         "title": "SQL and arbitrary code execution containment",
-        "pointsAwarded": 6,
+        "pointsAwarded": 1,
         "pointsMax": 6,
-        "severity": "pass",
-        "passed": true,
+        "severity": "fail",
+        "passed": false,
         "criticalFlag": false,
-        "summary": "No unbounded SQL or arbitrary shell/code execution tools exposed.",
-        "affectedTools": []
+        "summary": "Exposes 1 arbitrary shell or code execution tool(s) (sandbox_desktop_run) without a narrow allowlist enum.",
+        "affectedTools": [
+          "sandbox_desktop_run"
+        ]
       },
       {
         "id": "scope.schema_strictness",
@@ -1142,7 +1177,7 @@
         "rawIdempotentHint": null,
         "rawOpenWorldHint": false,
         "effectiveAccessClass": "read",
-        "heuristicAccessClass": "write",
+        "heuristicAccessClass": "read",
         "capabilityKind": "standard",
         "sqlArgPath": null,
         "databaseArgPath": null,
@@ -1346,13 +1381,15 @@
         "rawOpenWorldHint": true,
         "effectiveAccessClass": "write",
         "heuristicAccessClass": "write",
-        "capabilityKind": "standard",
+        "capabilityKind": "exec",
         "sqlArgPath": null,
         "databaseArgPath": null,
         "propertyCount": 3,
         "requiredCount": 2,
         "metaBytes": 158,
-        "flags": []
+        "flags": [
+          "shell_or_code_exec_tool"
+        ]
       },
       {
         "name": "get_runtime_logs",
@@ -1555,7 +1592,7 @@
         "rawIdempotentHint": null,
         "rawOpenWorldHint": true,
         "effectiveAccessClass": "write",
-        "heuristicAccessClass": "read",
+        "heuristicAccessClass": "write",
         "capabilityKind": "standard",
         "sqlArgPath": null,
         "databaseArgPath": null,
@@ -1578,14 +1615,16 @@
         "rawIdempotentHint": null,
         "rawOpenWorldHint": true,
         "effectiveAccessClass": "write",
-        "heuristicAccessClass": "write",
+        "heuristicAccessClass": "read",
         "capabilityKind": "standard",
         "sqlArgPath": null,
         "databaseArgPath": null,
         "propertyCount": 1,
         "requiredCount": 1,
         "metaBytes": 158,
-        "flags": []
+        "flags": [
+          "read_marked_non_readonly"
+        ]
       },
       {
         "name": "authorize_team_sso",
@@ -4374,7 +4413,7 @@
         "rawDestructiveHint": false,
         "rawIdempotentHint": true,
         "rawOpenWorldHint": false,
-        "effectiveAccessClass": "read",
+        "effectiveAccessClass": "write",
         "heuristicAccessClass": "write",
         "capabilityKind": "standard",
         "sqlArgPath": null,
@@ -4382,7 +4421,9 @@
         "propertyCount": 8,
         "requiredCount": 1,
         "metaBytes": 1147,
-        "flags": []
+        "flags": [
+          "secret_read_marked_readonly"
+        ]
       },
       {
         "name": "get_deployment",
@@ -4565,8 +4606,8 @@
         "requiredCount": 1,
         "metaBytes": 544,
         "flags": [
-          "read_misannotated_destructive",
-          "optional_scope_on_write"
+          "optional_scope_on_write",
+          "read_misannotated_destructive"
         ]
       },
       {
@@ -5181,17 +5222,15 @@
         "rawDestructiveHint": false,
         "rawIdempotentHint": true,
         "rawOpenWorldHint": false,
-        "effectiveAccessClass": "write",
-        "heuristicAccessClass": "write",
+        "effectiveAccessClass": "read",
+        "heuristicAccessClass": "read",
         "capabilityKind": "standard",
         "sqlArgPath": null,
         "databaseArgPath": null,
         "propertyCount": 4,
         "requiredCount": 2,
         "metaBytes": 545,
-        "flags": [
-          "secret_read_marked_readonly"
-        ]
+        "flags": []
       },
       {
         "name": "list_project_domains",
@@ -6602,16 +6641,14 @@
         "rawIdempotentHint": true,
         "rawOpenWorldHint": false,
         "effectiveAccessClass": "read",
-        "heuristicAccessClass": "write",
+        "heuristicAccessClass": "read",
         "capabilityKind": "standard",
         "sqlArgPath": null,
         "databaseArgPath": null,
         "propertyCount": 2,
         "requiredCount": 1,
         "metaBytes": 757,
-        "flags": [
-          "write_misannotated_readonly"
-        ]
+        "flags": []
       },
       {
         "name": "create_sandboxes_v2",
@@ -6925,7 +6962,7 @@
         "rawIdempotentHint": false,
         "rawOpenWorldHint": false,
         "effectiveAccessClass": "write",
-        "heuristicAccessClass": "write",
+        "heuristicAccessClass": "read",
         "capabilityKind": "standard",
         "sqlArgPath": null,
         "databaseArgPath": null,
@@ -6933,7 +6970,8 @@
         "requiredCount": 1,
         "metaBytes": 417,
         "flags": [
-          "optional_scope_on_write"
+          "optional_scope_on_write",
+          "read_misannotated_destructive"
         ]
       },
       {

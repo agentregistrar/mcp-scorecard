@@ -8,13 +8,13 @@
 - **Transport:** `stdio`
 - **Tested version:** `0.6.2`
 - **Tested date:** 2026-12-08
-- **Scoring rules:** v1.0
+- **Scoring rules:** v2.0
 - **Upstream repository:** https://github.com/modelcontextprotocol/servers-archived
 - **Interactive report:** https://agentregistrar.dev/scorecard/server-github
 
 ## Summary
 
-**Grade: B (78/100)**
+**Grade: C (60/100)**
 
 Headline finding: Omits ToolAnnotations on all 26 tools (fail-closed write)
 
@@ -22,21 +22,27 @@ Headline finding: Omits ToolAnnotations on all 26 tools (fail-closed write)
 
 | Pillar | Points | Percent |
 | :--- | :---: | :---: |
-| Annotation Hygiene | 18 / 30 | 60% |
+| Annotation Hygiene | 0 / 30 | 0% |
 | Context Efficiency | 20 / 25 | 80% |
 | Scopeability & Schema Safety | 20 / 25 | 80% |
 | Auth, Transport & Operational Safety | 20 / 20 | 100% |
 
 ## Maintainer fix plan
 
-- **ToolAnnotations readOnlyHint coverage** (+10 pts, `ann.coverage`): Omits ToolAnnotations on all 26 tools, causing fail-closed routers to classify every tool as write.
+- **Verified clean ToolAnnotations coverage** (+18 pts, `ann.clean_coverage`): Omits ToolAnnotations on all 26 tools, causing fail-closed routers to classify every tool as write.
   - Affected tools: `create_or_update_file`, `search_repositories`, `create_repository`, `get_file_contents`, `push_files`, `create_issue`, `create_pull_request`, `fork_repository`, +18 more
-  - Fix: Set explicit MCP ToolAnnotations (readOnlyHint and destructiveHint booleans) on every tool so policy routers can separate reads from writes without guesswork.
+  - Fix: Set explicit MCP ToolAnnotations (readOnlyHint and destructiveHint booleans) accurately on every tool so policy routers can separate reads from writes without guesswork.
+- **Read-only tool classification accuracy** (+6 pts, `ann.read_classification`): 0/14 read-candidate tools are cleanly marked readOnlyHint: true.
+  - Affected tools: `search_repositories`, `get_file_contents`, `list_commits`, `list_issues`, `search_code`, `search_issues`, `search_users`, `get_issue`, +6 more
+  - Fix: Mark read-only query/search tools with readOnlyHint: true and destructiveHint: false (overriding OpenAPI POST-verb auto-mapping).
+- **Explicit write & destructiveHint classification** (+4 pts, `ann.write_destructiveness`): 0/12 write/non-read tools set explicit readOnlyHint: false and destructiveHint.
+  - Affected tools: `create_or_update_file`, `create_repository`, `push_files`, `create_issue`, `create_pull_request`, `fork_repository`, `create_branch`, `update_issue`, +4 more
+  - Fix: Set readOnlyHint: false and an explicit destructiveHint boolean (true for delete/drop/destroy/purge/truncate/wipe) on every mutating tool.
 - **Total exposed tool count** (+3 pts, `ctx.tool_count`): Exposes 26 tools by default (target <= 15 tools per focused profile).
   - Fix: Support opt-in toolsets (for example --toolsets issues,comments) or pair the server with an Agent Registrar Policy Pack to filter unused tools out of tools/list.
-- **Complete MCP ToolAnnotations metadata** (+2 pts, `ann.spec_completeness`): Populate explicit destructiveHint on write tools and idempotentHint or openWorldHint on at least 50% of tools.
+- **Complete MCP ToolAnnotations metadata** (+2 pts, `ann.spec_metadata`): Populate idempotentHint or openWorldHint on at least 50% of cleanly annotated tools.
   - Affected tools: `create_or_update_file`, `search_repositories`, `create_repository`, `get_file_contents`, `push_files`, `create_issue`, `create_pull_request`, `fork_repository`, +18 more
-  - Fix: Set destructiveHint: false explicitly on non-destructive writes, omit or set destructiveHint: false on read-only tools, and populate idempotentHint or openWorldHint.
+  - Fix: Avoid setting destructiveHint: true on read-only tools and populate idempotentHint or openWorldHint on tools.
 - **Total tools/list context token footprint** (+2 pts, `ctx.total_tokens`): Raw tools/list consumes 3,967 estimated tokens across 26 tools (target <= 3,000 tokens).
   - Affected tools: `create_pull_request_review`, `list_pull_requests`, `create_pull_request`, `create_or_update_file`, `push_files`
   - Fix: Offer scoped toolsets or feature flags to trim default tools/list size, tighten verbose descriptions, and split mega-schemas into focused tools.

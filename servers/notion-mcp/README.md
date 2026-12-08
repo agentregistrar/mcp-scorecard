@@ -8,13 +8,13 @@
 - **Transport:** `stdio`
 - **Tested version:** `1.0.0`
 - **Tested date:** 2026-12-08
-- **Scoring rules:** v1.0
+- **Scoring rules:** v2.0
 - **Upstream repository:** https://github.com/makenotion/notion-mcp-server
 - **Interactive report:** https://agentregistrar.dev/scorecard/notion-mcp
 
 ## Summary
 
-**Grade: B (76/100)**
+**Grade: C+ (66/100)**
 
 Headline finding: 2 read tools mis-annotated destructiveHint: true
 
@@ -22,7 +22,7 @@ Headline finding: 2 read tools mis-annotated destructiveHint: true
 
 | Pillar | Points | Percent |
 | :--- | :---: | :---: |
-| Annotation Hygiene | 20 / 30 | 67% |
+| Annotation Hygiene | 10 / 30 | 33% |
 | Context Efficiency | 11 / 25 | 44% |
 | Scopeability & Schema Safety | 25 / 25 | 100% |
 | Auth, Transport & Operational Safety | 20 / 20 | 100% |
@@ -32,17 +32,21 @@ Headline finding: 2 read tools mis-annotated destructiveHint: true
 - **Total tools/list context token footprint** (+10 pts, `ctx.total_tokens`): Raw tools/list consumes 19,057 estimated tokens across 24 tools (target <= 3,000 tokens).
   - Affected tools: `API-update-page-markdown`, `API-post-search`, `API-patch-page`, `API-post-page`, `API-query-data-source`
   - Fix: Offer scoped toolsets or feature flags to trim default tools/list size, tighten verbose descriptions, and split mega-schemas into focused tools.
-- **ToolAnnotations readOnlyHint coverage** (+5 pts, `ann.coverage`): 12/24 tools (50%) define annotations.readOnlyHint.
-  - Affected tools: `API-post-search`, `API-patch-block-children`, `API-update-a-block`, `API-delete-a-block`, `API-patch-page`, `API-post-page`, `API-create-a-comment`, `API-query-data-source`, +4 more
-  - Fix: Set explicit MCP ToolAnnotations (readOnlyHint and destructiveHint booleans) on every tool so policy routers can separate reads from writes without guesswork.
-- **Read-verb tools not marked destructive** (+4 pts, `ann.read_misannotated_destructive`): 2 read-verb tool(s) (API-post-search, API-query-data-source) are annotated destructiveHint: true without readOnlyHint: true.
+- **Verified clean ToolAnnotations coverage** (+9 pts, `ann.clean_coverage`): 12/24 tools (50% effective) have verified clean annotations.
+  - Affected tools: `API-patch-block-children`, `API-update-a-block`, `API-delete-a-block`, `API-patch-page`, `API-post-page`, `API-create-a-comment`, `API-update-a-data-source`, `API-create-a-data-source`, +2 more
+  - Fix: Set explicit MCP ToolAnnotations (readOnlyHint and destructiveHint booleans) accurately on every tool so policy routers can separate reads from writes without guesswork.
+- **Read-only tool classification accuracy** (+5 pts, `ann.read_classification`): 2 read-verb tool(s) (API-post-search, API-query-data-source) are annotated destructiveHint: true without readOnlyHint: true.
   - Affected tools: `API-post-search`, `API-query-data-source`
-  - Fix: Override HTTP-verb auto-mapping (such as POST search or query endpoints) so read-only query tools set readOnlyHint: true and destructiveHint: false.
+  - Fix: Mark read-only query/search tools with readOnlyHint: true and destructiveHint: false (overriding OpenAPI POST-verb auto-mapping).
+- **Explicit write & destructiveHint classification** (+4 pts, `ann.write_destructiveness`): 0/10 write/non-read tools set explicit readOnlyHint: false and destructiveHint.
+  - Affected tools: `API-patch-block-children`, `API-update-a-block`, `API-delete-a-block`, `API-patch-page`, `API-post-page`, `API-create-a-comment`, `API-update-a-data-source`, `API-create-a-data-source`, +2 more
+  - Fix: Set readOnlyHint: false and an explicit destructiveHint boolean (true for delete/drop/destroy/purge/truncate/wipe) on every mutating tool.
 - **Largest single tool schema size** (+3 pts, `ctx.max_single_tool`): Largest tool API-update-page-markdown consumes 1,466 tokens (target <= 500 tokens).
   - Affected tools: `API-update-page-markdown`, `API-post-search`, `API-patch-page`, `API-post-page`, `API-query-data-source`, `API-create-a-comment`, `API-update-a-block`, `API-retrieve-page-markdown`, +16 more
   - Fix: Split monolithic parameter schemas into narrower tools and remove repetitive inline enum essays from property descriptions.
-- **Complete MCP ToolAnnotations metadata** (+1 pts, `ann.spec_completeness`): Populate explicit destructiveHint on write tools and idempotentHint or openWorldHint on at least 50% of tools.
-  - Fix: Set destructiveHint: false explicitly on non-destructive writes, omit or set destructiveHint: false on read-only tools, and populate idempotentHint or openWorldHint.
+- **Complete MCP ToolAnnotations metadata** (+2 pts, `ann.spec_metadata`): Populate idempotentHint or openWorldHint on at least 50% of cleanly annotated tools.
+  - Affected tools: `API-get-user`, `API-get-users`, `API-get-self`, `API-post-search`, `API-get-block-children`, `API-patch-block-children`, `API-retrieve-a-block`, `API-update-a-block`, +16 more
+  - Fix: Avoid setting destructiveHint: true on read-only tools and populate idempotentHint or openWorldHint on tools.
 - **Total exposed tool count** (+1 pts, `ctx.tool_count`): Exposes 24 tools by default (target <= 15 tools per focused profile).
   - Fix: Support opt-in toolsets (for example --toolsets issues,comments) or pair the server with an Agent Registrar Policy Pack to filter unused tools out of tools/list.
 

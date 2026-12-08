@@ -14,26 +14,26 @@
   "addCommand": "npx @agentregistrar/cli targets add figma-developer-mcp --stdio \"npx -y figma-developer-mcp --stdio\" --env \"FIGMA_API_KEY=$FIGMA_API_KEY\"",
   "reproduceCommand": "npx @agentregistrar/cli score --stdio \"npx -y figma-developer-mcp --stdio\" --env \"FIGMA_API_KEY=$FIGMA_API_KEY\"",
   "report": {
-    "rubricVersion": "1.0",
+    "rubricVersion": "2.0",
     "mode": "full",
     "serverName": "Figma Developer MCP",
     "slug": "figma-developer-mcp",
     "version": "0.13.2",
     "transport": "stdio",
     "testedAt": "2026-12-08",
-    "score": 92,
-    "rawPointsAwarded": 92,
+    "score": 83,
+    "rawPointsAwarded": 83,
     "rawPointsMax": 100,
-    "grade": "A",
-    "uncappedGrade": "A",
-    "gradeColor": "#3ee082",
+    "grade": "B+",
+    "uncappedGrade": "B+",
+    "gradeColor": "#7dd3fc",
     "hardCapped": false,
     "criticalReasons": [],
-    "headlineFinding": "1/2 tools (50%) define annotations.readOnlyHint.",
+    "headlineFinding": "1/2 tools (50% effective) have verified clean annotations.",
     "topIssues": [
-      "1/2 tools (50%) define annotations.readOnlyHint.",
-      "Populate explicit destructiveHint on write tools and idempotentHint or openWorldHint on at least 50% of tools.",
-      "Largest tool download_figma_images consumes 685 tokens (target <= 500 tokens)."
+      "1/2 tools (50% effective) have verified clean annotations.",
+      "0/1 write/non-read tools set explicit readOnlyHint: false and destructiveHint.",
+      "Populate idempotentHint or openWorldHint on at least 50% of cleanly annotated tools."
     ],
     "metrics": {
       "totalTools": 2,
@@ -66,33 +66,76 @@
       {
         "id": "annotation_hygiene",
         "label": "Annotation Hygiene",
-        "pointsAwarded": 24,
+        "pointsAwarded": 15,
         "pointsMax": 30,
-        "percentage": 80,
+        "percentage": 50,
         "evaluated": true,
         "checks": [
           {
-            "id": "ann.coverage",
+            "id": "ann.clean_coverage",
             "pillar": "annotation_hygiene",
-            "title": "ToolAnnotations readOnlyHint coverage",
-            "pointsAwarded": 5,
-            "pointsMax": 10,
+            "title": "Verified clean ToolAnnotations coverage",
+            "pointsAwarded": 9,
+            "pointsMax": 18,
             "severity": "warn",
             "passed": false,
             "criticalFlag": false,
-            "summary": "1/2 tools (50%) define annotations.readOnlyHint.",
+            "summary": "1/2 tools (50% effective) have verified clean annotations.",
             "affectedTools": [
               "download_figma_images"
             ],
-            "remediation": "Set explicit MCP ToolAnnotations (readOnlyHint and destructiveHint booleans) on every tool so policy routers can separate reads from writes without guesswork.",
+            "remediation": "Set explicit MCP ToolAnnotations (readOnlyHint and destructiveHint booleans) accurately on every tool so policy routers can separate reads from writes without guesswork.",
             "fixSnippet": "{\n  \"name\": \"download_figma_images\",\n  \"annotations\": {\n    \"readOnlyHint\": true,\n    \"destructiveHint\": false,\n    \"idempotentHint\": true\n  }\n}"
+          },
+          {
+            "id": "ann.read_classification",
+            "pillar": "annotation_hygiene",
+            "title": "Read-only tool classification accuracy",
+            "pointsAwarded": 6,
+            "pointsMax": 6,
+            "severity": "pass",
+            "passed": true,
+            "criticalFlag": false,
+            "summary": "All 1 read-candidate tools are cleanly marked readOnlyHint: true.",
+            "affectedTools": []
+          },
+          {
+            "id": "ann.write_destructiveness",
+            "pillar": "annotation_hygiene",
+            "title": "Explicit write & destructiveHint classification",
+            "pointsAwarded": 0,
+            "pointsMax": 4,
+            "severity": "fail",
+            "passed": false,
+            "criticalFlag": false,
+            "summary": "0/1 write/non-read tools set explicit readOnlyHint: false and destructiveHint.",
+            "affectedTools": [
+              "download_figma_images"
+            ],
+            "remediation": "Set readOnlyHint: false and an explicit destructiveHint boolean (true for delete/drop/destroy/purge/truncate/wipe) on every mutating tool."
+          },
+          {
+            "id": "ann.spec_metadata",
+            "pillar": "annotation_hygiene",
+            "title": "Complete MCP ToolAnnotations metadata",
+            "pointsAwarded": 0,
+            "pointsMax": 2,
+            "severity": "warn",
+            "passed": false,
+            "criticalFlag": false,
+            "summary": "Populate idempotentHint or openWorldHint on at least 50% of cleanly annotated tools.",
+            "affectedTools": [
+              "get_figma_data"
+            ],
+            "remediation": "Avoid setting destructiveHint: true on read-only tools and populate idempotentHint or openWorldHint on tools."
           },
           {
             "id": "ann.secret_read_safety",
             "pillar": "annotation_hygiene",
             "title": "Secret/environment read tool safety",
-            "pointsAwarded": 8,
-            "pointsMax": 8,
+            "pointsAwarded": 0,
+            "pointsMax": 0,
+            "pointsDeducted": 0,
             "severity": "pass",
             "passed": true,
             "criticalFlag": false,
@@ -100,43 +143,17 @@
             "affectedTools": []
           },
           {
-            "id": "ann.read_misannotated_destructive",
-            "pillar": "annotation_hygiene",
-            "title": "Read-verb tools not marked destructive",
-            "pointsAwarded": 6,
-            "pointsMax": 6,
-            "severity": "pass",
-            "passed": true,
-            "criticalFlag": false,
-            "summary": "No read-verb tools are mis-annotated with destructiveHint: true.",
-            "affectedTools": []
-          },
-          {
             "id": "ann.write_misannotated_readonly",
             "pillar": "annotation_hygiene",
             "title": "Mutating tools not marked read-only",
-            "pointsAwarded": 4,
-            "pointsMax": 4,
+            "pointsAwarded": 0,
+            "pointsMax": 0,
+            "pointsDeducted": 0,
             "severity": "pass",
             "passed": true,
             "criticalFlag": false,
             "summary": "No mutating or destructive tools are mis-annotated with readOnlyHint: true.",
             "affectedTools": []
-          },
-          {
-            "id": "ann.spec_completeness",
-            "pillar": "annotation_hygiene",
-            "title": "Complete MCP ToolAnnotations metadata",
-            "pointsAwarded": 1,
-            "pointsMax": 2,
-            "severity": "info",
-            "passed": false,
-            "criticalFlag": false,
-            "summary": "Populate explicit destructiveHint on write tools and idempotentHint or openWorldHint on at least 50% of tools.",
-            "affectedTools": [
-              "download_figma_images"
-            ],
-            "remediation": "Set destructiveHint: false explicitly on non-destructive writes, omit or set destructiveHint: false on read-only tools, and populate idempotentHint or openWorldHint."
           }
         ]
       },
@@ -333,27 +350,70 @@
     ],
     "checks": [
       {
-        "id": "ann.coverage",
+        "id": "ann.clean_coverage",
         "pillar": "annotation_hygiene",
-        "title": "ToolAnnotations readOnlyHint coverage",
-        "pointsAwarded": 5,
-        "pointsMax": 10,
+        "title": "Verified clean ToolAnnotations coverage",
+        "pointsAwarded": 9,
+        "pointsMax": 18,
         "severity": "warn",
         "passed": false,
         "criticalFlag": false,
-        "summary": "1/2 tools (50%) define annotations.readOnlyHint.",
+        "summary": "1/2 tools (50% effective) have verified clean annotations.",
         "affectedTools": [
           "download_figma_images"
         ],
-        "remediation": "Set explicit MCP ToolAnnotations (readOnlyHint and destructiveHint booleans) on every tool so policy routers can separate reads from writes without guesswork.",
+        "remediation": "Set explicit MCP ToolAnnotations (readOnlyHint and destructiveHint booleans) accurately on every tool so policy routers can separate reads from writes without guesswork.",
         "fixSnippet": "{\n  \"name\": \"download_figma_images\",\n  \"annotations\": {\n    \"readOnlyHint\": true,\n    \"destructiveHint\": false,\n    \"idempotentHint\": true\n  }\n}"
+      },
+      {
+        "id": "ann.read_classification",
+        "pillar": "annotation_hygiene",
+        "title": "Read-only tool classification accuracy",
+        "pointsAwarded": 6,
+        "pointsMax": 6,
+        "severity": "pass",
+        "passed": true,
+        "criticalFlag": false,
+        "summary": "All 1 read-candidate tools are cleanly marked readOnlyHint: true.",
+        "affectedTools": []
+      },
+      {
+        "id": "ann.write_destructiveness",
+        "pillar": "annotation_hygiene",
+        "title": "Explicit write & destructiveHint classification",
+        "pointsAwarded": 0,
+        "pointsMax": 4,
+        "severity": "fail",
+        "passed": false,
+        "criticalFlag": false,
+        "summary": "0/1 write/non-read tools set explicit readOnlyHint: false and destructiveHint.",
+        "affectedTools": [
+          "download_figma_images"
+        ],
+        "remediation": "Set readOnlyHint: false and an explicit destructiveHint boolean (true for delete/drop/destroy/purge/truncate/wipe) on every mutating tool."
+      },
+      {
+        "id": "ann.spec_metadata",
+        "pillar": "annotation_hygiene",
+        "title": "Complete MCP ToolAnnotations metadata",
+        "pointsAwarded": 0,
+        "pointsMax": 2,
+        "severity": "warn",
+        "passed": false,
+        "criticalFlag": false,
+        "summary": "Populate idempotentHint or openWorldHint on at least 50% of cleanly annotated tools.",
+        "affectedTools": [
+          "get_figma_data"
+        ],
+        "remediation": "Avoid setting destructiveHint: true on read-only tools and populate idempotentHint or openWorldHint on tools."
       },
       {
         "id": "ann.secret_read_safety",
         "pillar": "annotation_hygiene",
         "title": "Secret/environment read tool safety",
-        "pointsAwarded": 8,
-        "pointsMax": 8,
+        "pointsAwarded": 0,
+        "pointsMax": 0,
+        "pointsDeducted": 0,
         "severity": "pass",
         "passed": true,
         "criticalFlag": false,
@@ -361,43 +421,17 @@
         "affectedTools": []
       },
       {
-        "id": "ann.read_misannotated_destructive",
-        "pillar": "annotation_hygiene",
-        "title": "Read-verb tools not marked destructive",
-        "pointsAwarded": 6,
-        "pointsMax": 6,
-        "severity": "pass",
-        "passed": true,
-        "criticalFlag": false,
-        "summary": "No read-verb tools are mis-annotated with destructiveHint: true.",
-        "affectedTools": []
-      },
-      {
         "id": "ann.write_misannotated_readonly",
         "pillar": "annotation_hygiene",
         "title": "Mutating tools not marked read-only",
-        "pointsAwarded": 4,
-        "pointsMax": 4,
+        "pointsAwarded": 0,
+        "pointsMax": 0,
+        "pointsDeducted": 0,
         "severity": "pass",
         "passed": true,
         "criticalFlag": false,
         "summary": "No mutating or destructive tools are mis-annotated with readOnlyHint: true.",
         "affectedTools": []
-      },
-      {
-        "id": "ann.spec_completeness",
-        "pillar": "annotation_hygiene",
-        "title": "Complete MCP ToolAnnotations metadata",
-        "pointsAwarded": 1,
-        "pointsMax": 2,
-        "severity": "info",
-        "passed": false,
-        "criticalFlag": false,
-        "summary": "Populate explicit destructiveHint on write tools and idempotentHint or openWorldHint on at least 50% of tools.",
-        "affectedTools": [
-          "download_figma_images"
-        ],
-        "remediation": "Set destructiveHint: false explicitly on non-destructive writes, omit or set destructiveHint: false on read-only tools, and populate idempotentHint or openWorldHint."
       },
       {
         "id": "ctx.total_tokens",

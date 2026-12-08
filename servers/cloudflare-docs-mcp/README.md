@@ -8,7 +8,7 @@
 - **Transport:** `http`
 - **Tested version:** `0.5.0`
 - **Tested date:** 2026-12-08
-- **Scoring rules:** v1.0
+- **Scoring rules:** v2.0
 - **Upstream repository:** https://github.com/cloudflare/mcp-server-cloudflare
 - **Interactive report:** https://agentregistrar.dev/scorecard/cloudflare-docs-mcp
 
@@ -16,7 +16,7 @@
 
 **Grade: A+ (99/100)**
 
-Headline finding: Populate explicit destructiveHint on write tools and idempotentHint or openWorldHint on at least 50% of tools.
+Headline finding: Populate idempotentHint or openWorldHint on at least 50% of cleanly annotated tools.
 
 ## Pillar scores
 
@@ -29,8 +29,9 @@ Headline finding: Populate explicit destructiveHint on write tools and idempoten
 
 ## Maintainer fix plan
 
-- **Complete MCP ToolAnnotations metadata** (+1 pts, `ann.spec_completeness`): Populate explicit destructiveHint on write tools and idempotentHint or openWorldHint on at least 50% of tools.
-  - Fix: Set destructiveHint: false explicitly on non-destructive writes, omit or set destructiveHint: false on read-only tools, and populate idempotentHint or openWorldHint.
+- **Complete MCP ToolAnnotations metadata** (+1 pts, `ann.spec_metadata`): Populate idempotentHint or openWorldHint on at least 50% of cleanly annotated tools.
+  - Affected tools: `search_cloudflare_documentation`, `migrate_pages_to_workers_guide`
+  - Fix: Avoid setting destructiveHint: true on read-only tools and populate idempotentHint or openWorldHint on tools.
 
 ## Operator quick-fix
 

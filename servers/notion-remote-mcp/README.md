@@ -8,18 +8,14 @@
 - **Transport:** `http`
 - **Tested version:** `1.2.0`
 - **Tested date:** 2026-12-08
-- **Scoring rules:** v1.0
+- **Scoring rules:** v2.0
 - **Interactive report:** https://agentregistrar.dev/scorecard/notion-remote-mcp
 
 ## Summary
 
-**Grade: C+ (71/100)** - hard-capped at C+ from B-
+**Grade: B- (71/100)**
 
 Headline finding: 73 tools / 61,379 raw tokens (-56% scoped)
-
-### Critical flags
-
-- ctx.total_tokens: Extreme context tax: 61,379 estimated tokens across 73 tools (exceeds 25,000-token threshold).
 
 ## Pillar scores
 
@@ -32,7 +28,7 @@ Headline finding: 73 tools / 61,379 raw tokens (-56% scoped)
 
 ## Maintainer fix plan
 
-- **Total tools/list context token footprint** (+12 pts, removes C+ cap, `ctx.total_tokens`): Extreme context tax: 61,379 estimated tokens across 73 tools (exceeds 25,000-token threshold).
+- **Total tools/list context token footprint** (+12 pts, `ctx.total_tokens`): Extreme context tax: 61,379 estimated tokens across 73 tools (exceeds 25,000-token threshold).
   - Affected tools: `notion-query-data-sources`, `notion-query-meeting-notes`, `notion-update-page`, `notion-create-pages`, `notion-create-comment`
   - Fix: Offer scoped toolsets or feature flags to trim default tools/list size, tighten verbose descriptions, and split mega-schemas into focused tools.
 - **Largest single tool schema size** (+5 pts, `ctx.max_single_tool`): Largest tool notion-query-data-sources consumes 7,302 tokens (target <= 500 tokens).

@@ -8,38 +8,37 @@
 - **Transport:** `http`
 - **Tested version:** `2.0.0`
 - **Tested date:** 2026-12-08
-- **Scoring rules:** v1.0
+- **Scoring rules:** v2.0
 - **Upstream repository:** https://github.com/neondatabase/mcp-server-neon
 - **Interactive report:** https://agentregistrar.dev/scorecard/neon-mcp
 
 ## Summary
 
-**Grade: C+ (65/100)**
+**Grade: C- (58/100)**
 
-Headline finding: 2 secret-read tools marked readOnlyHint: true
+Headline finding: 3 secret-read tools marked readOnlyHint: true
 
 ### Critical flags
 
-- ann.secret_read_safety: list_credentials, get_realtime_secret marked readOnlyHint: true despite matching secret/env read heuristics.
-- ctx.total_tokens: Extreme context tax: 44,714 estimated tokens across 143 tools (exceeds 25,000-token threshold).
+- ann.secret_read_safety: get_connection_string, list_credentials, get_realtime_secret marked readOnlyHint: true despite matching secret/env read heuristics (-12 pts, C+ cap).
 
 ## Pillar scores
 
 | Pillar | Points | Percent |
 | :--- | :---: | :---: |
-| Annotation Hygiene | 22 / 30 | 73% |
+| Annotation Hygiene | 15 / 30 | 50% |
 | Context Efficiency | 3 / 25 | 12% |
 | Scopeability & Schema Safety | 20 / 25 | 80% |
 | Auth, Transport & Operational Safety | 20 / 20 | 100% |
 
 ## Maintainer fix plan
 
-- **Total tools/list context token footprint** (+12 pts, removes C+ cap, `ctx.total_tokens`): Extreme context tax: 44,714 estimated tokens across 143 tools (exceeds 25,000-token threshold).
+- **Secret/environment read tool safety** (+12 pts penalty removed, removes C+ cap, `ann.secret_read_safety`): get_connection_string, list_credentials, get_realtime_secret marked readOnlyHint: true despite matching secret/env read heuristics (-12 pts, C+ cap).
+  - Affected tools: `get_connection_string`, `list_credentials`, `get_realtime_secret`
+  - Fix: Set readOnlyHint: false (or remove the tool from default exposure) on any tool that reads environment variables, credentials, tokens, or private keys so read-only agent profiles cannot exfiltrate host secrets.
+- **Total tools/list context token footprint** (+12 pts, `ctx.total_tokens`): Extreme context tax: 44,714 estimated tokens across 143 tools (exceeds 25,000-token threshold).
   - Affected tools: `create_project`, `update_project`, `query_logs`, `create_postgres_endpoint`, `create_trigger`
   - Fix: Offer scoped toolsets or feature flags to trim default tools/list size, tighten verbose descriptions, and split mega-schemas into focused tools.
-- **Secret/environment read tool safety** (+8 pts, removes C+ cap, `ann.secret_read_safety`): list_credentials, get_realtime_secret marked readOnlyHint: true despite matching secret/env read heuristics.
-  - Affected tools: `list_credentials`, `get_realtime_secret`
-  - Fix: Set readOnlyHint: false (or remove the tool from default exposure) on any tool that reads environment variables, credentials, tokens, or private keys so read-only agent profiles cannot exfiltrate host secrets.
 - **Largest single tool schema size** (+5 pts, `ctx.max_single_tool`): Largest tool create_project consumes 1,721 tokens (target <= 500 tokens).
   - Affected tools: `create_project`, `update_project`, `query_logs`, `create_postgres_endpoint`, `create_trigger`, `provision_neon_data_api`, `update_postgres_endpoint`, `update_trigger`, +7 more
   - Fix: Split monolithic parameter schemas into narrower tools and remove repetitive inline enum essays from property descriptions.
@@ -48,14 +47,19 @@ Headline finding: 2 secret-read tools marked readOnlyHint: true
 - **SQL and arbitrary code execution containment** (+3 pts, `scope.unbounded_exec_tools`): Generic SQL tool (run_sql) accepts raw SQL strings without a dedicated read-only counterpart or readOnly parameter.
   - Affected tools: `run_sql`
   - Fix: Expose a dedicated read-only SELECT tool (or explicit readOnly boolean parameter), and pair with Agent Registrar sql_policy to enforce read-only statement classes and LIMIT guards.
+- **Read-only tool classification accuracy** (+2 pts, `ann.read_classification`): 1 read-verb tool(s) (explain_sql_statement) are annotated destructiveHint: true without readOnlyHint: true.
+  - Affected tools: `explain_sql_statement`
+  - Fix: Mark read-only query/search tools with readOnlyHint: true and destructiveHint: false (overriding OpenAPI POST-verb auto-mapping).
 - **Typed inputSchema and required resource scope on writes** (+2 pts, `scope.schema_strictness`): 8 write tool(s) (run_sql, run_sql_transaction, prepare_database_migration) leave resource-scope parameters optional.
   - Affected tools: `call_api`, `run_sql`, `run_sql_transaction`, `prepare_database_migration`, `explain_sql_statement`, `create_project`, `update_project`, `recover_project`, +1 more
   - Fix: Declare type: "object" with typed properties on every tool, avoid catch-all additionalProperties: true objects, and mark resource-scope keys (such as team, repo, channel_id, path, or id) as required on write tools.
+- **Verified clean ToolAnnotations coverage** (+1 pts, `ann.clean_coverage`): 139/143 tools (97% effective) have verified clean annotations.
+  - Fix: Set explicit MCP ToolAnnotations (readOnlyHint and destructiveHint booleans) accurately on every tool so policy routers can separate reads from writes without guesswork.
 
 ## Operator quick-fix
 
 - **Policy pack source:** `auto-generated` (see [`agentregistrar.yaml`](./agentregistrar.yaml))
-- **Projected context savings:** 44,714 -> 15,256 tokens (-65.9%)
+- **Projected context savings:** 44,714 -> 15,150 tokens (-66.1%)
 
 ```shell
 npx @agentregistrar/cli targets add neon-mcp https://mcp.neon.tech/mcp --oauth
@@ -175,9 +179,9 @@ policy_rules:
 | `prepare_database_migration` | 265 | false | false | write | optional_scope_on_write |
 | `complete_database_migration` | 412 | false | true | write | - |
 | `describe_branch` | 269 | true | false | read | - |
-| `get_connection_string` | 394 | true | false | read | verbose_description |
+| `get_connection_string` | 394 | true | false | write | verbose_description, secret_read_marked_readonly |
 | `get_neon_auth_config` | 236 | true | false | read | - |
-| `explain_sql_statement` | 288 | false | true | write | optional_scope_on_write |
+| `explain_sql_statement` | 288 | false | true | write | optional_scope_on_write, read_misannotated_destructive |
 | `prepare_query_tuning` | 284 | false | false | write | - |
 | `complete_query_tuning` | 469 | false | true | write | - |
 | `list_slow_queries` | 317 | true | false | read | - |

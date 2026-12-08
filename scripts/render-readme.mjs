@@ -50,11 +50,15 @@ function extractTopFinding(raw, report) {
       if (!isPlainObject(check) || check.notEvaluated === true) return false;
       const awarded = check.pointsAwarded ?? check.score;
       const maxPts = check.pointsMax ?? check.maxPoints;
+      const deducted = check.pointsDeducted ?? 0;
+      if (maxPts === 0) return deducted > 0;
       return typeof awarded === "number" && typeof maxPts === "number" && awarded < maxPts;
     })
     .sort((a, b) => {
-      const lossA = (a.pointsMax ?? a.maxPoints) - (a.pointsAwarded ?? a.score);
-      const lossB = (b.pointsMax ?? b.maxPoints) - (b.pointsAwarded ?? b.score);
+      const maxA = a.pointsMax ?? a.maxPoints ?? 0;
+      const maxB = b.pointsMax ?? b.maxPoints ?? 0;
+      const lossA = maxA === 0 ? (a.pointsDeducted ?? 0) : maxA - (a.pointsAwarded ?? a.score ?? 0);
+      const lossB = maxB === 0 ? (b.pointsDeducted ?? 0) : maxB - (b.pointsAwarded ?? b.score ?? 0);
       return lossB - lossA;
     });
 
@@ -178,14 +182,14 @@ function loadServerEntries() {
 function renderLeaderboardBlock(entries) {
   if (entries.length === 0) {
     return [
-      "Graded servers: 0 | Scoring rules: v1.0 | Auto-generated from `servers/*/report.json`",
+      "Graded servers: 0 | Scoring rules: v2.0 | Auto-generated from `servers/*/report.json`",
       "",
       "No servers published yet. Run `npx @agentregistrar/cli score ... --export-dir servers/<slug>` and `node scripts/render-readme.mjs` to add the first entry.",
     ].join("\n");
   }
 
   const lines = [
-    `Graded servers: ${entries.length} | Scoring rules: v1.0 | Auto-generated from \`servers/*/report.json\``,
+    `Graded servers: ${entries.length} | Scoring rules: v2.0 | Auto-generated from \`servers/*/report.json\``,
     "",
     "| Grade | Score | Server | Transport | Tools | Raw Tokens | Annotations % | Top Finding | Web Report |",
     "| :---: | :---: | :--- | :---: | :---: | :---: | :---: | :--- | :--- |",

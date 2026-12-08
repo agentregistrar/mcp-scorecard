@@ -8,27 +8,34 @@
 - **Transport:** `stdio`
 - **Tested version:** `4.9.4`
 - **Tested date:** 2026-12-08
-- **Scoring rules:** v1.0
+- **Scoring rules:** v2.0
 - **Upstream repository:** https://github.com/triggerdotdev/trigger.dev
 - **Interactive report:** https://agentregistrar.dev/scorecard/trigger-dev-mcp
 
 ## Summary
 
-**Grade: B (75/100)**
+**Grade: C (62/100)**
 
-Headline finding: 55 tools / 23,643 raw tokens (-53% scoped)
+Headline finding: 3 write tools mis-annotated readOnlyHint: true
+
+### Critical flags
+
+- ann.write_misannotated_readonly: 3 mutating tool(s) (switch_profile, start_dev_server, stop_dev_server) are annotated readOnlyHint: true (-12 pts, C+ cap).
 
 ## Pillar scores
 
 | Pillar | Points | Percent |
 | :--- | :---: | :---: |
-| Annotation Hygiene | 29 / 30 | 97% |
+| Annotation Hygiene | 16 / 30 | 53% |
 | Context Efficiency | 5 / 25 | 20% |
 | Scopeability & Schema Safety | 21 / 25 | 84% |
 | Auth, Transport & Operational Safety | 20 / 20 | 100% |
 
 ## Maintainer fix plan
 
+- **Mutating tools not marked read-only** (+12 pts penalty removed, removes C+ cap, `ann.write_misannotated_readonly`): 3 mutating tool(s) (switch_profile, start_dev_server, stop_dev_server) are annotated readOnlyHint: true (-12 pts, C+ cap).
+  - Affected tools: `switch_profile`, `start_dev_server`, `stop_dev_server`
+  - Fix: Set readOnlyHint: false on all state-mutating tools so read-only policies reliably block writes.
 - **Total tools/list context token footprint** (+10 pts, `ctx.total_tokens`): Raw tools/list consumes 23,643 estimated tokens across 55 tools (target <= 3,000 tokens).
   - Affected tools: `trigger_task`, `create_alert`, `create_dashboard`, `replay_run`, `set_dashboard_widgets`
   - Fix: Offer scoped toolsets or feature flags to trim default tools/list size, tighten verbose descriptions, and split mega-schemas into focused tools.
@@ -43,13 +50,16 @@ Headline finding: 55 tools / 23,643 raw tokens (-53% scoped)
 - **Typed inputSchema and required resource scope on writes** (+2 pts, `scope.schema_strictness`): 1 write tool(s) (create_dashboard) leave resource-scope parameters optional.
   - Affected tools: `trigger_task`, `replay_run`, `create_dashboard`
   - Fix: Declare type: "object" with typed properties on every tool, avoid catch-all additionalProperties: true objects, and mark resource-scope keys (such as team, repo, channel_id, path, or id) as required on write tools.
-- **Complete MCP ToolAnnotations metadata** (+1 pts, `ann.spec_completeness`): Populate explicit destructiveHint on write tools and idempotentHint or openWorldHint on at least 50% of tools.
-  - Fix: Set destructiveHint: false explicitly on non-destructive writes, omit or set destructiveHint: false on read-only tools, and populate idempotentHint or openWorldHint.
+- **Verified clean ToolAnnotations coverage** (+1 pts, `ann.clean_coverage`): 52/55 tools (95% effective) have verified clean annotations.
+  - Fix: Set explicit MCP ToolAnnotations (readOnlyHint and destructiveHint booleans) accurately on every tool so policy routers can separate reads from writes without guesswork.
+- **Complete MCP ToolAnnotations metadata** (+1 pts, `ann.spec_metadata`): Populate idempotentHint or openWorldHint on at least 50% of cleanly annotated tools.
+  - Affected tools: `search_docs`, `submit_feedback`, `list_orgs`, `list_projects`, `create_project_in_org`, `initialize_project`, `get_current_worker`, `get_task_schema`, +47 more
+  - Fix: Avoid setting destructiveHint: true on read-only tools and populate idempotentHint or openWorldHint on tools.
 
 ## Operator quick-fix
 
 - **Policy pack source:** `auto-generated` (see [`agentregistrar.yaml`](./agentregistrar.yaml))
-- **Projected context savings:** 23,643 -> 11,114 tokens (-53%)
+- **Projected context savings:** 23,643 -> 10,654 tokens (-54.9%)
 
 ```shell
 npx @agentregistrar/cli targets add trigger-dev-mcp --stdio "npx -y trigger.dev@latest mcp"
@@ -151,9 +161,9 @@ policy_rules:
 | `set_dashboard_widgets` | 956 | false | true | write | - |
 | `whoami` | 83 | true | false | read | - |
 | `list_profiles` | 85 | true | false | read | - |
-| `switch_profile` | 145 | true | false | read | - |
-| `start_dev_server` | 237 | true | false | read | - |
-| `stop_dev_server` | 78 | true | false | read | - |
+| `switch_profile` | 145 | true | false | write | write_misannotated_readonly |
+| `start_dev_server` | 237 | true | false | write | write_misannotated_readonly |
+| `stop_dev_server` | 78 | true | false | write | write_misannotated_readonly |
 | `dev_server_status` | 154 | true | false | read | - |
 | `list_prompts` | 310 | true | false | read | - |
 | `get_prompt_versions` | 340 | true | false | read | - |

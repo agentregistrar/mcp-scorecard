@@ -8,34 +8,41 @@
 - **Transport:** `stdio`
 - **Tested version:** `1.0.0`
 - **Tested date:** 2026-12-08
-- **Scoring rules:** v1.0
+- **Scoring rules:** v2.0
 - **Upstream repository:** https://github.com/modelcontextprotocol/servers
 - **Interactive report:** https://agentregistrar.dev/scorecard/server-everything
 
 ## Summary
 
-**Grade: C+ (92/100)** - hard-capped at C+ from A
+**Grade: C+ (84/100)** - hard-capped at C+ from B+
 
 Headline finding: get-env marked readOnlyHint: true
 
 ### Critical flags
 
-- ann.secret_read_safety: get-env marked readOnlyHint: true despite matching secret/env read heuristics.
+- ann.secret_read_safety: get-env marked readOnlyHint: true despite matching secret/env read heuristics (-8 pts, C+ cap).
 
 ## Pillar scores
 
 | Pillar | Points | Percent |
 | :--- | :---: | :---: |
-| Annotation Hygiene | 22 / 30 | 73% |
+| Annotation Hygiene | 14 / 30 | 47% |
 | Context Efficiency | 25 / 25 | 100% |
 | Scopeability & Schema Safety | 25 / 25 | 100% |
 | Auth, Transport & Operational Safety | 20 / 20 | 100% |
 
 ## Maintainer fix plan
 
-- **Secret/environment read tool safety** (+8 pts, removes C+ cap, `ann.secret_read_safety`): get-env marked readOnlyHint: true despite matching secret/env read heuristics.
+- **Secret/environment read tool safety** (+8 pts penalty removed, removes C+ cap, `ann.secret_read_safety`): get-env marked readOnlyHint: true despite matching secret/env read heuristics (-8 pts, C+ cap).
   - Affected tools: `get-env`
   - Fix: Set readOnlyHint: false (or remove the tool from default exposure) on any tool that reads environment variables, credentials, tokens, or private keys so read-only agent profiles cannot exfiltrate host secrets.
+- **Mutating tools not marked read-only** (+4 pts penalty removed, `ann.write_misannotated_readonly`): 1 mutating tool(s) (trigger-long-running-operation) are annotated readOnlyHint: true (-4 pts).
+  - Affected tools: `trigger-long-running-operation`
+  - Fix: Set readOnlyHint: false on all state-mutating tools so read-only policies reliably block writes.
+- **Verified clean ToolAnnotations coverage** (+3 pts, `ann.clean_coverage`): 11/13 tools (85% effective) have verified clean annotations.
+  - Fix: Set explicit MCP ToolAnnotations (readOnlyHint and destructiveHint booleans) accurately on every tool so policy routers can separate reads from writes without guesswork.
+- **Explicit write & destructiveHint classification** (+1 pts, `ann.write_destructiveness`): 4/6 write/non-read tools set explicit readOnlyHint: false and destructiveHint.
+  - Fix: Set readOnlyHint: false and an explicit destructiveHint boolean (true for delete/drop/destroy/purge/truncate/wipe) on every mutating tool.
 
 ## Lab-verified runtime quirks (not scored)
 
@@ -46,7 +53,7 @@ These runtime findings were observed in live lab testing and are excluded from t
 ## Operator quick-fix
 
 - **Policy pack source:** `auto-generated` (see [`agentregistrar.yaml`](./agentregistrar.yaml))
-- **Projected context savings:** 1,915 -> 1,123 tokens (-41.4%)
+- **Projected context savings:** 1,915 -> 975 tokens (-49.1%)
 
 ```shell
 npx @agentregistrar/cli targets add server-everything --stdio "npx -y @modelcontextprotocol/server-everything"
@@ -101,7 +108,7 @@ policy_rules:
 | `gzip-file-as-resource` | 285 | false | false | write | - |
 | `toggle-simulated-logging` | 97 | false | false | write | - |
 | `toggle-subscriber-updates` | 99 | false | false | write | - |
-| `trigger-long-running-operation` | 148 | true | false | read | - |
+| `trigger-long-running-operation` | 148 | true | false | write | write_misannotated_readonly |
 | `simulate-research-query` | 212 | false | false | write | - |
 
 ## Reproduce and re-scan

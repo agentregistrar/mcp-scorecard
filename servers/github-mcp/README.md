@@ -8,36 +8,35 @@
 - **Transport:** `http`
 - **Tested version:** `github-mcp-server/remote-07d745674c077451fb118826bb1970959b75ce3e`
 - **Tested date:** 2026-12-08
-- **Scoring rules:** v1.0
+- **Scoring rules:** v2.0
 - **Upstream repository:** https://github.com/github/github-mcp-server
 - **Interactive report:** https://agentregistrar.dev/scorecard/github-mcp
 
 ## Summary
 
-**Grade: C+ (72/100)** - hard-capped at C+ from B-
+**Grade: C+ (69/100)**
 
 Headline finding: 46 tools / 31,797 raw tokens (-41% scoped)
-
-### Critical flags
-
-- ctx.total_tokens: Extreme context tax: 31,797 estimated tokens across 46 tools (exceeds 25,000-token threshold).
 
 ## Pillar scores
 
 | Pillar | Points | Percent |
 | :--- | :---: | :---: |
-| Annotation Hygiene | 29 / 30 | 97% |
+| Annotation Hygiene | 26 / 30 | 87% |
 | Context Efficiency | 5 / 25 | 20% |
 | Scopeability & Schema Safety | 21 / 25 | 84% |
 | Auth, Transport & Operational Safety | 17 / 20 | 85% |
 
 ## Maintainer fix plan
 
-- **Total tools/list context token footprint** (+12 pts, removes C+ cap, `ctx.total_tokens`): Extreme context tax: 31,797 estimated tokens across 46 tools (exceeds 25,000-token threshold).
+- **Total tools/list context token footprint** (+12 pts, `ctx.total_tokens`): Extreme context tax: 31,797 estimated tokens across 46 tools (exceeds 25,000-token threshold).
   - Affected tools: `issue_write`, `pull_request_read`, `list_issues`, `pull_request_review_write`, `search_issues`
   - Fix: Offer scoped toolsets or feature flags to trim default tools/list size, tighten verbose descriptions, and split mega-schemas into focused tools.
 - **Total exposed tool count** (+5 pts, `ctx.tool_count`): Exposes 46 tools by default (target <= 15 tools per focused profile).
   - Fix: Support opt-in toolsets (for example --toolsets issues,comments) or pair the server with an Agent Registrar Policy Pack to filter unused tools out of tools/list.
+- **Explicit write & destructiveHint classification** (+4 pts, `ann.write_destructiveness`): 1/18 write/non-read tools set explicit readOnlyHint: false and destructiveHint.
+  - Affected tools: `add_comment_to_pending_review`, `add_issue_comment`, `add_reply_to_pull_request_comment`, `create_branch`, `create_or_update_file`, `create_pull_request`, `create_repository`, `fork_repository`, +9 more
+  - Fix: Set readOnlyHint: false and an explicit destructiveHint boolean (true for delete/drop/destroy/purge/truncate/wipe) on every mutating tool.
 - **Largest single tool schema size** (+3 pts, `ctx.max_single_tool`): Largest tool issue_write consumes 1,442 tokens (target <= 500 tokens).
   - Affected tools: `issue_write`, `pull_request_read`, `list_issues`, `pull_request_review_write`, `search_issues`, `search_pull_requests`, `list_pull_requests`, `sub_issue_write`, +29 more
   - Fix: Split monolithic parameter schemas into narrower tools and remove repetitive inline enum essays from property descriptions.
@@ -48,9 +47,6 @@ Headline finding: 46 tools / 31,797 raw tokens (-41% scoped)
 - **Read/write separation and focused mutation tools** (+2 pts, `scope.read_write_separation`): 1 combined upsert or wide-surface write tool(s) (issue_write) complicate least-privilege scoping.
   - Affected tools: `issue_write`
   - Fix: Split combined save_*/upsert_*/manage_* tools into separate create and update actions, and annotate read tools so read-only profiles work without granting write access.
-- **Complete MCP ToolAnnotations metadata** (+1 pts, `ann.spec_completeness`): Populate explicit destructiveHint on write tools and idempotentHint or openWorldHint on at least 50% of tools.
-  - Affected tools: `add_comment_to_pending_review`, `add_issue_comment`, `add_reply_to_pull_request_comment`, `create_branch`, `create_or_update_file`, `create_pull_request`, `create_repository`, `fork_repository`, +9 more
-  - Fix: Set destructiveHint: false explicitly on non-destructive writes, omit or set destructiveHint: false on read-only tools, and populate idempotentHint or openWorldHint.
 - **Connect and tools/list latency** (+1 pts, `auth.introspect_latency`): Connect + tools/list completed in 2,022 ms (target < 2,000 ms).
   - Fix: Cache tool catalog metadata on the server and keep MCP initialize + tools/list under 2,000 ms.
 

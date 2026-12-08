@@ -8,19 +8,15 @@
 - **Transport:** `stdio`
 - **Tested version:** `4.7.0`
 - **Tested date:** 2026-12-08
-- **Scoring rules:** v1.0
+- **Scoring rules:** v2.0
 - **Upstream repository:** https://github.com/getsentry/sentry-mcp
 - **Interactive report:** https://agentregistrar.dev/scorecard/sentry-mcp
 
 ## Summary
 
-**Grade: C+ (73/100)** - hard-capped at C+ from B-
+**Grade: B- (73/100)**
 
 Headline finding: 79 tools / 72,164 raw tokens (-27% scoped)
-
-### Critical flags
-
-- ctx.total_tokens: Extreme context tax: 72,164 estimated tokens across 79 tools (exceeds 25,000-token threshold).
 
 ## Pillar scores
 
@@ -33,7 +29,7 @@ Headline finding: 79 tools / 72,164 raw tokens (-27% scoped)
 
 ## Maintainer fix plan
 
-- **Total tools/list context token footprint** (+12 pts, removes C+ cap, `ctx.total_tokens`): Extreme context tax: 72,164 estimated tokens across 79 tools (exceeds 25,000-token threshold).
+- **Total tools/list context token footprint** (+12 pts, `ctx.total_tokens`): Extreme context tax: 72,164 estimated tokens across 79 tools (exceeds 25,000-token threshold).
   - Affected tools: `get_issue_details`, `get_alert_rule`, `get_issue_activity`, `update_alert_rule`, `search_traces`
   - Fix: Offer scoped toolsets or feature flags to trim default tools/list size, tighten verbose descriptions, and split mega-schemas into focused tools.
 - **Largest single tool schema size** (+5 pts, `ctx.max_single_tool`): Largest tool get_issue_details consumes 4,149 tokens (target <= 500 tokens).

@@ -8,13 +8,13 @@
 - **Transport:** `stdio`
 - **Tested version:** `1.0.0`
 - **Tested date:** 2026-12-08
-- **Scoring rules:** v1.0
+- **Scoring rules:** v2.0
 - **Upstream repository:** https://github.com/modelcontextprotocol/servers-archived
 - **Interactive report:** https://agentregistrar.dev/scorecard/slack-mcp
 
 ## Summary
 
-**Grade: B+ (84/100)**
+**Grade: C+ (66/100)**
 
 Headline finding: Omits ToolAnnotations on all 8 tools (fail-closed write)
 
@@ -22,19 +22,25 @@ Headline finding: Omits ToolAnnotations on all 8 tools (fail-closed write)
 
 | Pillar | Points | Percent |
 | :--- | :---: | :---: |
-| Annotation Hygiene | 18 / 30 | 60% |
+| Annotation Hygiene | 0 / 30 | 0% |
 | Context Efficiency | 25 / 25 | 100% |
 | Scopeability & Schema Safety | 22 / 25 | 88% |
 | Auth, Transport & Operational Safety | 19 / 20 | 95% |
 
 ## Maintainer fix plan
 
-- **ToolAnnotations readOnlyHint coverage** (+10 pts, `ann.coverage`): Omits ToolAnnotations on all 8 tools, causing fail-closed routers to classify every tool as write.
+- **Verified clean ToolAnnotations coverage** (+18 pts, `ann.clean_coverage`): Omits ToolAnnotations on all 8 tools, causing fail-closed routers to classify every tool as write.
   - Affected tools: `slack_list_channels`, `slack_post_message`, `slack_reply_to_thread`, `slack_add_reaction`, `slack_get_channel_history`, `slack_get_thread_replies`, `slack_get_users`, `slack_get_user_profile`
-  - Fix: Set explicit MCP ToolAnnotations (readOnlyHint and destructiveHint booleans) on every tool so policy routers can separate reads from writes without guesswork.
-- **Complete MCP ToolAnnotations metadata** (+2 pts, `ann.spec_completeness`): Populate explicit destructiveHint on write tools and idempotentHint or openWorldHint on at least 50% of tools.
+  - Fix: Set explicit MCP ToolAnnotations (readOnlyHint and destructiveHint booleans) accurately on every tool so policy routers can separate reads from writes without guesswork.
+- **Read-only tool classification accuracy** (+6 pts, `ann.read_classification`): 0/5 read-candidate tools are cleanly marked readOnlyHint: true.
+  - Affected tools: `slack_list_channels`, `slack_get_channel_history`, `slack_get_thread_replies`, `slack_get_users`, `slack_get_user_profile`
+  - Fix: Mark read-only query/search tools with readOnlyHint: true and destructiveHint: false (overriding OpenAPI POST-verb auto-mapping).
+- **Explicit write & destructiveHint classification** (+4 pts, `ann.write_destructiveness`): 0/3 write/non-read tools set explicit readOnlyHint: false and destructiveHint.
+  - Affected tools: `slack_post_message`, `slack_reply_to_thread`, `slack_add_reaction`
+  - Fix: Set readOnlyHint: false and an explicit destructiveHint boolean (true for delete/drop/destroy/purge/truncate/wipe) on every mutating tool.
+- **Complete MCP ToolAnnotations metadata** (+2 pts, `ann.spec_metadata`): Populate idempotentHint or openWorldHint on at least 50% of cleanly annotated tools.
   - Affected tools: `slack_list_channels`, `slack_post_message`, `slack_reply_to_thread`, `slack_add_reaction`, `slack_get_channel_history`, `slack_get_thread_replies`, `slack_get_users`, `slack_get_user_profile`
-  - Fix: Set destructiveHint: false explicitly on non-destructive writes, omit or set destructiveHint: false on read-only tools, and populate idempotentHint or openWorldHint.
+  - Fix: Avoid setting destructiveHint: true on read-only tools and populate idempotentHint or openWorldHint on tools.
 - **Read/write separation and focused mutation tools** (+2 pts, `scope.read_write_separation`): Server exposes 8 write tools with 0 effective read-only tools.
   - Fix: Split combined save_*/upsert_*/manage_* tools into separate create and update actions, and annotate read tools so read-only profiles work without granting write access.
 - **Tool discovery behavior without live credentials** (+1 pts, `ops.unauthenticated_listing`): Server requires live upstream credentials before listing tools (clean error).

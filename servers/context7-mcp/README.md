@@ -8,7 +8,7 @@
 - **Transport:** `http`
 - **Tested version:** `4.9.8`
 - **Tested date:** 2026-12-08
-- **Scoring rules:** v1.0
+- **Scoring rules:** v2.0
 - **Upstream repository:** https://github.com/upstash/context7
 - **Interactive report:** https://agentregistrar.dev/scorecard/context7-mcp
 

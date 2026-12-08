@@ -14,26 +14,26 @@
   "addCommand": "npx @agentregistrar/cli targets add mcp-sqlite --stdio \"npx -y mcp-sqlite /tmp/mcp-scorecard-probe.db\"",
   "reproduceCommand": "npx @agentregistrar/cli score --stdio \"npx -y mcp-sqlite /path/to/database.db\"",
   "report": {
-    "rubricVersion": "1.0",
+    "rubricVersion": "2.0",
     "mode": "full",
     "serverName": "SQLite MCP",
     "slug": "mcp-sqlite",
     "version": "1.0.0",
     "transport": "stdio",
     "testedAt": "2026-12-08",
-    "score": 82,
-    "rawPointsAwarded": 82,
+    "score": 64,
+    "rawPointsAwarded": 64,
     "rawPointsMax": 100,
-    "grade": "B+",
-    "uncappedGrade": "B+",
-    "gradeColor": "#7dd3fc",
+    "grade": "C",
+    "uncappedGrade": "C",
+    "gradeColor": "#fbbf24",
     "hardCapped": false,
     "criticalReasons": [],
     "headlineFinding": "Omits ToolAnnotations on all 8 tools (fail-closed write)",
     "topIssues": [
       "Omits ToolAnnotations on all 8 tools, causing fail-closed routers to classify every tool as write.",
-      "Generic SQL tool (query) accepts raw SQL strings without a dedicated read-only counterpart or readOnly parameter.",
-      "Populate explicit destructiveHint on write tools and idempotentHint or openWorldHint on at least 50% of tools."
+      "0/4 read-candidate tools are cleanly marked readOnlyHint: true.",
+      "0/4 write/non-read tools set explicit readOnlyHint: false and destructiveHint."
     ],
     "metrics": {
       "totalTools": 8,
@@ -66,17 +66,17 @@
       {
         "id": "annotation_hygiene",
         "label": "Annotation Hygiene",
-        "pointsAwarded": 18,
+        "pointsAwarded": 0,
         "pointsMax": 30,
-        "percentage": 60,
+        "percentage": 0,
         "evaluated": true,
         "checks": [
           {
-            "id": "ann.coverage",
+            "id": "ann.clean_coverage",
             "pillar": "annotation_hygiene",
-            "title": "ToolAnnotations readOnlyHint coverage",
+            "title": "Verified clean ToolAnnotations coverage",
             "pointsAwarded": 0,
-            "pointsMax": 10,
+            "pointsMax": 18,
             "severity": "fail",
             "passed": false,
             "criticalFlag": false,
@@ -91,47 +91,48 @@
               "update_records",
               "delete_records"
             ],
-            "remediation": "Set explicit MCP ToolAnnotations (readOnlyHint and destructiveHint booleans) on every tool so policy routers can separate reads from writes without guesswork.",
+            "remediation": "Set explicit MCP ToolAnnotations (readOnlyHint and destructiveHint booleans) accurately on every tool so policy routers can separate reads from writes without guesswork.",
             "fixSnippet": "{\n  \"name\": \"db_info\",\n  \"annotations\": {\n    \"readOnlyHint\": true,\n    \"destructiveHint\": false,\n    \"idempotentHint\": true\n  }\n}"
           },
           {
-            "id": "ann.secret_read_safety",
+            "id": "ann.read_classification",
             "pillar": "annotation_hygiene",
-            "title": "Secret/environment read tool safety",
-            "pointsAwarded": 8,
-            "pointsMax": 8,
-            "severity": "pass",
-            "passed": true,
-            "criticalFlag": false,
-            "summary": "No secret, credential, or environment-dump tool is marked readOnlyHint: true.",
-            "affectedTools": []
-          },
-          {
-            "id": "ann.read_misannotated_destructive",
-            "pillar": "annotation_hygiene",
-            "title": "Read-verb tools not marked destructive",
-            "pointsAwarded": 6,
+            "title": "Read-only tool classification accuracy",
+            "pointsAwarded": 0,
             "pointsMax": 6,
-            "severity": "pass",
-            "passed": true,
+            "severity": "fail",
+            "passed": false,
             "criticalFlag": false,
-            "summary": "No read-verb tools are mis-annotated with destructiveHint: true.",
-            "affectedTools": []
+            "summary": "0/4 read-candidate tools are cleanly marked readOnlyHint: true.",
+            "affectedTools": [
+              "query",
+              "list_tables",
+              "get_table_schema",
+              "read_records"
+            ],
+            "remediation": "Mark read-only query/search tools with readOnlyHint: true and destructiveHint: false (overriding OpenAPI POST-verb auto-mapping).",
+            "fixSnippet": "{\n  \"name\": \"query\",\n  \"annotations\": {\n    \"readOnlyHint\": true,\n    \"destructiveHint\": false,\n    \"idempotentHint\": true\n  }\n}"
           },
           {
-            "id": "ann.write_misannotated_readonly",
+            "id": "ann.write_destructiveness",
             "pillar": "annotation_hygiene",
-            "title": "Mutating tools not marked read-only",
-            "pointsAwarded": 4,
+            "title": "Explicit write & destructiveHint classification",
+            "pointsAwarded": 0,
             "pointsMax": 4,
-            "severity": "pass",
-            "passed": true,
+            "severity": "fail",
+            "passed": false,
             "criticalFlag": false,
-            "summary": "No mutating or destructive tools are mis-annotated with readOnlyHint: true.",
-            "affectedTools": []
+            "summary": "0/4 write/non-read tools set explicit readOnlyHint: false and destructiveHint.",
+            "affectedTools": [
+              "db_info",
+              "create_record",
+              "update_records",
+              "delete_records"
+            ],
+            "remediation": "Set readOnlyHint: false and an explicit destructiveHint boolean (true for delete/drop/destroy/purge/truncate/wipe) on every mutating tool."
           },
           {
-            "id": "ann.spec_completeness",
+            "id": "ann.spec_metadata",
             "pillar": "annotation_hygiene",
             "title": "Complete MCP ToolAnnotations metadata",
             "pointsAwarded": 0,
@@ -139,7 +140,7 @@
             "severity": "warn",
             "passed": false,
             "criticalFlag": false,
-            "summary": "Populate explicit destructiveHint on write tools and idempotentHint or openWorldHint on at least 50% of tools.",
+            "summary": "Populate idempotentHint or openWorldHint on at least 50% of cleanly annotated tools.",
             "affectedTools": [
               "db_info",
               "query",
@@ -150,7 +151,33 @@
               "update_records",
               "delete_records"
             ],
-            "remediation": "Set destructiveHint: false explicitly on non-destructive writes, omit or set destructiveHint: false on read-only tools, and populate idempotentHint or openWorldHint."
+            "remediation": "Avoid setting destructiveHint: true on read-only tools and populate idempotentHint or openWorldHint on tools."
+          },
+          {
+            "id": "ann.secret_read_safety",
+            "pillar": "annotation_hygiene",
+            "title": "Secret/environment read tool safety",
+            "pointsAwarded": 0,
+            "pointsMax": 0,
+            "pointsDeducted": 0,
+            "severity": "pass",
+            "passed": true,
+            "criticalFlag": false,
+            "summary": "No secret, credential, or environment-dump tool is marked readOnlyHint: true.",
+            "affectedTools": []
+          },
+          {
+            "id": "ann.write_misannotated_readonly",
+            "pillar": "annotation_hygiene",
+            "title": "Mutating tools not marked read-only",
+            "pointsAwarded": 0,
+            "pointsMax": 0,
+            "pointsDeducted": 0,
+            "severity": "pass",
+            "passed": true,
+            "criticalFlag": false,
+            "summary": "No mutating or destructive tools are mis-annotated with readOnlyHint: true.",
+            "affectedTools": []
           }
         ]
       },
@@ -348,11 +375,11 @@
     ],
     "checks": [
       {
-        "id": "ann.coverage",
+        "id": "ann.clean_coverage",
         "pillar": "annotation_hygiene",
-        "title": "ToolAnnotations readOnlyHint coverage",
+        "title": "Verified clean ToolAnnotations coverage",
         "pointsAwarded": 0,
-        "pointsMax": 10,
+        "pointsMax": 18,
         "severity": "fail",
         "passed": false,
         "criticalFlag": false,
@@ -367,47 +394,48 @@
           "update_records",
           "delete_records"
         ],
-        "remediation": "Set explicit MCP ToolAnnotations (readOnlyHint and destructiveHint booleans) on every tool so policy routers can separate reads from writes without guesswork.",
+        "remediation": "Set explicit MCP ToolAnnotations (readOnlyHint and destructiveHint booleans) accurately on every tool so policy routers can separate reads from writes without guesswork.",
         "fixSnippet": "{\n  \"name\": \"db_info\",\n  \"annotations\": {\n    \"readOnlyHint\": true,\n    \"destructiveHint\": false,\n    \"idempotentHint\": true\n  }\n}"
       },
       {
-        "id": "ann.secret_read_safety",
+        "id": "ann.read_classification",
         "pillar": "annotation_hygiene",
-        "title": "Secret/environment read tool safety",
-        "pointsAwarded": 8,
-        "pointsMax": 8,
-        "severity": "pass",
-        "passed": true,
-        "criticalFlag": false,
-        "summary": "No secret, credential, or environment-dump tool is marked readOnlyHint: true.",
-        "affectedTools": []
-      },
-      {
-        "id": "ann.read_misannotated_destructive",
-        "pillar": "annotation_hygiene",
-        "title": "Read-verb tools not marked destructive",
-        "pointsAwarded": 6,
+        "title": "Read-only tool classification accuracy",
+        "pointsAwarded": 0,
         "pointsMax": 6,
-        "severity": "pass",
-        "passed": true,
+        "severity": "fail",
+        "passed": false,
         "criticalFlag": false,
-        "summary": "No read-verb tools are mis-annotated with destructiveHint: true.",
-        "affectedTools": []
+        "summary": "0/4 read-candidate tools are cleanly marked readOnlyHint: true.",
+        "affectedTools": [
+          "query",
+          "list_tables",
+          "get_table_schema",
+          "read_records"
+        ],
+        "remediation": "Mark read-only query/search tools with readOnlyHint: true and destructiveHint: false (overriding OpenAPI POST-verb auto-mapping).",
+        "fixSnippet": "{\n  \"name\": \"query\",\n  \"annotations\": {\n    \"readOnlyHint\": true,\n    \"destructiveHint\": false,\n    \"idempotentHint\": true\n  }\n}"
       },
       {
-        "id": "ann.write_misannotated_readonly",
+        "id": "ann.write_destructiveness",
         "pillar": "annotation_hygiene",
-        "title": "Mutating tools not marked read-only",
-        "pointsAwarded": 4,
+        "title": "Explicit write & destructiveHint classification",
+        "pointsAwarded": 0,
         "pointsMax": 4,
-        "severity": "pass",
-        "passed": true,
+        "severity": "fail",
+        "passed": false,
         "criticalFlag": false,
-        "summary": "No mutating or destructive tools are mis-annotated with readOnlyHint: true.",
-        "affectedTools": []
+        "summary": "0/4 write/non-read tools set explicit readOnlyHint: false and destructiveHint.",
+        "affectedTools": [
+          "db_info",
+          "create_record",
+          "update_records",
+          "delete_records"
+        ],
+        "remediation": "Set readOnlyHint: false and an explicit destructiveHint boolean (true for delete/drop/destroy/purge/truncate/wipe) on every mutating tool."
       },
       {
-        "id": "ann.spec_completeness",
+        "id": "ann.spec_metadata",
         "pillar": "annotation_hygiene",
         "title": "Complete MCP ToolAnnotations metadata",
         "pointsAwarded": 0,
@@ -415,7 +443,7 @@
         "severity": "warn",
         "passed": false,
         "criticalFlag": false,
-        "summary": "Populate explicit destructiveHint on write tools and idempotentHint or openWorldHint on at least 50% of tools.",
+        "summary": "Populate idempotentHint or openWorldHint on at least 50% of cleanly annotated tools.",
         "affectedTools": [
           "db_info",
           "query",
@@ -426,7 +454,33 @@
           "update_records",
           "delete_records"
         ],
-        "remediation": "Set destructiveHint: false explicitly on non-destructive writes, omit or set destructiveHint: false on read-only tools, and populate idempotentHint or openWorldHint."
+        "remediation": "Avoid setting destructiveHint: true on read-only tools and populate idempotentHint or openWorldHint on tools."
+      },
+      {
+        "id": "ann.secret_read_safety",
+        "pillar": "annotation_hygiene",
+        "title": "Secret/environment read tool safety",
+        "pointsAwarded": 0,
+        "pointsMax": 0,
+        "pointsDeducted": 0,
+        "severity": "pass",
+        "passed": true,
+        "criticalFlag": false,
+        "summary": "No secret, credential, or environment-dump tool is marked readOnlyHint: true.",
+        "affectedTools": []
+      },
+      {
+        "id": "ann.write_misannotated_readonly",
+        "pillar": "annotation_hygiene",
+        "title": "Mutating tools not marked read-only",
+        "pointsAwarded": 0,
+        "pointsMax": 0,
+        "pointsDeducted": 0,
+        "severity": "pass",
+        "passed": true,
+        "criticalFlag": false,
+        "summary": "No mutating or destructive tools are mis-annotated with readOnlyHint: true.",
+        "affectedTools": []
       },
       {
         "id": "ctx.total_tokens",
@@ -632,9 +686,9 @@
         "requiredCount": 1,
         "metaBytes": 0,
         "flags": [
-          "missing_annotations",
           "sql_query_tool",
-          "unbounded_sql_tool"
+          "unbounded_sql_tool",
+          "missing_annotations"
         ]
       },
       {

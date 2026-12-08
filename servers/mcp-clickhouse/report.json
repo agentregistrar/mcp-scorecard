@@ -14,7 +14,7 @@
   "addCommand": "npx @agentregistrar/cli targets add mcp-clickhouse --stdio \"uvx mcp-clickhouse\" --env \"CLICKHOUSE_HOST=127.0.0.1\" --env \"CLICKHOUSE_PORT=8123\" --env \"CLICKHOUSE_USER=default\" --env \"CLICKHOUSE_PASSWORD=$CLICKHOUSE_PASSWORD\"",
   "reproduceCommand": "npx @agentregistrar/cli score --stdio \"uvx mcp-clickhouse\" --env \"CLICKHOUSE_HOST=127.0.0.1\" --env \"CLICKHOUSE_PORT=8123\" --env \"CLICKHOUSE_USER=default\" --env \"CLICKHOUSE_PASSWORD=$CLICKHOUSE_PASSWORD\"",
   "report": {
-    "rubricVersion": "1.0",
+    "rubricVersion": "2.0",
     "mode": "full",
     "serverName": "ClickHouse MCP (Open Source)",
     "slug": "mcp-clickhouse",
@@ -29,9 +29,9 @@
     "gradeColor": "#3ee082",
     "hardCapped": false,
     "criticalReasons": [],
-    "headlineFinding": "Populate explicit destructiveHint on write tools and idempotentHint or openWorldHint on at least 50% of tools.",
+    "headlineFinding": "Populate idempotentHint or openWorldHint on at least 50% of cleanly annotated tools.",
     "topIssues": [
-      "Populate explicit destructiveHint on write tools and idempotentHint or openWorldHint on at least 50% of tools.",
+      "Populate idempotentHint or openWorldHint on at least 50% of cleanly annotated tools.",
       "Largest tool run_query consumes 560 tokens (target <= 500 tokens)."
     ],
     "metrics": {
@@ -71,55 +71,43 @@
         "evaluated": true,
         "checks": [
           {
-            "id": "ann.coverage",
+            "id": "ann.clean_coverage",
             "pillar": "annotation_hygiene",
-            "title": "ToolAnnotations readOnlyHint coverage",
-            "pointsAwarded": 10,
-            "pointsMax": 10,
+            "title": "Verified clean ToolAnnotations coverage",
+            "pointsAwarded": 18,
+            "pointsMax": 18,
             "severity": "pass",
             "passed": true,
             "criticalFlag": false,
-            "summary": "All 3 tools define explicit annotations.readOnlyHint booleans.",
+            "summary": "All 3 tools have verified clean annotations.readOnlyHint booleans.",
             "affectedTools": []
           },
           {
-            "id": "ann.secret_read_safety",
+            "id": "ann.read_classification",
             "pillar": "annotation_hygiene",
-            "title": "Secret/environment read tool safety",
-            "pointsAwarded": 8,
-            "pointsMax": 8,
-            "severity": "pass",
-            "passed": true,
-            "criticalFlag": false,
-            "summary": "No secret, credential, or environment-dump tool is marked readOnlyHint: true.",
-            "affectedTools": []
-          },
-          {
-            "id": "ann.read_misannotated_destructive",
-            "pillar": "annotation_hygiene",
-            "title": "Read-verb tools not marked destructive",
+            "title": "Read-only tool classification accuracy",
             "pointsAwarded": 6,
             "pointsMax": 6,
             "severity": "pass",
             "passed": true,
             "criticalFlag": false,
-            "summary": "No read-verb tools are mis-annotated with destructiveHint: true.",
+            "summary": "All 3 read-candidate tools are cleanly marked readOnlyHint: true.",
             "affectedTools": []
           },
           {
-            "id": "ann.write_misannotated_readonly",
+            "id": "ann.write_destructiveness",
             "pillar": "annotation_hygiene",
-            "title": "Mutating tools not marked read-only",
+            "title": "Explicit write & destructiveHint classification",
             "pointsAwarded": 4,
             "pointsMax": 4,
             "severity": "pass",
             "passed": true,
             "criticalFlag": false,
-            "summary": "No mutating or destructive tools are mis-annotated with readOnlyHint: true.",
+            "summary": "All read-only tools verified cleanly.",
             "affectedTools": []
           },
           {
-            "id": "ann.spec_completeness",
+            "id": "ann.spec_metadata",
             "pillar": "annotation_hygiene",
             "title": "Complete MCP ToolAnnotations metadata",
             "pointsAwarded": 1,
@@ -127,9 +115,38 @@
             "severity": "info",
             "passed": false,
             "criticalFlag": false,
-            "summary": "Populate explicit destructiveHint on write tools and idempotentHint or openWorldHint on at least 50% of tools.",
-            "affectedTools": [],
-            "remediation": "Set destructiveHint: false explicitly on non-destructive writes, omit or set destructiveHint: false on read-only tools, and populate idempotentHint or openWorldHint."
+            "summary": "Populate idempotentHint or openWorldHint on at least 50% of cleanly annotated tools.",
+            "affectedTools": [
+              "list_databases",
+              "list_tables"
+            ],
+            "remediation": "Avoid setting destructiveHint: true on read-only tools and populate idempotentHint or openWorldHint on tools."
+          },
+          {
+            "id": "ann.secret_read_safety",
+            "pillar": "annotation_hygiene",
+            "title": "Secret/environment read tool safety",
+            "pointsAwarded": 0,
+            "pointsMax": 0,
+            "pointsDeducted": 0,
+            "severity": "pass",
+            "passed": true,
+            "criticalFlag": false,
+            "summary": "No secret, credential, or environment-dump tool is marked readOnlyHint: true.",
+            "affectedTools": []
+          },
+          {
+            "id": "ann.write_misannotated_readonly",
+            "pillar": "annotation_hygiene",
+            "title": "Mutating tools not marked read-only",
+            "pointsAwarded": 0,
+            "pointsMax": 0,
+            "pointsDeducted": 0,
+            "severity": "pass",
+            "passed": true,
+            "criticalFlag": false,
+            "summary": "No mutating or destructive tools are mis-annotated with readOnlyHint: true.",
+            "affectedTools": []
           }
         ]
       },
@@ -327,55 +344,43 @@
     ],
     "checks": [
       {
-        "id": "ann.coverage",
+        "id": "ann.clean_coverage",
         "pillar": "annotation_hygiene",
-        "title": "ToolAnnotations readOnlyHint coverage",
-        "pointsAwarded": 10,
-        "pointsMax": 10,
+        "title": "Verified clean ToolAnnotations coverage",
+        "pointsAwarded": 18,
+        "pointsMax": 18,
         "severity": "pass",
         "passed": true,
         "criticalFlag": false,
-        "summary": "All 3 tools define explicit annotations.readOnlyHint booleans.",
+        "summary": "All 3 tools have verified clean annotations.readOnlyHint booleans.",
         "affectedTools": []
       },
       {
-        "id": "ann.secret_read_safety",
+        "id": "ann.read_classification",
         "pillar": "annotation_hygiene",
-        "title": "Secret/environment read tool safety",
-        "pointsAwarded": 8,
-        "pointsMax": 8,
-        "severity": "pass",
-        "passed": true,
-        "criticalFlag": false,
-        "summary": "No secret, credential, or environment-dump tool is marked readOnlyHint: true.",
-        "affectedTools": []
-      },
-      {
-        "id": "ann.read_misannotated_destructive",
-        "pillar": "annotation_hygiene",
-        "title": "Read-verb tools not marked destructive",
+        "title": "Read-only tool classification accuracy",
         "pointsAwarded": 6,
         "pointsMax": 6,
         "severity": "pass",
         "passed": true,
         "criticalFlag": false,
-        "summary": "No read-verb tools are mis-annotated with destructiveHint: true.",
+        "summary": "All 3 read-candidate tools are cleanly marked readOnlyHint: true.",
         "affectedTools": []
       },
       {
-        "id": "ann.write_misannotated_readonly",
+        "id": "ann.write_destructiveness",
         "pillar": "annotation_hygiene",
-        "title": "Mutating tools not marked read-only",
+        "title": "Explicit write & destructiveHint classification",
         "pointsAwarded": 4,
         "pointsMax": 4,
         "severity": "pass",
         "passed": true,
         "criticalFlag": false,
-        "summary": "No mutating or destructive tools are mis-annotated with readOnlyHint: true.",
+        "summary": "All read-only tools verified cleanly.",
         "affectedTools": []
       },
       {
-        "id": "ann.spec_completeness",
+        "id": "ann.spec_metadata",
         "pillar": "annotation_hygiene",
         "title": "Complete MCP ToolAnnotations metadata",
         "pointsAwarded": 1,
@@ -383,9 +388,38 @@
         "severity": "info",
         "passed": false,
         "criticalFlag": false,
-        "summary": "Populate explicit destructiveHint on write tools and idempotentHint or openWorldHint on at least 50% of tools.",
-        "affectedTools": [],
-        "remediation": "Set destructiveHint: false explicitly on non-destructive writes, omit or set destructiveHint: false on read-only tools, and populate idempotentHint or openWorldHint."
+        "summary": "Populate idempotentHint or openWorldHint on at least 50% of cleanly annotated tools.",
+        "affectedTools": [
+          "list_databases",
+          "list_tables"
+        ],
+        "remediation": "Avoid setting destructiveHint: true on read-only tools and populate idempotentHint or openWorldHint on tools."
+      },
+      {
+        "id": "ann.secret_read_safety",
+        "pillar": "annotation_hygiene",
+        "title": "Secret/environment read tool safety",
+        "pointsAwarded": 0,
+        "pointsMax": 0,
+        "pointsDeducted": 0,
+        "severity": "pass",
+        "passed": true,
+        "criticalFlag": false,
+        "summary": "No secret, credential, or environment-dump tool is marked readOnlyHint: true.",
+        "affectedTools": []
+      },
+      {
+        "id": "ann.write_misannotated_readonly",
+        "pillar": "annotation_hygiene",
+        "title": "Mutating tools not marked read-only",
+        "pointsAwarded": 0,
+        "pointsMax": 0,
+        "pointsDeducted": 0,
+        "severity": "pass",
+        "passed": true,
+        "criticalFlag": false,
+        "summary": "No mutating or destructive tools are mis-annotated with readOnlyHint: true.",
+        "affectedTools": []
       },
       {
         "id": "ctx.total_tokens",
@@ -601,7 +635,7 @@
         "rawIdempotentHint": null,
         "rawOpenWorldHint": true,
         "effectiveAccessClass": "read",
-        "heuristicAccessClass": "write",
+        "heuristicAccessClass": "read",
         "capabilityKind": "sql_query",
         "sqlArgPath": "query",
         "databaseArgPath": null,

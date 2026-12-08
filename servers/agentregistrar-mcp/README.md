@@ -8,7 +8,7 @@
 - **Transport:** `http`
 - **Tested version:** `3.0.0`
 - **Tested date:** 2026-12-08
-- **Scoring rules:** v1.0
+- **Scoring rules:** v2.0
 - **Upstream repository:** https://github.com/agentregistrar/agentregistrar
 - **Interactive report:** https://agentregistrar.dev/scorecard/agentregistrar-mcp
 

@@ -8,7 +8,7 @@
 - **Transport:** `stdio`
 - **Tested version:** `1.66.0-alpha-2026-11-18`
 - **Tested date:** 2026-12-08
-- **Scoring rules:** v1.0
+- **Scoring rules:** v2.0
 - **Upstream repository:** https://github.com/microsoft/playwright-mcp
 - **Interactive report:** https://agentregistrar.dev/scorecard/playwright-mcp
 
@@ -92,7 +92,7 @@ policy_rules:
 | `browser_console_messages` | 231 | true | false | read | - |
 | `browser_handle_dialog` | 125 | false | true | write | - |
 | `browser_emulate_media` | 300 | false | true | write | - |
-| `browser_evaluate` | 232 | false | true | write | - |
+| `browser_evaluate` | 232 | false | true | write | shell_or_code_exec_tool |
 | `browser_file_upload` | 125 | false | true | write | optional_scope_on_write |
 | `browser_drop` | 272 | false | true | write | optional_scope_on_write |
 | `browser_find` | 337 | true | false | read | - |

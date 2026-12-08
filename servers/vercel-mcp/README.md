@@ -8,56 +8,57 @@
 - **Transport:** `http`
 - **Tested version:** `0.1.0`
 - **Tested date:** 2026-12-08
-- **Scoring rules:** v1.0
+- **Scoring rules:** v2.0
 - **Interactive report:** https://agentregistrar.dev/scorecard/vercel-mcp
 
 ## Summary
 
-**Grade: D (50/100)**
+**Grade: F (40/100)**
 
 Headline finding: 5 secret-read tools marked readOnlyHint: true
 
 ### Critical flags
 
-- ann.secret_read_safety: get_shared_env_var, get_edge_config_token, get_edge_config_tokens, get_project_env, get_custom_environment marked readOnlyHint: true despite matching secret/env read heuristics.
-- ctx.total_tokens: Extreme context tax: 192,219 estimated tokens across 300 tools (exceeds 25,000-token threshold).
+- ann.secret_read_safety: get_shared_env_var, get_edge_config_token, get_edge_config_tokens, get_project_env, filter_project_envs marked readOnlyHint: true despite matching secret/env read heuristics (-12 pts, C+ cap).
 
 ## Pillar scores
 
 | Pillar | Points | Percent |
 | :--- | :---: | :---: |
-| Annotation Hygiene | 16 / 30 | 53% |
+| Annotation Hygiene | 11 / 30 | 37% |
 | Context Efficiency | 2 / 25 | 8% |
-| Scopeability & Schema Safety | 12 / 25 | 48% |
+| Scopeability & Schema Safety | 7 / 25 | 28% |
 | Auth, Transport & Operational Safety | 20 / 20 | 100% |
 
 ## Maintainer fix plan
 
-- **Total tools/list context token footprint** (+12 pts, removes C+ cap, `ctx.total_tokens`): Extreme context tax: 192,219 estimated tokens across 300 tools (exceeds 25,000-token threshold).
+- **Secret/environment read tool safety** (+12 pts penalty removed, removes C+ cap, `ann.secret_read_safety`): get_shared_env_var, get_edge_config_token, get_edge_config_tokens, get_project_env, filter_project_envs marked readOnlyHint: true despite matching secret/env read heuristics (-12 pts, C+ cap).
+  - Affected tools: `get_shared_env_var`, `get_edge_config_token`, `get_edge_config_tokens`, `get_project_env`, `filter_project_envs`
+  - Fix: Set readOnlyHint: false (or remove the tool from default exposure) on any tool that reads environment variables, credentials, tokens, or private keys so read-only agent profiles cannot exfiltrate host secrets.
+- **Total tools/list context token footprint** (+12 pts, `ctx.total_tokens`): Extreme context tax: 192,219 estimated tokens across 300 tools (exceeds 25,000-token threshold).
   - Affected tools: `update_project`, `update_firewall_config`, `create_sandboxes_v4`, `create_sandboxes_v2`, `create_sandboxes_v3`
   - Fix: Offer scoped toolsets or feature flags to trim default tools/list size, tighten verbose descriptions, and split mega-schemas into focused tools.
-- **Secret/environment read tool safety** (+8 pts, removes C+ cap, `ann.secret_read_safety`): get_shared_env_var, get_edge_config_token, get_edge_config_tokens, get_project_env, get_custom_environment marked readOnlyHint: true despite matching secret/env read heuristics.
-  - Affected tools: `get_shared_env_var`, `get_edge_config_token`, `get_edge_config_tokens`, `get_project_env`, `get_custom_environment`
-  - Fix: Set readOnlyHint: false (or remove the tool from default exposure) on any tool that reads environment variables, credentials, tokens, or private keys so read-only agent profiles cannot exfiltrate host secrets.
 - **Read/write separation and focused mutation tools** (+7 pts, `scope.read_write_separation`): 4 combined upsert or wide-surface write tool(s) (manage_board_task, upsert_connector_project_connection, upsert_ai_gateway_budget, upsert_ai_gateway_budget_default) complicate least-privilege scoping.
   - Affected tools: `manage_board_task`, `upsert_connector_project_connection`, `upsert_ai_gateway_budget`, `upsert_ai_gateway_budget_default`
   - Fix: Split combined save_*/upsert_*/manage_* tools into separate create and update actions, and annotate read tools so read-only profiles work without granting write access.
+- **Read-only tool classification accuracy** (+6 pts, `ann.read_classification`): 3 read-verb tool(s) (get_named_sandbox, read_session_file, artifact_query) are annotated destructiveHint: true without readOnlyHint: true.
+  - Affected tools: `get_named_sandbox`, `read_session_file`, `artifact_query`, `web_fetch_vercel_url`
+  - Fix: Mark read-only query/search tools with readOnlyHint: true and destructiveHint: false (overriding OpenAPI POST-verb auto-mapping).
 - **Largest single tool schema size** (+5 pts, `ctx.max_single_tool`): Largest tool update_project consumes 6,170 tokens (target <= 500 tokens).
   - Affected tools: `update_project`, `update_firewall_config`, `create_sandboxes_v4`, `create_sandboxes_v2`, `create_sandboxes_v3`, `create_deployment`, `update_sandbox`, `update_session_network_policy`, +104 more
   - Fix: Split monolithic parameter schemas into narrower tools and remove repetitive inline enum essays from property descriptions.
 - **Total exposed tool count** (+5 pts, `ctx.tool_count`): Exposes 300 tools by default (target <= 15 tools per focused profile).
   - Fix: Support opt-in toolsets (for example --toolsets issues,comments) or pair the server with an Agent Registrar Policy Pack to filter unused tools out of tools/list.
-- **Read-verb tools not marked destructive** (+4 pts, `ann.read_misannotated_destructive`): 2 read-verb tool(s) (get_named_sandbox, read_session_file) are annotated destructiveHint: true without readOnlyHint: true.
-  - Affected tools: `get_named_sandbox`, `read_session_file`
-  - Fix: Override HTTP-verb auto-mapping (such as POST search or query endpoints) so read-only query tools set readOnlyHint: true and destructiveHint: false.
+- **SQL and arbitrary code execution containment** (+5 pts, `scope.unbounded_exec_tools`): Exposes 1 arbitrary shell or code execution tool(s) (sandbox_desktop_run) without a narrow allowlist enum.
+  - Affected tools: `sandbox_desktop_run`
 - **Parameter naming consistency across tools** (+3 pts, `scope.param_consistency`): Parameter naming drift detected across 3 concept(s): groupBy vs group_by; project vs projectId; repo vs repoId.
   - Fix: Standardize shared resource identifier keys across tools (for example use teamId or team_id consistently) so argument policies do not require duplicate rules.
-- **Mutating tools not marked read-only** (+2 pts, `ann.write_misannotated_readonly`): 1 mutating tool(s) (create_observability_query) are annotated readOnlyHint: true.
-  - Affected tools: `create_observability_query`
-  - Fix: Set readOnlyHint: false on all state-mutating tools so read-only policies reliably block writes.
 - **Typed inputSchema and required resource scope on writes** (+2 pts, `scope.schema_strictness`): 36 write tool(s) (open_sandbox_desktop, get_access_to_vercel_url, delete_drive) leave resource-scope parameters optional.
   - Affected tools: `update_rolling_release_config`, `cancel_deployment`, `rerequest_check`, `restore_edge_config_backup`, `revoke_kms_signing_key`, `pause_project`, `request_rollback`, `unpause_project`, +40 more
   - Fix: Declare type: "object" with typed properties on every tool, avoid catch-all additionalProperties: true objects, and mark resource-scope keys (such as team, repo, channel_id, path, or id) as required on write tools.
+- **Verified clean ToolAnnotations coverage** (+1 pts, `ann.clean_coverage`): 1 read-verb tool(s) are marked readOnlyHint: false (291/300 verified clean).
+  - Affected tools: `web_fetch_vercel_url`
+  - Fix: Set explicit MCP ToolAnnotations (readOnlyHint and destructiveHint booleans) accurately on every tool so policy routers can separate reads from writes without guesswork.
 - **Vendor _meta overhead and description brevity** (+1 pts, `ctx.meta_and_bloat`): Overhead detected: _meta is 20.7% of payload bytes; median description is 197 chars (target < 5% _meta and <= 400 chars).
   - Affected tools: `search_vercel_documentation`, `create_git_project`, `open_deployments`, `open_sandbox_desktop`, `get_runtime_logs`, `get_runtime_errors`, `get_project_trace`, `get_agent_run_trace`, +38 more
   - Fix: Keep tool descriptions concise (<= 400 chars median) and move bulky vendor _meta blobs out of tools/list responses.
@@ -67,7 +68,7 @@ Headline finding: 5 secret-read tools marked readOnlyHint: true
 ## Operator quick-fix
 
 - **Policy pack source:** `auto-generated` (see [`agentregistrar.yaml`](./agentregistrar.yaml))
-- **Projected context savings:** 192,219 -> 71,778 tokens (-62.7%)
+- **Projected context savings:** 192,219 -> 72,678 tokens (-62.2%)
 
 ```shell
 npx @agentregistrar/cli targets add vercel-mcp https://mcp.vercel.com --oauth
@@ -291,7 +292,7 @@ policy_rules:
 | `sandbox_desktop_click` | 324 | false | false | write | - |
 | `sandbox_desktop_type` | 226 | false | false | write | - |
 | `sandbox_desktop_key` | 234 | false | false | write | - |
-| `sandbox_desktop_run` | 300 | false | true | write | - |
+| `sandbox_desktop_run` | 300 | false | true | write | shell_or_code_exec_tool |
 | `get_runtime_logs` | 924 | true | false | read | verbose_description |
 | `get_runtime_errors` | 542 | true | false | read | verbose_description |
 | `get_project_trace` | 537 | true | false | read | verbose_description |
@@ -302,7 +303,7 @@ policy_rules:
 | `list_security_vulnerabilities` | 770 | true | false | read | verbose_description |
 | `get_security_vulnerability` | 355 | true | false | read | - |
 | `get_access_to_vercel_url` | 315 | false | false | write | verbose_description, optional_scope_on_write |
-| `web_fetch_vercel_url` | 231 | false | false | write | - |
+| `web_fetch_vercel_url` | 231 | false | false | write | read_marked_non_readonly |
 | `authorize_team_sso` | 270 | false | false | write | verbose_description |
 | `authorize_team_access` | 271 | false | false | write | verbose_description |
 | `submit_feedback` | 443 | false | false | write | verbose_description |
@@ -439,7 +440,7 @@ policy_rules:
 | `get_vercel_ci_invocation_tree` | 378 | true | false | read | - |
 | `get_webhooks` | 262 | true | false | read | - |
 | `list_projects` | 1,129 | true | false | read | - |
-| `filter_project_envs` | 697 | true | false | read | - |
+| `filter_project_envs` | 697 | true | false | write | secret_read_marked_readonly |
 | `get_deployment` | 465 | true | false | read | - |
 | `list_connectors` | 573 | true | false | read | - |
 | `list_connector_project_connections` | 394 | true | false | read | - |
@@ -448,7 +449,7 @@ policy_rules:
 | `get_observability_schema` | 220 | true | false | read | - |
 | `list_flags_v2` | 901 | true | false | read | verbose_description |
 | `list_named_sandboxes` | 703 | true | false | read | - |
-| `get_named_sandbox` | 458 | false | true | write | read_misannotated_destructive, optional_scope_on_write |
+| `get_named_sandbox` | 458 | false | true | write | optional_scope_on_write, read_misannotated_destructive |
 | `list_sessions` | 527 | true | false | read | - |
 | `get_session` | 295 | true | false | read | - |
 | `list_session_commands` | 313 | true | false | read | - |
@@ -479,7 +480,7 @@ policy_rules:
 | `get_domain_verification_record` | 325 | true | false | read | - |
 | `get_project` | 361 | true | false | read | - |
 | `list_project_custom_environments` | 354 | true | false | read | - |
-| `get_custom_environment` | 373 | true | false | write | secret_read_marked_readonly |
+| `get_custom_environment` | 373 | true | false | read | - |
 | `list_project_domains` | 883 | true | false | read | - |
 | `get_project_domain` | 321 | true | false | read | - |
 | `update_ai_gateway_rule` | 729 | false | true | write | verbose_description, optional_scope_on_write |
@@ -546,7 +547,7 @@ policy_rules:
 | `assign_alias` | 487 | false | true | write | - |
 | `create_record` | 2,402 | false | true | write | mega_schema, optional_scope_on_write |
 | `upload_file` | 357 | false | true | write | optional_scope_on_write |
-| `create_observability_query` | 902 | true | false | read | write_misannotated_readonly |
+| `create_observability_query` | 902 | true | false | read | - |
 | `create_sandboxes_v2` | 4,750 | false | true | write | mega_schema, optional_scope_on_write |
 | `run_session_command` | 790 | false | true | write | - |
 | `kill_session_command` | 475 | false | true | write | - |
@@ -561,7 +562,7 @@ policy_rules:
 | `create_sandboxes_sessions_by_session_id_snapshot_v3` | 519 | false | true | write | verbose_description |
 | `create_sandboxes_v4` | 4,849 | false | true | write | mega_schema, verbose_description, optional_scope_on_write |
 | `create_or_transfer_domain` | 519 | false | true | write | verbose_description, optional_scope_on_write |
-| `artifact_query` | 322 | false | true | write | optional_scope_on_write |
+| `artifact_query` | 322 | false | true | write | optional_scope_on_write, read_misannotated_destructive |
 | `record_events` | 682 | false | true | write | optional_scope_on_write |
 | `issue_cert` | 298 | false | true | write | optional_scope_on_write |
 | `verify_project_domain` | 390 | false | true | write | loose_input_schema |

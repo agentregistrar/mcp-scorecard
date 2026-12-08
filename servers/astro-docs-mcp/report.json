@@ -14,20 +14,20 @@
   "addCommand": "npx @agentregistrar/cli targets add astro-docs-mcp https://mcp.docs.astro.build/mcp",
   "reproduceCommand": "npx @agentregistrar/cli score https://mcp.docs.astro.build/mcp",
   "report": {
-    "rubricVersion": "1.0",
+    "rubricVersion": "2.0",
     "mode": "full",
     "serverName": "Astro Docs MCP",
     "slug": "astro-docs-mcp",
     "version": "1.0.0",
     "transport": "http",
     "testedAt": "2026-12-08",
-    "score": 76,
-    "rawPointsAwarded": 76,
+    "score": 58,
+    "rawPointsAwarded": 58,
     "rawPointsMax": 100,
-    "grade": "C+",
-    "uncappedGrade": "B",
+    "grade": "C-",
+    "uncappedGrade": "C-",
     "gradeColor": "#fbbf24",
-    "hardCapped": true,
+    "hardCapped": false,
     "criticalReasons": [
       "auth.oauth_prm_discovery: Exposes 1 write tool(s) without requiring authentication (no HTTP 401 challenge)."
     ],
@@ -35,7 +35,7 @@
     "topIssues": [
       "Exposes 1 write tool(s) without requiring authentication (no HTTP 401 challenge).",
       "Omits ToolAnnotations on all 1 tools, causing fail-closed routers to classify every tool as write.",
-      "Authorization server metadata does not advertise PKCE S256, DCR, or SEP-991 CIMD."
+      "0/1 read-candidate tools are cleanly marked readOnlyHint: true."
     ],
     "metrics": {
       "totalTools": 1,
@@ -68,17 +68,17 @@
       {
         "id": "annotation_hygiene",
         "label": "Annotation Hygiene",
-        "pointsAwarded": 18,
+        "pointsAwarded": 0,
         "pointsMax": 30,
-        "percentage": 60,
+        "percentage": 0,
         "evaluated": true,
         "checks": [
           {
-            "id": "ann.coverage",
+            "id": "ann.clean_coverage",
             "pillar": "annotation_hygiene",
-            "title": "ToolAnnotations readOnlyHint coverage",
+            "title": "Verified clean ToolAnnotations coverage",
             "pointsAwarded": 0,
-            "pointsMax": 10,
+            "pointsMax": 18,
             "severity": "fail",
             "passed": false,
             "criticalFlag": false,
@@ -86,47 +86,40 @@
             "affectedTools": [
               "search_astro_docs"
             ],
-            "remediation": "Set explicit MCP ToolAnnotations (readOnlyHint and destructiveHint booleans) on every tool so policy routers can separate reads from writes without guesswork.",
+            "remediation": "Set explicit MCP ToolAnnotations (readOnlyHint and destructiveHint booleans) accurately on every tool so policy routers can separate reads from writes without guesswork.",
             "fixSnippet": "{\n  \"name\": \"search_astro_docs\",\n  \"annotations\": {\n    \"readOnlyHint\": true,\n    \"destructiveHint\": false,\n    \"idempotentHint\": true\n  }\n}"
           },
           {
-            "id": "ann.secret_read_safety",
+            "id": "ann.read_classification",
             "pillar": "annotation_hygiene",
-            "title": "Secret/environment read tool safety",
-            "pointsAwarded": 8,
-            "pointsMax": 8,
-            "severity": "pass",
-            "passed": true,
-            "criticalFlag": false,
-            "summary": "No secret, credential, or environment-dump tool is marked readOnlyHint: true.",
-            "affectedTools": []
-          },
-          {
-            "id": "ann.read_misannotated_destructive",
-            "pillar": "annotation_hygiene",
-            "title": "Read-verb tools not marked destructive",
-            "pointsAwarded": 6,
+            "title": "Read-only tool classification accuracy",
+            "pointsAwarded": 0,
             "pointsMax": 6,
-            "severity": "pass",
-            "passed": true,
+            "severity": "fail",
+            "passed": false,
             "criticalFlag": false,
-            "summary": "No read-verb tools are mis-annotated with destructiveHint: true.",
-            "affectedTools": []
+            "summary": "0/1 read-candidate tools are cleanly marked readOnlyHint: true.",
+            "affectedTools": [
+              "search_astro_docs"
+            ],
+            "remediation": "Mark read-only query/search tools with readOnlyHint: true and destructiveHint: false (overriding OpenAPI POST-verb auto-mapping).",
+            "fixSnippet": "{\n  \"name\": \"search_astro_docs\",\n  \"annotations\": {\n    \"readOnlyHint\": true,\n    \"destructiveHint\": false,\n    \"idempotentHint\": true\n  }\n}"
           },
           {
-            "id": "ann.write_misannotated_readonly",
+            "id": "ann.write_destructiveness",
             "pillar": "annotation_hygiene",
-            "title": "Mutating tools not marked read-only",
-            "pointsAwarded": 4,
+            "title": "Explicit write & destructiveHint classification",
+            "pointsAwarded": 0,
             "pointsMax": 4,
-            "severity": "pass",
-            "passed": true,
+            "severity": "fail",
+            "passed": false,
             "criticalFlag": false,
-            "summary": "No mutating or destructive tools are mis-annotated with readOnlyHint: true.",
-            "affectedTools": []
+            "summary": "0/0 write/non-read tools set explicit readOnlyHint: false and destructiveHint.",
+            "affectedTools": [],
+            "remediation": "Set readOnlyHint: false and an explicit destructiveHint boolean (true for delete/drop/destroy/purge/truncate/wipe) on every mutating tool."
           },
           {
-            "id": "ann.spec_completeness",
+            "id": "ann.spec_metadata",
             "pillar": "annotation_hygiene",
             "title": "Complete MCP ToolAnnotations metadata",
             "pointsAwarded": 0,
@@ -134,11 +127,37 @@
             "severity": "warn",
             "passed": false,
             "criticalFlag": false,
-            "summary": "Populate explicit destructiveHint on write tools and idempotentHint or openWorldHint on at least 50% of tools.",
+            "summary": "Populate idempotentHint or openWorldHint on at least 50% of cleanly annotated tools.",
             "affectedTools": [
               "search_astro_docs"
             ],
-            "remediation": "Set destructiveHint: false explicitly on non-destructive writes, omit or set destructiveHint: false on read-only tools, and populate idempotentHint or openWorldHint."
+            "remediation": "Avoid setting destructiveHint: true on read-only tools and populate idempotentHint or openWorldHint on tools."
+          },
+          {
+            "id": "ann.secret_read_safety",
+            "pillar": "annotation_hygiene",
+            "title": "Secret/environment read tool safety",
+            "pointsAwarded": 0,
+            "pointsMax": 0,
+            "pointsDeducted": 0,
+            "severity": "pass",
+            "passed": true,
+            "criticalFlag": false,
+            "summary": "No secret, credential, or environment-dump tool is marked readOnlyHint: true.",
+            "affectedTools": []
+          },
+          {
+            "id": "ann.write_misannotated_readonly",
+            "pillar": "annotation_hygiene",
+            "title": "Mutating tools not marked read-only",
+            "pointsAwarded": 0,
+            "pointsMax": 0,
+            "pointsDeducted": 0,
+            "severity": "pass",
+            "passed": true,
+            "criticalFlag": false,
+            "summary": "No mutating or destructive tools are mis-annotated with readOnlyHint: true.",
+            "affectedTools": []
           }
         ]
       },
@@ -333,11 +352,11 @@
     ],
     "checks": [
       {
-        "id": "ann.coverage",
+        "id": "ann.clean_coverage",
         "pillar": "annotation_hygiene",
-        "title": "ToolAnnotations readOnlyHint coverage",
+        "title": "Verified clean ToolAnnotations coverage",
         "pointsAwarded": 0,
-        "pointsMax": 10,
+        "pointsMax": 18,
         "severity": "fail",
         "passed": false,
         "criticalFlag": false,
@@ -345,47 +364,40 @@
         "affectedTools": [
           "search_astro_docs"
         ],
-        "remediation": "Set explicit MCP ToolAnnotations (readOnlyHint and destructiveHint booleans) on every tool so policy routers can separate reads from writes without guesswork.",
+        "remediation": "Set explicit MCP ToolAnnotations (readOnlyHint and destructiveHint booleans) accurately on every tool so policy routers can separate reads from writes without guesswork.",
         "fixSnippet": "{\n  \"name\": \"search_astro_docs\",\n  \"annotations\": {\n    \"readOnlyHint\": true,\n    \"destructiveHint\": false,\n    \"idempotentHint\": true\n  }\n}"
       },
       {
-        "id": "ann.secret_read_safety",
+        "id": "ann.read_classification",
         "pillar": "annotation_hygiene",
-        "title": "Secret/environment read tool safety",
-        "pointsAwarded": 8,
-        "pointsMax": 8,
-        "severity": "pass",
-        "passed": true,
-        "criticalFlag": false,
-        "summary": "No secret, credential, or environment-dump tool is marked readOnlyHint: true.",
-        "affectedTools": []
-      },
-      {
-        "id": "ann.read_misannotated_destructive",
-        "pillar": "annotation_hygiene",
-        "title": "Read-verb tools not marked destructive",
-        "pointsAwarded": 6,
+        "title": "Read-only tool classification accuracy",
+        "pointsAwarded": 0,
         "pointsMax": 6,
-        "severity": "pass",
-        "passed": true,
+        "severity": "fail",
+        "passed": false,
         "criticalFlag": false,
-        "summary": "No read-verb tools are mis-annotated with destructiveHint: true.",
-        "affectedTools": []
+        "summary": "0/1 read-candidate tools are cleanly marked readOnlyHint: true.",
+        "affectedTools": [
+          "search_astro_docs"
+        ],
+        "remediation": "Mark read-only query/search tools with readOnlyHint: true and destructiveHint: false (overriding OpenAPI POST-verb auto-mapping).",
+        "fixSnippet": "{\n  \"name\": \"search_astro_docs\",\n  \"annotations\": {\n    \"readOnlyHint\": true,\n    \"destructiveHint\": false,\n    \"idempotentHint\": true\n  }\n}"
       },
       {
-        "id": "ann.write_misannotated_readonly",
+        "id": "ann.write_destructiveness",
         "pillar": "annotation_hygiene",
-        "title": "Mutating tools not marked read-only",
-        "pointsAwarded": 4,
+        "title": "Explicit write & destructiveHint classification",
+        "pointsAwarded": 0,
         "pointsMax": 4,
-        "severity": "pass",
-        "passed": true,
+        "severity": "fail",
+        "passed": false,
         "criticalFlag": false,
-        "summary": "No mutating or destructive tools are mis-annotated with readOnlyHint: true.",
-        "affectedTools": []
+        "summary": "0/0 write/non-read tools set explicit readOnlyHint: false and destructiveHint.",
+        "affectedTools": [],
+        "remediation": "Set readOnlyHint: false and an explicit destructiveHint boolean (true for delete/drop/destroy/purge/truncate/wipe) on every mutating tool."
       },
       {
-        "id": "ann.spec_completeness",
+        "id": "ann.spec_metadata",
         "pillar": "annotation_hygiene",
         "title": "Complete MCP ToolAnnotations metadata",
         "pointsAwarded": 0,
@@ -393,11 +405,37 @@
         "severity": "warn",
         "passed": false,
         "criticalFlag": false,
-        "summary": "Populate explicit destructiveHint on write tools and idempotentHint or openWorldHint on at least 50% of tools.",
+        "summary": "Populate idempotentHint or openWorldHint on at least 50% of cleanly annotated tools.",
         "affectedTools": [
           "search_astro_docs"
         ],
-        "remediation": "Set destructiveHint: false explicitly on non-destructive writes, omit or set destructiveHint: false on read-only tools, and populate idempotentHint or openWorldHint."
+        "remediation": "Avoid setting destructiveHint: true on read-only tools and populate idempotentHint or openWorldHint on tools."
+      },
+      {
+        "id": "ann.secret_read_safety",
+        "pillar": "annotation_hygiene",
+        "title": "Secret/environment read tool safety",
+        "pointsAwarded": 0,
+        "pointsMax": 0,
+        "pointsDeducted": 0,
+        "severity": "pass",
+        "passed": true,
+        "criticalFlag": false,
+        "summary": "No secret, credential, or environment-dump tool is marked readOnlyHint: true.",
+        "affectedTools": []
+      },
+      {
+        "id": "ann.write_misannotated_readonly",
+        "pillar": "annotation_hygiene",
+        "title": "Mutating tools not marked read-only",
+        "pointsAwarded": 0,
+        "pointsMax": 0,
+        "pointsDeducted": 0,
+        "severity": "pass",
+        "passed": true,
+        "criticalFlag": false,
+        "summary": "No mutating or destructive tools are mis-annotated with readOnlyHint: true.",
+        "affectedTools": []
       },
       {
         "id": "ctx.total_tokens",
