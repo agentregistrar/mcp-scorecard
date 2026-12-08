@@ -1,0 +1,673 @@
+{
+  "schemaVersion": 1,
+  "slug": "langfuse-docs-mcp",
+  "name": "Langfuse Docs MCP",
+  "vendor": "Langfuse",
+  "category": "Docs and knowledge base",
+  "transport": "http",
+  "version": "0.1.0",
+  "repoUrl": "https://github.com/langfuse/langfuse-docs",
+  "endpoint": "https://langfuse.com/api/mcp",
+  "packageName": null,
+  "testedAt": "2026-12-08",
+  "yamlSource": "auto-generated",
+  "addCommand": "npx @agentregistrar/cli targets add langfuse-docs-mcp https://langfuse.com/api/mcp",
+  "reproduceCommand": "npx @agentregistrar/cli score https://langfuse.com/api/mcp",
+  "report": {
+    "rubricVersion": "1.0",
+    "mode": "full",
+    "serverName": "Langfuse Docs MCP",
+    "slug": "langfuse-docs-mcp",
+    "version": "0.1.0",
+    "transport": "http",
+    "testedAt": "2026-12-08",
+    "score": 82,
+    "rawPointsAwarded": 82,
+    "rawPointsMax": 100,
+    "grade": "C+",
+    "uncappedGrade": "B+",
+    "gradeColor": "#fbbf24",
+    "hardCapped": true,
+    "criticalReasons": [
+      "auth.oauth_prm_discovery: Exposes 1 write tool(s) without requiring authentication (no HTTP 401 challenge)."
+    ],
+    "headlineFinding": "Unauthenticated write tools exposed without HTTP 401",
+    "topIssues": [
+      "Exposes 1 write tool(s) without requiring authentication (no HTTP 401 challenge).",
+      "Authorization server metadata does not advertise PKCE S256, DCR, or SEP-991 CIMD.",
+      "3/4 tools (75%) define annotations.readOnlyHint."
+    ],
+    "metrics": {
+      "totalTools": 4,
+      "annotatedTools": 3,
+      "annotationCoveragePct": 75,
+      "effectiveReadTools": 3,
+      "effectiveWriteTools": 1,
+      "sqlTools": 0,
+      "execTools": 0,
+      "secretReadFlaggedTools": 0,
+      "misannotatedReadTools": 0,
+      "misannotatedWriteTools": 0,
+      "totalTokens": 1014,
+      "maxSingleToolTokens": 331,
+      "maxSingleToolName": "submitFeedback",
+      "medianDescriptionChars": 451,
+      "metaBytesPct": 0,
+      "driftingParamFamilies": []
+    },
+    "projectedSavings": {
+      "rawTools": 4,
+      "scopedTools": 3,
+      "rawTokens": 1014,
+      "scopedTokens": 683,
+      "savedTokens": 331,
+      "savingsPercent": 32.6,
+      "posture": "read_only_baseline"
+    },
+    "pillars": [
+      {
+        "id": "annotation_hygiene",
+        "label": "Annotation Hygiene",
+        "pointsAwarded": 26,
+        "pointsMax": 30,
+        "percentage": 87,
+        "evaluated": true,
+        "checks": [
+          {
+            "id": "ann.coverage",
+            "pillar": "annotation_hygiene",
+            "title": "ToolAnnotations readOnlyHint coverage",
+            "pointsAwarded": 8,
+            "pointsMax": 10,
+            "severity": "warn",
+            "passed": false,
+            "criticalFlag": false,
+            "summary": "3/4 tools (75%) define annotations.readOnlyHint.",
+            "affectedTools": [
+              "submitFeedback"
+            ],
+            "remediation": "Set explicit MCP ToolAnnotations (readOnlyHint and destructiveHint booleans) on every tool so policy routers can separate reads from writes without guesswork.",
+            "fixSnippet": "{\n  \"name\": \"submitFeedback\",\n  \"annotations\": {\n    \"readOnlyHint\": true,\n    \"destructiveHint\": false,\n    \"idempotentHint\": true\n  }\n}"
+          },
+          {
+            "id": "ann.secret_read_safety",
+            "pillar": "annotation_hygiene",
+            "title": "Secret/environment read tool safety",
+            "pointsAwarded": 8,
+            "pointsMax": 8,
+            "severity": "pass",
+            "passed": true,
+            "criticalFlag": false,
+            "summary": "No secret, credential, or environment-dump tool is marked readOnlyHint: true.",
+            "affectedTools": []
+          },
+          {
+            "id": "ann.read_misannotated_destructive",
+            "pillar": "annotation_hygiene",
+            "title": "Read-verb tools not marked destructive",
+            "pointsAwarded": 6,
+            "pointsMax": 6,
+            "severity": "pass",
+            "passed": true,
+            "criticalFlag": false,
+            "summary": "No read-verb tools are mis-annotated with destructiveHint: true.",
+            "affectedTools": []
+          },
+          {
+            "id": "ann.write_misannotated_readonly",
+            "pillar": "annotation_hygiene",
+            "title": "Mutating tools not marked read-only",
+            "pointsAwarded": 4,
+            "pointsMax": 4,
+            "severity": "pass",
+            "passed": true,
+            "criticalFlag": false,
+            "summary": "No mutating or destructive tools are mis-annotated with readOnlyHint: true.",
+            "affectedTools": []
+          },
+          {
+            "id": "ann.spec_completeness",
+            "pillar": "annotation_hygiene",
+            "title": "Complete MCP ToolAnnotations metadata",
+            "pointsAwarded": 0,
+            "pointsMax": 2,
+            "severity": "warn",
+            "passed": false,
+            "criticalFlag": false,
+            "summary": "Populate explicit destructiveHint on write tools and idempotentHint or openWorldHint on at least 50% of tools.",
+            "affectedTools": [
+              "submitFeedback"
+            ],
+            "remediation": "Set destructiveHint: false explicitly on non-destructive writes, omit or set destructiveHint: false on read-only tools, and populate idempotentHint or openWorldHint."
+          }
+        ]
+      },
+      {
+        "id": "context_efficiency",
+        "label": "Context Efficiency",
+        "pointsAwarded": 24,
+        "pointsMax": 25,
+        "percentage": 96,
+        "evaluated": true,
+        "checks": [
+          {
+            "id": "ctx.total_tokens",
+            "pillar": "context_efficiency",
+            "title": "Total tools/list context token footprint",
+            "pointsAwarded": 12,
+            "pointsMax": 12,
+            "severity": "pass",
+            "passed": true,
+            "criticalFlag": false,
+            "summary": "Compact tool surface: 1,014 estimated tokens across 4 tools.",
+            "affectedTools": []
+          },
+          {
+            "id": "ctx.max_single_tool",
+            "pillar": "context_efficiency",
+            "title": "Largest single tool schema size",
+            "pointsAwarded": 5,
+            "pointsMax": 5,
+            "severity": "pass",
+            "passed": true,
+            "criticalFlag": false,
+            "summary": "Largest tool (submitFeedback) is 331 tokens (<= 500).",
+            "affectedTools": []
+          },
+          {
+            "id": "ctx.tool_count",
+            "pillar": "context_efficiency",
+            "title": "Total exposed tool count",
+            "pointsAwarded": 5,
+            "pointsMax": 5,
+            "severity": "pass",
+            "passed": true,
+            "criticalFlag": false,
+            "summary": "Focused surface with 4 exposed tools (<= 15).",
+            "affectedTools": []
+          },
+          {
+            "id": "ctx.meta_and_bloat",
+            "pillar": "context_efficiency",
+            "title": "Vendor _meta overhead and description brevity",
+            "pointsAwarded": 2,
+            "pointsMax": 3,
+            "severity": "warn",
+            "passed": false,
+            "criticalFlag": false,
+            "summary": "Overhead detected: _meta is 0% of payload bytes; median description is 451 chars (target < 5% _meta and <= 400 chars).",
+            "affectedTools": [
+              "submitFeedback",
+              "searchLangfuseDocs",
+              "getLangfuseDocsPage"
+            ],
+            "remediation": "Keep tool descriptions concise (<= 400 chars median) and move bulky vendor _meta blobs out of tools/list responses."
+          }
+        ]
+      },
+      {
+        "id": "scopeability",
+        "label": "Scopeability & Schema Safety",
+        "pointsAwarded": 24,
+        "pointsMax": 25,
+        "percentage": 96,
+        "evaluated": true,
+        "checks": [
+          {
+            "id": "scope.read_write_separation",
+            "pillar": "scopeability",
+            "title": "Read/write separation and focused mutation tools",
+            "pointsAwarded": 7,
+            "pointsMax": 7,
+            "severity": "pass",
+            "passed": true,
+            "criticalFlag": false,
+            "summary": "Clean separation between read tools and focused write tools.",
+            "affectedTools": []
+          },
+          {
+            "id": "scope.unbounded_exec_tools",
+            "pillar": "scopeability",
+            "title": "SQL and arbitrary code execution containment",
+            "pointsAwarded": 6,
+            "pointsMax": 6,
+            "severity": "pass",
+            "passed": true,
+            "criticalFlag": false,
+            "summary": "No unbounded SQL or arbitrary shell/code execution tools exposed.",
+            "affectedTools": []
+          },
+          {
+            "id": "scope.schema_strictness",
+            "pillar": "scopeability",
+            "title": "Typed inputSchema and required resource scope on writes",
+            "pointsAwarded": 6,
+            "pointsMax": 6,
+            "severity": "pass",
+            "passed": true,
+            "criticalFlag": false,
+            "summary": "All tools declare typed object schemas and write tools require explicit resource-scope parameters.",
+            "affectedTools": []
+          },
+          {
+            "id": "scope.param_consistency",
+            "pillar": "scopeability",
+            "title": "Parameter naming consistency across tools",
+            "pointsAwarded": 3,
+            "pointsMax": 3,
+            "severity": "pass",
+            "passed": true,
+            "criticalFlag": false,
+            "summary": "Consistent parameter naming across tools for shared resource identifiers.",
+            "affectedTools": []
+          },
+          {
+            "id": "scope.descriptions_and_output",
+            "pillar": "scopeability",
+            "title": "Tool descriptions and structured title/outputSchema",
+            "pointsAwarded": 2,
+            "pointsMax": 3,
+            "severity": "info",
+            "passed": false,
+            "criticalFlag": false,
+            "summary": "All tools have descriptions, but only 0/4 expose MCP title or outputSchema (< 50%).",
+            "affectedTools": [],
+            "remediation": "Add concise descriptions (>= 10 chars) to every tool and expose MCP title or outputSchema metadata."
+          }
+        ]
+      },
+      {
+        "id": "auth_transport",
+        "label": "Auth, Transport & Operational Safety",
+        "pointsAwarded": 8,
+        "pointsMax": 20,
+        "percentage": 40,
+        "evaluated": true,
+        "checks": [
+          {
+            "id": "auth.https_transport",
+            "pillar": "auth_transport",
+            "title": "HTTPS transport security",
+            "pointsAwarded": 5,
+            "pointsMax": 5,
+            "severity": "pass",
+            "passed": true,
+            "criticalFlag": false,
+            "summary": "Remote MCP endpoint enforces HTTPS.",
+            "affectedTools": []
+          },
+          {
+            "id": "auth.oauth_prm_discovery",
+            "pillar": "auth_transport",
+            "title": "OAuth 2.1 Protected Resource Metadata (RFC 9728)",
+            "pointsAwarded": 0,
+            "pointsMax": 7,
+            "severity": "critical",
+            "passed": false,
+            "criticalFlag": true,
+            "summary": "Exposes 1 write tool(s) without requiring authentication (no HTTP 401 challenge).",
+            "affectedTools": [],
+            "remediation": "Return HTTP 401 with WWW-Authenticate Bearer resource_metadata on unauthenticated requests and publish /.well-known/oauth-protected-resource (RFC 9728)."
+          },
+          {
+            "id": "auth.oauth_modern_flow",
+            "pillar": "auth_transport",
+            "title": "OAuth 2.1 PKCE S256 and client registration (DCR/CIMD)",
+            "pointsAwarded": 0,
+            "pointsMax": 5,
+            "severity": "warn",
+            "passed": false,
+            "criticalFlag": false,
+            "summary": "Authorization server metadata does not advertise PKCE S256, DCR, or SEP-991 CIMD.",
+            "affectedTools": [],
+            "remediation": "Advertise S256 in code_challenge_methods_supported and enable Dynamic Client Registration (registration_endpoint) or SEP-991 CIMD."
+          },
+          {
+            "id": "auth.introspect_latency",
+            "pillar": "auth_transport",
+            "title": "Connect and tools/list latency",
+            "pointsAwarded": 3,
+            "pointsMax": 3,
+            "severity": "pass",
+            "passed": true,
+            "criticalFlag": false,
+            "summary": "Connect + tools/list completed in 262 ms (target < 2,000 ms).",
+            "affectedTools": []
+          }
+        ]
+      }
+    ],
+    "checks": [
+      {
+        "id": "ann.coverage",
+        "pillar": "annotation_hygiene",
+        "title": "ToolAnnotations readOnlyHint coverage",
+        "pointsAwarded": 8,
+        "pointsMax": 10,
+        "severity": "warn",
+        "passed": false,
+        "criticalFlag": false,
+        "summary": "3/4 tools (75%) define annotations.readOnlyHint.",
+        "affectedTools": [
+          "submitFeedback"
+        ],
+        "remediation": "Set explicit MCP ToolAnnotations (readOnlyHint and destructiveHint booleans) on every tool so policy routers can separate reads from writes without guesswork.",
+        "fixSnippet": "{\n  \"name\": \"submitFeedback\",\n  \"annotations\": {\n    \"readOnlyHint\": true,\n    \"destructiveHint\": false,\n    \"idempotentHint\": true\n  }\n}"
+      },
+      {
+        "id": "ann.secret_read_safety",
+        "pillar": "annotation_hygiene",
+        "title": "Secret/environment read tool safety",
+        "pointsAwarded": 8,
+        "pointsMax": 8,
+        "severity": "pass",
+        "passed": true,
+        "criticalFlag": false,
+        "summary": "No secret, credential, or environment-dump tool is marked readOnlyHint: true.",
+        "affectedTools": []
+      },
+      {
+        "id": "ann.read_misannotated_destructive",
+        "pillar": "annotation_hygiene",
+        "title": "Read-verb tools not marked destructive",
+        "pointsAwarded": 6,
+        "pointsMax": 6,
+        "severity": "pass",
+        "passed": true,
+        "criticalFlag": false,
+        "summary": "No read-verb tools are mis-annotated with destructiveHint: true.",
+        "affectedTools": []
+      },
+      {
+        "id": "ann.write_misannotated_readonly",
+        "pillar": "annotation_hygiene",
+        "title": "Mutating tools not marked read-only",
+        "pointsAwarded": 4,
+        "pointsMax": 4,
+        "severity": "pass",
+        "passed": true,
+        "criticalFlag": false,
+        "summary": "No mutating or destructive tools are mis-annotated with readOnlyHint: true.",
+        "affectedTools": []
+      },
+      {
+        "id": "ann.spec_completeness",
+        "pillar": "annotation_hygiene",
+        "title": "Complete MCP ToolAnnotations metadata",
+        "pointsAwarded": 0,
+        "pointsMax": 2,
+        "severity": "warn",
+        "passed": false,
+        "criticalFlag": false,
+        "summary": "Populate explicit destructiveHint on write tools and idempotentHint or openWorldHint on at least 50% of tools.",
+        "affectedTools": [
+          "submitFeedback"
+        ],
+        "remediation": "Set destructiveHint: false explicitly on non-destructive writes, omit or set destructiveHint: false on read-only tools, and populate idempotentHint or openWorldHint."
+      },
+      {
+        "id": "ctx.total_tokens",
+        "pillar": "context_efficiency",
+        "title": "Total tools/list context token footprint",
+        "pointsAwarded": 12,
+        "pointsMax": 12,
+        "severity": "pass",
+        "passed": true,
+        "criticalFlag": false,
+        "summary": "Compact tool surface: 1,014 estimated tokens across 4 tools.",
+        "affectedTools": []
+      },
+      {
+        "id": "ctx.max_single_tool",
+        "pillar": "context_efficiency",
+        "title": "Largest single tool schema size",
+        "pointsAwarded": 5,
+        "pointsMax": 5,
+        "severity": "pass",
+        "passed": true,
+        "criticalFlag": false,
+        "summary": "Largest tool (submitFeedback) is 331 tokens (<= 500).",
+        "affectedTools": []
+      },
+      {
+        "id": "ctx.tool_count",
+        "pillar": "context_efficiency",
+        "title": "Total exposed tool count",
+        "pointsAwarded": 5,
+        "pointsMax": 5,
+        "severity": "pass",
+        "passed": true,
+        "criticalFlag": false,
+        "summary": "Focused surface with 4 exposed tools (<= 15).",
+        "affectedTools": []
+      },
+      {
+        "id": "ctx.meta_and_bloat",
+        "pillar": "context_efficiency",
+        "title": "Vendor _meta overhead and description brevity",
+        "pointsAwarded": 2,
+        "pointsMax": 3,
+        "severity": "warn",
+        "passed": false,
+        "criticalFlag": false,
+        "summary": "Overhead detected: _meta is 0% of payload bytes; median description is 451 chars (target < 5% _meta and <= 400 chars).",
+        "affectedTools": [
+          "submitFeedback",
+          "searchLangfuseDocs",
+          "getLangfuseDocsPage"
+        ],
+        "remediation": "Keep tool descriptions concise (<= 400 chars median) and move bulky vendor _meta blobs out of tools/list responses."
+      },
+      {
+        "id": "scope.read_write_separation",
+        "pillar": "scopeability",
+        "title": "Read/write separation and focused mutation tools",
+        "pointsAwarded": 7,
+        "pointsMax": 7,
+        "severity": "pass",
+        "passed": true,
+        "criticalFlag": false,
+        "summary": "Clean separation between read tools and focused write tools.",
+        "affectedTools": []
+      },
+      {
+        "id": "scope.unbounded_exec_tools",
+        "pillar": "scopeability",
+        "title": "SQL and arbitrary code execution containment",
+        "pointsAwarded": 6,
+        "pointsMax": 6,
+        "severity": "pass",
+        "passed": true,
+        "criticalFlag": false,
+        "summary": "No unbounded SQL or arbitrary shell/code execution tools exposed.",
+        "affectedTools": []
+      },
+      {
+        "id": "scope.schema_strictness",
+        "pillar": "scopeability",
+        "title": "Typed inputSchema and required resource scope on writes",
+        "pointsAwarded": 6,
+        "pointsMax": 6,
+        "severity": "pass",
+        "passed": true,
+        "criticalFlag": false,
+        "summary": "All tools declare typed object schemas and write tools require explicit resource-scope parameters.",
+        "affectedTools": []
+      },
+      {
+        "id": "scope.param_consistency",
+        "pillar": "scopeability",
+        "title": "Parameter naming consistency across tools",
+        "pointsAwarded": 3,
+        "pointsMax": 3,
+        "severity": "pass",
+        "passed": true,
+        "criticalFlag": false,
+        "summary": "Consistent parameter naming across tools for shared resource identifiers.",
+        "affectedTools": []
+      },
+      {
+        "id": "scope.descriptions_and_output",
+        "pillar": "scopeability",
+        "title": "Tool descriptions and structured title/outputSchema",
+        "pointsAwarded": 2,
+        "pointsMax": 3,
+        "severity": "info",
+        "passed": false,
+        "criticalFlag": false,
+        "summary": "All tools have descriptions, but only 0/4 expose MCP title or outputSchema (< 50%).",
+        "affectedTools": [],
+        "remediation": "Add concise descriptions (>= 10 chars) to every tool and expose MCP title or outputSchema metadata."
+      },
+      {
+        "id": "auth.https_transport",
+        "pillar": "auth_transport",
+        "title": "HTTPS transport security",
+        "pointsAwarded": 5,
+        "pointsMax": 5,
+        "severity": "pass",
+        "passed": true,
+        "criticalFlag": false,
+        "summary": "Remote MCP endpoint enforces HTTPS.",
+        "affectedTools": []
+      },
+      {
+        "id": "auth.oauth_prm_discovery",
+        "pillar": "auth_transport",
+        "title": "OAuth 2.1 Protected Resource Metadata (RFC 9728)",
+        "pointsAwarded": 0,
+        "pointsMax": 7,
+        "severity": "critical",
+        "passed": false,
+        "criticalFlag": true,
+        "summary": "Exposes 1 write tool(s) without requiring authentication (no HTTP 401 challenge).",
+        "affectedTools": [],
+        "remediation": "Return HTTP 401 with WWW-Authenticate Bearer resource_metadata on unauthenticated requests and publish /.well-known/oauth-protected-resource (RFC 9728)."
+      },
+      {
+        "id": "auth.oauth_modern_flow",
+        "pillar": "auth_transport",
+        "title": "OAuth 2.1 PKCE S256 and client registration (DCR/CIMD)",
+        "pointsAwarded": 0,
+        "pointsMax": 5,
+        "severity": "warn",
+        "passed": false,
+        "criticalFlag": false,
+        "summary": "Authorization server metadata does not advertise PKCE S256, DCR, or SEP-991 CIMD.",
+        "affectedTools": [],
+        "remediation": "Advertise S256 in code_challenge_methods_supported and enable Dynamic Client Registration (registration_endpoint) or SEP-991 CIMD."
+      },
+      {
+        "id": "auth.introspect_latency",
+        "pillar": "auth_transport",
+        "title": "Connect and tools/list latency",
+        "pointsAwarded": 3,
+        "pointsMax": 3,
+        "severity": "pass",
+        "passed": true,
+        "criticalFlag": false,
+        "summary": "Connect + tools/list completed in 262 ms (target < 2,000 ms).",
+        "affectedTools": []
+      }
+    ],
+    "tools": [
+      {
+        "name": "submitFeedback",
+        "title": null,
+        "descriptionLength": 466,
+        "estimatedTokens": 331,
+        "hasAnnotations": false,
+        "rawReadOnlyHint": null,
+        "rawDestructiveHint": null,
+        "rawIdempotentHint": null,
+        "rawOpenWorldHint": null,
+        "effectiveAccessClass": "write",
+        "heuristicAccessClass": "write",
+        "capabilityKind": "standard",
+        "sqlArgPath": null,
+        "databaseArgPath": null,
+        "propertyCount": 5,
+        "requiredCount": 3,
+        "metaBytes": 0,
+        "flags": [
+          "missing_annotations",
+          "verbose_description"
+        ]
+      },
+      {
+        "name": "searchLangfuseDocs",
+        "title": null,
+        "descriptionLength": 435,
+        "estimatedTokens": 240,
+        "hasAnnotations": true,
+        "rawReadOnlyHint": true,
+        "rawDestructiveHint": null,
+        "rawIdempotentHint": null,
+        "rawOpenWorldHint": null,
+        "effectiveAccessClass": "read",
+        "heuristicAccessClass": "read",
+        "capabilityKind": "standard",
+        "sqlArgPath": null,
+        "databaseArgPath": null,
+        "propertyCount": 1,
+        "requiredCount": 1,
+        "metaBytes": 0,
+        "flags": [
+          "verbose_description"
+        ]
+      },
+      {
+        "name": "getLangfuseDocsPage",
+        "title": null,
+        "descriptionLength": 715,
+        "estimatedTokens": 305,
+        "hasAnnotations": true,
+        "rawReadOnlyHint": true,
+        "rawDestructiveHint": null,
+        "rawIdempotentHint": null,
+        "rawOpenWorldHint": null,
+        "effectiveAccessClass": "read",
+        "heuristicAccessClass": "read",
+        "capabilityKind": "standard",
+        "sqlArgPath": null,
+        "databaseArgPath": null,
+        "propertyCount": 1,
+        "requiredCount": 1,
+        "metaBytes": 0,
+        "flags": [
+          "verbose_description"
+        ]
+      },
+      {
+        "name": "getLangfuseOverview",
+        "title": null,
+        "descriptionLength": 328,
+        "estimatedTokens": 138,
+        "hasAnnotations": true,
+        "rawReadOnlyHint": true,
+        "rawDestructiveHint": null,
+        "rawIdempotentHint": null,
+        "rawOpenWorldHint": null,
+        "effectiveAccessClass": "read",
+        "heuristicAccessClass": "read",
+        "capabilityKind": "standard",
+        "sqlArgPath": null,
+        "databaseArgPath": null,
+        "propertyCount": 0,
+        "requiredCount": 0,
+        "metaBytes": 0,
+        "flags": []
+      }
+    ],
+    "probeSummary": {
+      "transport": "http",
+      "usesHttps": true,
+      "hasOauthPrm": false,
+      "supportsPkceS256": false,
+      "supportsDcr": false,
+      "supportsCimd": false,
+      "latencyMs": 262
+    }
+  },
+  "labFieldNotes": []
+}

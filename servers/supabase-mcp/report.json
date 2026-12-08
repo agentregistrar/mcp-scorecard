@@ -4,22 +4,22 @@
   "name": "Supabase MCP",
   "vendor": "Supabase",
   "category": "Databases and data warehouses",
-  "transport": "stdio",
+  "transport": "http",
   "version": "0.21.0",
   "repoUrl": "https://github.com/supabase-community/supabase-mcp",
-  "endpoint": null,
-  "packageName": "@supabase/mcp-server-supabase",
+  "endpoint": "https://mcp.supabase.com/mcp",
+  "packageName": null,
   "testedAt": "2026-12-08",
   "yamlSource": "auto-generated",
-  "addCommand": "npx @agentregistrar/cli targets add supabase-mcp --stdio \"npx -y @supabase/mcp-server-supabase\" --env \"SUPABASE_ACCESS_TOKEN=$SUPABASE_ACCESS_TOKEN\"",
-  "reproduceCommand": "npx @agentregistrar/cli score --stdio \"npx -y @supabase/mcp-server-supabase\" --env \"SUPABASE_ACCESS_TOKEN=$SUPABASE_ACCESS_TOKEN\"",
+  "addCommand": "npx @agentregistrar/cli targets add supabase-mcp https://mcp.supabase.com/mcp --oauth",
+  "reproduceCommand": "npx @agentregistrar/cli score https://mcp.supabase.com/mcp --oauth",
   "report": {
     "rubricVersion": "1.0",
     "mode": "full",
     "serverName": "Supabase MCP",
     "slug": "supabase-mcp",
     "version": "0.21.0",
-    "transport": "stdio",
+    "transport": "http",
     "testedAt": "2026-12-08",
     "score": 83,
     "rawPointsAwarded": 83,
@@ -29,9 +29,9 @@
     "gradeColor": "#7dd3fc",
     "hardCapped": false,
     "criticalReasons": [],
-    "headlineFinding": "Raw tools/list consumes 8,869 estimated tokens across 37 tools (target <= 3,000 tokens).",
+    "headlineFinding": "Raw tools/list consumes 8,894 estimated tokens across 37 tools (target <= 3,000 tokens).",
     "topIssues": [
-      "Raw tools/list consumes 8,869 estimated tokens across 37 tools (target <= 3,000 tokens).",
+      "Raw tools/list consumes 8,894 estimated tokens across 37 tools (target <= 3,000 tokens).",
       "Largest tool create_notebook consumes 1,134 tokens (target <= 500 tokens).",
       "Exposes 37 tools by default (target <= 15 tools per focused profile)."
     ],
@@ -46,7 +46,7 @@
       "secretReadFlaggedTools": 0,
       "misannotatedReadTools": 0,
       "misannotatedWriteTools": 0,
-      "totalTokens": 8869,
+      "totalTokens": 8894,
       "maxSingleToolTokens": 1134,
       "maxSingleToolName": "create_notebook",
       "medianDescriptionChars": 179,
@@ -56,10 +56,10 @@
     "projectedSavings": {
       "rawTools": 37,
       "scopedTools": 22,
-      "rawTokens": 8869,
+      "rawTokens": 8894,
       "scopedTokens": 4350,
-      "savedTokens": 4519,
-      "savingsPercent": 51,
+      "savedTokens": 4544,
+      "savingsPercent": 51.1,
       "posture": "read_only_baseline"
     },
     "pillars": [
@@ -150,7 +150,7 @@
             "severity": "warn",
             "passed": false,
             "criticalFlag": false,
-            "summary": "Raw tools/list consumes 8,869 estimated tokens across 37 tools (target <= 3,000 tokens).",
+            "summary": "Raw tools/list consumes 8,894 estimated tokens across 37 tools (target <= 3,000 tokens).",
             "affectedTools": [
               "create_notebook",
               "query_logs",
@@ -302,53 +302,53 @@
         "evaluated": true,
         "checks": [
           {
-            "id": "ops.cold_start_latency",
+            "id": "auth.https_transport",
             "pillar": "auth_transport",
-            "title": "Stdio cold-start connect and tools/list latency",
-            "pointsAwarded": 8,
-            "pointsMax": 8,
+            "title": "HTTPS transport security",
+            "pointsAwarded": 5,
+            "pointsMax": 5,
             "severity": "pass",
             "passed": true,
             "criticalFlag": false,
-            "summary": "Cold-start connect + tools/list completed in 468 ms (target <= 2,500 ms).",
+            "summary": "Remote MCP endpoint enforces HTTPS.",
             "affectedTools": []
           },
           {
-            "id": "ops.secret_env_hygiene",
+            "id": "auth.oauth_prm_discovery",
             "pillar": "auth_transport",
-            "title": "Environment variable secret hygiene (no secrets in argv)",
-            "pointsAwarded": 6,
-            "pointsMax": 6,
+            "title": "OAuth 2.1 Protected Resource Metadata (RFC 9728)",
+            "pointsAwarded": 7,
+            "pointsMax": 7,
             "severity": "pass",
             "passed": true,
             "criticalFlag": false,
-            "summary": "Zero secrets or credential flags detected in process CLI argv.",
+            "summary": "Valid RFC 9728 /.well-known/oauth-protected-resource metadata and HTTP 401 WWW-Authenticate resource_metadata challenge verified.",
             "affectedTools": []
           },
           {
-            "id": "ops.unauthenticated_listing",
+            "id": "auth.oauth_modern_flow",
             "pillar": "auth_transport",
-            "title": "Tool discovery behavior without live credentials",
+            "title": "OAuth 2.1 PKCE S256 and client registration (DCR/CIMD)",
+            "pointsAwarded": 5,
+            "pointsMax": 5,
+            "severity": "pass",
+            "passed": true,
+            "criticalFlag": false,
+            "summary": "Authorization server supports modern MCP OAuth 2.1 (PKCE S256 + DCR).",
+            "affectedTools": []
+          },
+          {
+            "id": "auth.introspect_latency",
+            "pillar": "auth_transport",
+            "title": "Connect and tools/list latency",
             "pointsAwarded": 2,
             "pointsMax": 3,
             "severity": "info",
             "passed": false,
             "criticalFlag": false,
-            "summary": "Server requires live upstream credentials before listing tools (clean error).",
+            "summary": "Connect + tools/list completed in 2,990 ms (target < 2,000 ms).",
             "affectedTools": [],
-            "remediation": "Allow static tools/list inspection without live upstream tokens so policy tooling can audit schemas in CI."
-          },
-          {
-            "id": "ops.clean_shutdown",
-            "pillar": "auth_transport",
-            "title": "Clean process shutdown on transport close",
-            "pointsAwarded": 3,
-            "pointsMax": 3,
-            "severity": "pass",
-            "passed": true,
-            "criticalFlag": false,
-            "summary": "Stdio process terminated cleanly within 2,000 ms of transport close.",
-            "affectedTools": []
+            "remediation": "Cache tool catalog metadata on the server and keep MCP initialize + tools/list under 2,000 ms."
           }
         ]
       }
@@ -423,7 +423,7 @@
         "severity": "warn",
         "passed": false,
         "criticalFlag": false,
-        "summary": "Raw tools/list consumes 8,869 estimated tokens across 37 tools (target <= 3,000 tokens).",
+        "summary": "Raw tools/list consumes 8,894 estimated tokens across 37 tools (target <= 3,000 tokens).",
         "affectedTools": [
           "create_notebook",
           "query_logs",
@@ -555,53 +555,53 @@
         "affectedTools": []
       },
       {
-        "id": "ops.cold_start_latency",
+        "id": "auth.https_transport",
         "pillar": "auth_transport",
-        "title": "Stdio cold-start connect and tools/list latency",
-        "pointsAwarded": 8,
-        "pointsMax": 8,
+        "title": "HTTPS transport security",
+        "pointsAwarded": 5,
+        "pointsMax": 5,
         "severity": "pass",
         "passed": true,
         "criticalFlag": false,
-        "summary": "Cold-start connect + tools/list completed in 468 ms (target <= 2,500 ms).",
+        "summary": "Remote MCP endpoint enforces HTTPS.",
         "affectedTools": []
       },
       {
-        "id": "ops.secret_env_hygiene",
+        "id": "auth.oauth_prm_discovery",
         "pillar": "auth_transport",
-        "title": "Environment variable secret hygiene (no secrets in argv)",
-        "pointsAwarded": 6,
-        "pointsMax": 6,
+        "title": "OAuth 2.1 Protected Resource Metadata (RFC 9728)",
+        "pointsAwarded": 7,
+        "pointsMax": 7,
         "severity": "pass",
         "passed": true,
         "criticalFlag": false,
-        "summary": "Zero secrets or credential flags detected in process CLI argv.",
+        "summary": "Valid RFC 9728 /.well-known/oauth-protected-resource metadata and HTTP 401 WWW-Authenticate resource_metadata challenge verified.",
         "affectedTools": []
       },
       {
-        "id": "ops.unauthenticated_listing",
+        "id": "auth.oauth_modern_flow",
         "pillar": "auth_transport",
-        "title": "Tool discovery behavior without live credentials",
+        "title": "OAuth 2.1 PKCE S256 and client registration (DCR/CIMD)",
+        "pointsAwarded": 5,
+        "pointsMax": 5,
+        "severity": "pass",
+        "passed": true,
+        "criticalFlag": false,
+        "summary": "Authorization server supports modern MCP OAuth 2.1 (PKCE S256 + DCR).",
+        "affectedTools": []
+      },
+      {
+        "id": "auth.introspect_latency",
+        "pillar": "auth_transport",
+        "title": "Connect and tools/list latency",
         "pointsAwarded": 2,
         "pointsMax": 3,
         "severity": "info",
         "passed": false,
         "criticalFlag": false,
-        "summary": "Server requires live upstream credentials before listing tools (clean error).",
+        "summary": "Connect + tools/list completed in 2,990 ms (target < 2,000 ms).",
         "affectedTools": [],
-        "remediation": "Allow static tools/list inspection without live upstream tokens so policy tooling can audit schemas in CI."
-      },
-      {
-        "id": "ops.clean_shutdown",
-        "pillar": "auth_transport",
-        "title": "Clean process shutdown on transport close",
-        "pointsAwarded": 3,
-        "pointsMax": 3,
-        "severity": "pass",
-        "passed": true,
-        "criticalFlag": false,
-        "summary": "Stdio process terminated cleanly within 2,000 ms of transport close.",
-        "affectedTools": []
+        "remediation": "Cache tool catalog metadata on the server and keep MCP initialize + tools/list under 2,000 ms."
       }
     ],
     "tools": [
@@ -751,7 +751,7 @@
         "name": "create_project",
         "title": "Create project",
         "descriptionLength": 853,
-        "estimatedTokens": 453,
+        "estimatedTokens": 466,
         "hasAnnotations": true,
         "rawReadOnlyHint": false,
         "rawDestructiveHint": false,
@@ -763,7 +763,7 @@
         "sqlArgPath": null,
         "databaseArgPath": null,
         "propertyCount": 4,
-        "requiredCount": 4,
+        "requiredCount": 3,
         "metaBytes": 0,
         "flags": [
           "verbose_description"
@@ -1105,7 +1105,7 @@
         "name": "create_branch",
         "title": "Create branch",
         "descriptionLength": 710,
-        "estimatedTokens": 341,
+        "estimatedTokens": 353,
         "hasAnnotations": true,
         "rawReadOnlyHint": false,
         "rawDestructiveHint": false,
@@ -1117,7 +1117,7 @@
         "sqlArgPath": null,
         "databaseArgPath": null,
         "propertyCount": 3,
-        "requiredCount": 3,
+        "requiredCount": 2,
         "metaBytes": 0,
         "flags": [
           "verbose_description"
@@ -1373,9 +1373,13 @@
       }
     ],
     "probeSummary": {
-      "transport": "stdio",
-      "latencyMs": 468,
-      "cleanShutdown": true
+      "transport": "http",
+      "usesHttps": true,
+      "hasOauthPrm": true,
+      "supportsPkceS256": true,
+      "supportsDcr": true,
+      "supportsCimd": false,
+      "latencyMs": 2990
     }
   },
   "labFieldNotes": []
