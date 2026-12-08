@@ -31,12 +31,6 @@ Headline finding: 9 tools / 2,767 tokens, 100% ToolAnnotations coverage
 
 Zero deductions recorded under scoring rules v1.0.
 
-## Lab-verified runtime quirks (not scored)
-
-These runtime findings were observed in live lab testing and are excluded from the automated numeric grade.
-
-- **Measured read-only router overhead** (`memory-lab-latency`): Accurate readOnlyHint annotations across all 9 tools allow read-only profiles to expose read_graph, search_nodes, and open_nodes while hiding all 6 mutation tools (1.2 ms local deny, 2.6 ms graph read, 5.7 ms entity write).
-
 ## Operator quick-fix
 
 - **Policy pack source:** `auto-generated` (see [`agentregistrar.yaml`](./agentregistrar.yaml))

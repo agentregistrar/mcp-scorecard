@@ -590,8 +590,8 @@
   "labFieldNotes": [
     {
       "id": "sequential-thinking-write-default",
-      "title": "Fail-closed write classification for in-memory reasoning",
-      "summary": "sequentialthinking sets readOnlyHint: false (and earlier releases omitted ToolAnnotations entirely), so fail-closed read-only routers hide the tool unless explicitly listed in allowed_tools (1.2 ms local routing overhead in lab testing).",
+      "title": "In-memory reasoning tool marked non-read-only",
+      "summary": "sequentialthinking performs pure in-memory reasoning with no external side effects, yet sets readOnlyHint: false (and earlier releases omitted ToolAnnotations entirely). Strict read-only profiles hide it unless sequentialthinking is explicitly allowlisted.",
       "verifiedAt": "2026-12-07"
     }
   ],

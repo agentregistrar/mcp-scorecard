@@ -41,7 +41,7 @@ Headline finding: get-env marked readOnlyHint: true
 
 These runtime findings were observed in live lab testing and are excluded from the automated numeric grade.
 
-- **Secret-read tool marked readOnlyHint: true** (`everything-get-env-trap`): Upstream annotates get-env with readOnlyHint: true, triggering the ann.secret_read_safety critical hard cap at C+. Agent Registrar downgrades secret-read tools at introspection and blocks *env* and *secret* in denied_tools (1.5 ms local deny).
+- **get-env returns full process environment variables** (`everything-get-env-trap`): get-env dumps the server process full environment variables even though upstream marks it readOnlyHint: true. Block or disable get-env in any shared or agent-facing environment.
 
 ## Operator quick-fix
 

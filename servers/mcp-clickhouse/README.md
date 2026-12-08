@@ -39,9 +39,8 @@ Headline finding: Populate explicit destructiveHint on write tools and idempoten
 
 These runtime findings were observed in live lab testing and are excluded from the automated numeric grade.
 
-- **Annotation defaults depend on CLICKHOUSE_ALLOW_WRITE_ACCESS** (`clickhouse-readonly-mode`): mcp-clickhouse@0.9.0 sets readOnlyHint: true on run_query in default readonly=1 mode, or readOnlyHint: false and destructiveHint: true when CLICKHOUSE_ALLOW_WRITE_ACCESS=true.
-- **FORMAT Native append and SETTINGS code 164 under readonly=1** (`clickhouse-format-settings`): Do not end queries with FORMAT because upstream appends FORMAT Native (triggering ClickHouse error code 62), and SETTINGS clauses fail with code 164 under default readonly=1.
-- **Measured ClickHouse SQL policy deny latency** (`clickhouse-lab-latency`): In live lab benchmarks against ClickHouse 26.12.1, 36 local SQL denies completed in 0.55 ms p50 (0.44-3.50 ms, 0 upstream queries verified via system.query_log) vs. 4.52 ms p50 live queries. Pair sql_policy with an argument_rule on list_tables to block system and sensitive schema enumeration; SELECT * fails closed whenever denied_columns is configured.
+- **Write behavior and system table exposure under readonly=1** (`clickhouse-readonly-mode`): mcp-clickhouse@0.9.0 marks run_query as readOnlyHint: true in default readonly=1 mode, or readOnlyHint: false and destructiveHint: true when CLICKHOUSE_ALLOW_WRITE_ACCESS=true. list_tables still enumerates system.* metadata unless filtered by database name.
+- **Trailing FORMAT and SETTINGS errors under readonly=1** (`clickhouse-format-settings`): Do not end queries with FORMAT because the server appends FORMAT Native automatically (triggering ClickHouse error code 62), and SETTINGS clauses fail with error code 164 under default readonly=1.
 
 ## Operator quick-fix
 

@@ -45,7 +45,7 @@ Headline finding: Omits ToolAnnotations on all 1 tools (fail-closed write)
 
 These runtime findings were observed in live lab testing and are excluded from the automated numeric grade.
 
-- **Single generic query tool requires SQL AST inspection** (`postgres-sql-inspection`): Exposes a single unannotated query tool. Tool-name allowlists alone cannot enforce read-only access; SQL inspection classifies statements, blocks multi-statement SQLi and writable CTEs, and enforces denied tables and columns (1.2 ms local deny).
+- **Single unannotated query tool accepts arbitrary SQL** (`postgres-sql-inspection`): Exposes a single unannotated query tool taking a raw SQL string. Tool-name allowlists alone cannot distinguish SELECT from INSERT or DROP; enforce read-only access with SQL statement-class inspection that blocks multi-statement queries and writable CTEs.
 
 ## Operator quick-fix
 

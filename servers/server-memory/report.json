@@ -722,13 +722,6 @@
       "cleanShutdown": true
     }
   },
-  "labFieldNotes": [
-    {
-      "id": "memory-lab-latency",
-      "title": "Measured read-only router overhead",
-      "summary": "Accurate readOnlyHint annotations across all 9 tools allow read-only profiles to expose read_graph, search_nodes, and open_nodes while hiding all 6 mutation tools (1.2 ms local deny, 2.6 ms graph read, 5.7 ms entity write).",
-      "verifiedAt": "2026-12-07"
-    }
-  ],
+  "labFieldNotes": [],
   "compatibilityId": "server-memory"
 }

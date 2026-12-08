@@ -50,12 +50,6 @@ Headline finding: 79 tools / 72,164 raw tokens (-27% scoped)
 - **Tool discovery behavior without live credentials** (+1 pts, `ops.unauthenticated_listing`): Server requires live upstream credentials before listing tools (clean error).
   - Fix: Allow static tools/list inspection without live upstream tokens so policy tooling can audit schemas in CI.
 
-## Lab-verified runtime quirks (not scored)
-
-These runtime findings were observed in live lab testing and are excluded from the automated numeric grade.
-
-- **79-tool surface triggers context tax hard cap** (`sentry-token-bloat`): The stdio server @sentry/mcp-server exposes 79 tools totaling 72,164 raw tokens (>25,000-token critical threshold), capping the grade at C+ despite 100% ToolAnnotations coverage. Scoping to triage read tools cuts surface size while keeping SENTRY_ACCESS_TOKEN in env.
-
 ## Operator quick-fix
 
 - **Policy pack source:** `auto-generated` (see [`agentregistrar.yaml`](./agentregistrar.yaml))

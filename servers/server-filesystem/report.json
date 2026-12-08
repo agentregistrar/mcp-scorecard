@@ -848,13 +848,6 @@
       "cleanShutdown": true
     }
   },
-  "labFieldNotes": [
-    {
-      "id": "fs-path-boundary",
-      "title": "Workspace path argument confinement",
-      "summary": "Read-only profiles inherit all 10 read tools and hide 4 write tools automatically. Pairing with a path not_glob argument rule blocked /etc/passwd locally in 1.4 ms vs. 5.0 ms allowed workspace reads.",
-      "verifiedAt": "2026-12-07"
-    }
-  ],
+  "labFieldNotes": [],
   "compatibilityId": "server-filesystem"
 }

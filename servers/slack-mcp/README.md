@@ -46,9 +46,8 @@ Headline finding: Omits ToolAnnotations on all 8 tools (fail-closed write)
 
 These runtime findings were observed in live lab testing and are excluded from the automated numeric grade.
 
-- **Deprecated npm package and omitted ToolAnnotations** (`slack-deprecated-npm`): @modelcontextprotocol/server-slack is deprecated on npm and omits ToolAnnotations on all 8 tools, causing fail-closed routers to classify every tool as write unless explicitly allowlisted.
-- **Opaque channel_id values and workspace defaults** (`slack-opaque-channel-id`): Tools require opaque channel_id values (such as C0CQ6KN7QUD) rather than human #channel names, and modern Slack workspaces default to #all-<workspace> instead of #general. Deny your #agent-approvals channel ID across both post and history tools.
-- **Measured router deny and Slack approval latency** (`slack-lab-latency`): Lab testing measured 0.51 ms warm local denies (0.38-2.18 ms) vs. 186.4 ms live channel posts, and 129.5 ms Slack Block Kit approval delivery with 0.112 ms HMAC-SHA256 verification.
+- **Archived upstream package with omitted annotations** (`slack-deprecated-npm`): @modelcontextprotocol/server-slack is archived upstream and deprecated on npm, and omits ToolAnnotations on all 8 tools (causing strict fail-closed proxies to treat every tool as a write).
+- **Opaque channel_id values and workspace defaults** (`slack-opaque-channel-id`): Tools require opaque channel IDs (such as C0CQ6KN7QUD) rather than human #channel names, and newer Slack workspaces default to #all-<workspace> instead of #general. Channel restrictions must match channel_id rather than channel names.
 
 ## Operator quick-fix
 

@@ -33,13 +33,6 @@ Headline finding: 1 write tool(s) (inbox_draft) leave resource-scope parameters 
   - Affected tools: `inbox_draft`
   - Fix: Declare type: "object" with typed properties on every tool, avoid catch-all additionalProperties: true objects, and mark resource-scope keys (such as team, repo, channel_id, path, or id) as required on write tools.
 
-## Lab-verified runtime quirks (not scored)
-
-These runtime findings were observed in live lab testing and are excluded from the automated numeric grade.
-
-- **Live HTTP endpoint enforces OAuth 2.1** (`agentregistrar-live-oauth`): Live https://agentregistrar.dev/mcp enforces OAuth 2.1 with RFC 9728 Protected Resource Metadata discovery (/.well-known/oauth-protected-resource and /.well-known/oauth-protected-resource/mcp), PKCE S256, Dynamic Client Registration (DCR), and SEP-991 CIMD.
-- **Re-scored after ToolAnnotations and outputSchema upgrade** (`agentregistrar-rescan-upgrade`): Re-scored after adding truthful ToolAnnotations across all 8 tools in manifest.ts (1/8 -> 8/8 coverage) and trimming bloated runtime outputSchema definitions (live tools/list reduced from 8,478 -> 2,443 tokens, -71.2%), moving from initial B+ (81/100) to A+ (98/100) in full HTTP mode.
-
 ## Operator quick-fix
 
 - **Policy pack source:** `auto-generated` (see [`agentregistrar.yaml`](./agentregistrar.yaml))

@@ -43,7 +43,7 @@ Headline finding: Largest tool sequentialthinking consumes 1,160 tokens (target 
 
 These runtime findings were observed in live lab testing and are excluded from the automated numeric grade.
 
-- **Fail-closed write classification for in-memory reasoning** (`sequential-thinking-write-default`): sequentialthinking sets readOnlyHint: false (and earlier releases omitted ToolAnnotations entirely), so fail-closed read-only routers hide the tool unless explicitly listed in allowed_tools (1.2 ms local routing overhead in lab testing).
+- **In-memory reasoning tool marked non-read-only** (`sequential-thinking-write-default`): sequentialthinking performs pure in-memory reasoning with no external side effects, yet sets readOnlyHint: false (and earlier releases omitted ToolAnnotations entirely). Strict read-only profiles hide it unless sequentialthinking is explicitly allowlisted.
 
 ## Operator quick-fix
 

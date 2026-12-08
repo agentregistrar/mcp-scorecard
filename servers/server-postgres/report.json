@@ -595,8 +595,8 @@
   "labFieldNotes": [
     {
       "id": "postgres-sql-inspection",
-      "title": "Single generic query tool requires SQL AST inspection",
-      "summary": "Exposes a single unannotated query tool. Tool-name allowlists alone cannot enforce read-only access; SQL inspection classifies statements, blocks multi-statement SQLi and writable CTEs, and enforces denied tables and columns (1.2 ms local deny).",
+      "title": "Single unannotated query tool accepts arbitrary SQL",
+      "summary": "Exposes a single unannotated query tool taking a raw SQL string. Tool-name allowlists alone cannot distinguish SELECT from INSERT or DROP; enforce read-only access with SQL statement-class inspection that blocks multi-statement queries and writable CTEs.",
       "verifiedAt": "2026-12-07"
     }
   ],

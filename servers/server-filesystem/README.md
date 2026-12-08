@@ -33,12 +33,6 @@ Headline finding: Raw tools/list consumes 3,279 estimated tokens across 14 tools
   - Affected tools: `read_media_file`, `read_text_file`, `edit_file`, `search_files`, `read_multiple_files`
   - Fix: Offer scoped toolsets or feature flags to trim default tools/list size, tighten verbose descriptions, and split mega-schemas into focused tools.
 
-## Lab-verified runtime quirks (not scored)
-
-These runtime findings were observed in live lab testing and are excluded from the automated numeric grade.
-
-- **Workspace path argument confinement** (`fs-path-boundary`): Read-only profiles inherit all 10 read tools and hide 4 write tools automatically. Pairing with a path not_glob argument rule blocked /etc/passwd locally in 1.4 ms vs. 5.0 ms allowed workspace reads.
-
 ## Operator quick-fix
 
 - **Policy pack source:** `curated` (see [`agentregistrar.yaml`](./agentregistrar.yaml))

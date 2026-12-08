@@ -2358,13 +2358,6 @@
       "cleanShutdown": true
     }
   },
-  "labFieldNotes": [
-    {
-      "id": "sentry-token-bloat",
-      "title": "79-tool surface triggers context tax hard cap",
-      "summary": "The stdio server @sentry/mcp-server exposes 79 tools totaling 72,164 raw tokens (>25,000-token critical threshold), capping the grade at C+ despite 100% ToolAnnotations coverage. Scoping to triage read tools cuts surface size while keeping SENTRY_ACCESS_TOKEN in env.",
-      "verifiedAt": "2026-12-08"
-    }
-  ],
+  "labFieldNotes": [],
   "compatibilityId": "sentry-mcp"
 }

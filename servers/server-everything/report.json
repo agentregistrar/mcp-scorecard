@@ -819,8 +819,8 @@
   "labFieldNotes": [
     {
       "id": "everything-get-env-trap",
-      "title": "Secret-read tool marked readOnlyHint: true",
-      "summary": "Upstream annotates get-env with readOnlyHint: true, triggering the ann.secret_read_safety critical hard cap at C+. Agent Registrar downgrades secret-read tools at introspection and blocks *env* and *secret* in denied_tools (1.5 ms local deny).",
+      "title": "get-env returns full process environment variables",
+      "summary": "get-env dumps the server process full environment variables even though upstream marks it readOnlyHint: true. Block or disable get-env in any shared or agent-facing environment.",
       "verifiedAt": "2026-12-07"
     }
   ],

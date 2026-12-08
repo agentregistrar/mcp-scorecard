@@ -50,10 +50,9 @@ Headline finding: 2 read tools mis-annotated destructiveHint: true
 
 These runtime findings were observed in live lab testing and are excluded from the automated numeric grade.
 
-- **Undashed vs. dashed UUID canonicalization** (`notion-uuid-aliasing`): Notion accepts 32-character compact hex IDs interchangeably with dashed UUIDs and canonicalizes them server-side; argument rules must canonicalize both forms symmetrically across page_id, block_id, and parent.page_id.
-- **Page-as-block aliasing across endpoints** (`notion-page-block-aliasing`): Every Notion page is also a block. Guarding only page_id leaves API-get-block-children(block_id), API-delete-a-block(block_id), and API-create-a-comment(parent.page_id) reachable unless all three parameter paths are scoped.
-- **Soft-delete and full-page overwrite flags** (`notion-soft-delete`): Even with API-delete-a-block denied, an agent can trash pages via API-patch-page(in_trash: true), archive via archived: true, or overwrite a page via API-update-page-markdown(type: replace_content).
-- **Hosted OAuth 2.1 and router latency measurements** (`notion-http-lab`): Live lab testing on https://mcp.notion.com/mcp verified RFC 9728 PRM, DCR, PKCE S256, and SEP-991 CIMD; 20/20 local router policy blocks completed in 1.05 ms p50 vs. 308.4 ms p50 live Notion API calls.
+- **Undashed vs. dashed UUID normalization** (`notion-uuid-aliasing`): Notion accepts 32-character compact hex IDs interchangeably with dashed UUIDs and canonicalizes them server-side. Argument filters must match both forms across page_id, block_id, and parent.page_id.
+- **Page-as-block aliasing across endpoints** (`notion-page-block-aliasing`): Every Notion page is also a block. Restricting only page_id still leaves API-get-block-children(block_id), API-delete-a-block(block_id), and API-create-a-comment(parent.page_id) reachable unless all three parameter paths are scoped.
+- **Soft-delete and full-page overwrite flags** (`notion-soft-delete`): Even when API-delete-a-block is blocked, callers can trash pages via API-patch-page(in_trash: true), archive via archived: true, or overwrite an entire page via API-update-page-markdown(type: replace_content).
 
 ## Operator quick-fix
 

@@ -773,20 +773,14 @@
   "labFieldNotes": [
     {
       "id": "slack-deprecated-npm",
-      "title": "Deprecated npm package and omitted ToolAnnotations",
-      "summary": "@modelcontextprotocol/server-slack is deprecated on npm and omits ToolAnnotations on all 8 tools, causing fail-closed routers to classify every tool as write unless explicitly allowlisted.",
+      "title": "Archived upstream package with omitted annotations",
+      "summary": "@modelcontextprotocol/server-slack is archived upstream and deprecated on npm, and omits ToolAnnotations on all 8 tools (causing strict fail-closed proxies to treat every tool as a write).",
       "verifiedAt": "2026-12-07"
     },
     {
       "id": "slack-opaque-channel-id",
       "title": "Opaque channel_id values and workspace defaults",
-      "summary": "Tools require opaque channel_id values (such as C0CQ6KN7QUD) rather than human #channel names, and modern Slack workspaces default to #all-<workspace> instead of #general. Deny your #agent-approvals channel ID across both post and history tools.",
-      "verifiedAt": "2026-12-07"
-    },
-    {
-      "id": "slack-lab-latency",
-      "title": "Measured router deny and Slack approval latency",
-      "summary": "Lab testing measured 0.51 ms warm local denies (0.38-2.18 ms) vs. 186.4 ms live channel posts, and 129.5 ms Slack Block Kit approval delivery with 0.112 ms HMAC-SHA256 verification.",
+      "summary": "Tools require opaque channel IDs (such as C0CQ6KN7QUD) rather than human #channel names, and newer Slack workspaces default to #all-<workspace> instead of #general. Channel restrictions must match channel_id rather than channel names.",
       "verifiedAt": "2026-12-07"
     }
   ],
