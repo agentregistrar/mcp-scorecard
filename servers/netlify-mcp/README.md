@@ -8,7 +8,7 @@
 - **Transport:** `stdio`
 - **Tested version:** `1.22.1`
 - **Tested date:** 2026-12-08
-- **Scoring rules:** v2.0
+- **Scoring rules:** v3.0
 - **Upstream repository:** https://github.com/netlify/netlify-mcp
 - **Interactive report:** https://agentregistrar.dev/scorecard/netlify-mcp
 

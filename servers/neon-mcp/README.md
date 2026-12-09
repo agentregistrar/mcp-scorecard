@@ -8,13 +8,13 @@
 - **Transport:** `http`
 - **Tested version:** `2.0.0`
 - **Tested date:** 2026-12-08
-- **Scoring rules:** v2.0
+- **Scoring rules:** v3.0
 - **Upstream repository:** https://github.com/neondatabase/mcp-server-neon
 - **Interactive report:** https://agentregistrar.dev/scorecard/neon-mcp
 
 ## Summary
 
-**Grade: C- (58/100)**
+**Grade: D (52/100)**
 
 Headline finding: 3 secret-read tools marked readOnlyHint: true
 
@@ -29,7 +29,7 @@ Headline finding: 3 secret-read tools marked readOnlyHint: true
 | Annotation Hygiene | 15 / 30 | 50% |
 | Context Efficiency | 3 / 25 | 12% |
 | Scopeability & Schema Safety | 20 / 25 | 80% |
-| Auth, Transport & Operational Safety | 20 / 20 | 100% |
+| Auth, Transport & Operational Safety | 14 / 20 | 70% |
 
 ## Maintainer fix plan
 
@@ -39,6 +39,8 @@ Headline finding: 3 secret-read tools marked readOnlyHint: true
 - **Total tools/list context token footprint** (+12 pts, `ctx.total_tokens`): Extreme context tax: 44,714 estimated tokens across 143 tools (exceeds 25,000-token threshold).
   - Affected tools: `create_project`, `update_project`, `query_logs`, `create_postgres_endpoint`, `create_trigger`
   - Fix: Offer scoped toolsets or feature flags to trim default tools/list size, tighten verbose descriptions, and split mega-schemas into focused tools.
+- **Workload Authorization Grant (WAG) headless auth** (+6 pts, `auth.wag_support`): Authorization server does not advertise Workload Authorization Grant (WAG) support for headless agent auth.
+  - Fix: Publish urn:ietf:params:oauth:grant-type:jwt-bearer, urn:ietf:params:oauth:grant-profile:wag, and an HTTPS token_endpoint in /.well-known/oauth-authorization-server (for example via buildWagAsMetadata() from @agentregistrar/wag).
 - **Largest single tool schema size** (+5 pts, `ctx.max_single_tool`): Largest tool create_project consumes 1,721 tokens (target <= 500 tokens).
   - Affected tools: `create_project`, `update_project`, `query_logs`, `create_postgres_endpoint`, `create_trigger`, `provision_neon_data_api`, `update_postgres_endpoint`, `update_trigger`, +7 more
   - Fix: Split monolithic parameter schemas into narrower tools and remove repetitive inline enum essays from property descriptions.

@@ -14,7 +14,7 @@
   "addCommand": "npx @agentregistrar/cli targets add mcp-sqlite --stdio \"npx -y mcp-sqlite /tmp/mcp-scorecard-probe.db\"",
   "reproduceCommand": "npx @agentregistrar/cli score --stdio \"npx -y mcp-sqlite /path/to/database.db\"",
   "report": {
-    "rubricVersion": "2.0",
+    "rubricVersion": "3.0",
     "mode": "full",
     "serverName": "SQLite MCP",
     "slug": "mcp-sqlite",
@@ -827,7 +827,8 @@
     "probeSummary": {
       "transport": "stdio",
       "latencyMs": 471,
-      "cleanShutdown": true
+      "cleanShutdown": true,
+      "wagStatus": "not_applicable"
     }
   },
   "labFieldNotes": []

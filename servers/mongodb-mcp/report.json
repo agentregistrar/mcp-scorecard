@@ -14,7 +14,7 @@
   "addCommand": "npx @agentregistrar/cli targets add mongodb-mcp --stdio \"npx -y mongodb-mcp-server\"",
   "reproduceCommand": "npx @agentregistrar/cli score --stdio \"npx -y mongodb-mcp-server\"",
   "report": {
-    "rubricVersion": "2.0",
+    "rubricVersion": "3.0",
     "mode": "full",
     "serverName": "MongoDB MCP",
     "slug": "mongodb-mcp",
@@ -1169,7 +1169,8 @@
     "probeSummary": {
       "transport": "stdio",
       "latencyMs": 623,
-      "cleanShutdown": true
+      "cleanShutdown": true,
+      "wagStatus": "not_applicable"
     }
   },
   "labFieldNotes": []

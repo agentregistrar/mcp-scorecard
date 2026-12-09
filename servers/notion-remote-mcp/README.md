@@ -8,12 +8,12 @@
 - **Transport:** `http`
 - **Tested version:** `1.2.0`
 - **Tested date:** 2026-12-08
-- **Scoring rules:** v2.0
+- **Scoring rules:** v3.0
 - **Interactive report:** https://agentregistrar.dev/scorecard/notion-remote-mcp
 
 ## Summary
 
-**Grade: B- (71/100)**
+**Grade: C+ (67/100)**
 
 Headline finding: 73 tools / 61,379 raw tokens (-56% scoped)
 
@@ -24,7 +24,7 @@ Headline finding: 73 tools / 61,379 raw tokens (-56% scoped)
 | Annotation Hygiene | 30 / 30 | 100% |
 | Context Efficiency | 2 / 25 | 8% |
 | Scopeability & Schema Safety | 19 / 25 | 76% |
-| Auth, Transport & Operational Safety | 20 / 20 | 100% |
+| Auth, Transport & Operational Safety | 16 / 20 | 80% |
 
 ## Maintainer fix plan
 
@@ -36,6 +36,8 @@ Headline finding: 73 tools / 61,379 raw tokens (-56% scoped)
   - Fix: Split monolithic parameter schemas into narrower tools and remove repetitive inline enum essays from property descriptions.
 - **Total exposed tool count** (+5 pts, `ctx.tool_count`): Exposes 73 tools by default (target <= 15 tools per focused profile).
   - Fix: Support opt-in toolsets (for example --toolsets issues,comments) or pair the server with an Agent Registrar Policy Pack to filter unused tools out of tools/list.
+- **Workload Authorization Grant (WAG) headless auth** (+4 pts, `auth.wag_support`): Authorization server advertises RFC 7523 jwt-bearer, but omits urn:ietf:params:oauth:grant-profile:wag or a valid HTTPS token_endpoint.
+  - Fix: Publish urn:ietf:params:oauth:grant-type:jwt-bearer, urn:ietf:params:oauth:grant-profile:wag, and an HTTPS token_endpoint in /.well-known/oauth-authorization-server (for example via buildWagAsMetadata() from @agentregistrar/wag).
 - **Parameter naming consistency across tools** (+2 pts, `scope.param_consistency`): Parameter naming drift detected across 2 concept(s): comment vs comment_id; page vs page_id.
   - Fix: Standardize shared resource identifier keys across tools (for example use teamId or team_id consistently) so argument policies do not require duplicate rules.
 - **Read/write separation and focused mutation tools** (+2 pts, `scope.read_write_separation`): 1 combined upsert or wide-surface write tool(s) (notion-update-page) complicate least-privilege scoping.

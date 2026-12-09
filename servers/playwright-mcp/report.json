@@ -14,7 +14,7 @@
   "addCommand": "npx @agentregistrar/cli targets add playwright-mcp --stdio \"npx -y @playwright/mcp\"",
   "reproduceCommand": "npx @agentregistrar/cli score --stdio \"npx -y @playwright/mcp\"",
   "report": {
-    "rubricVersion": "2.0",
+    "rubricVersion": "3.0",
     "mode": "full",
     "serverName": "Playwright MCP",
     "slug": "playwright-mcp",
@@ -1109,7 +1109,8 @@
     "probeSummary": {
       "transport": "stdio",
       "latencyMs": 367,
-      "cleanShutdown": true
+      "cleanShutdown": true,
+      "wagStatus": "not_applicable"
     }
   },
   "labFieldNotes": []

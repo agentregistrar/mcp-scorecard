@@ -8,15 +8,15 @@
 - **Transport:** `http`
 - **Tested version:** `0.1.0`
 - **Tested date:** 2026-12-08
-- **Scoring rules:** v2.0
+- **Scoring rules:** v3.0
 - **Upstream repository:** https://github.com/cloudflare/mcp
 - **Interactive report:** https://agentregistrar.dev/scorecard/cloudflare-mcp
 
 ## Summary
 
-**Grade: B (79/100)**
+**Grade: B- (73/100)**
 
-Headline finding: Largest tool usage_alert consumes 1,974 tokens (target <= 500 tokens).
+Headline finding: Authorization server does not advertise Workload Authorization Grant (WAG) support for headless agent auth.
 
 ## Pillar scores
 
@@ -25,10 +25,12 @@ Headline finding: Largest tool usage_alert consumes 1,974 tokens (target <= 500 
 | Annotation Hygiene | 27 / 30 | 90% |
 | Context Efficiency | 14 / 25 | 56% |
 | Scopeability & Schema Safety | 18 / 25 | 72% |
-| Auth, Transport & Operational Safety | 20 / 20 | 100% |
+| Auth, Transport & Operational Safety | 14 / 20 | 70% |
 
 ## Maintainer fix plan
 
+- **Workload Authorization Grant (WAG) headless auth** (+6 pts, `auth.wag_support`): Authorization server does not advertise Workload Authorization Grant (WAG) support for headless agent auth.
+  - Fix: Publish urn:ietf:params:oauth:grant-type:jwt-bearer, urn:ietf:params:oauth:grant-profile:wag, and an HTTPS token_endpoint in /.well-known/oauth-authorization-server (for example via buildWagAsMetadata() from @agentregistrar/wag).
 - **Largest single tool schema size** (+5 pts, `ctx.max_single_tool`): Largest tool usage_alert consumes 1,974 tokens (target <= 500 tokens).
   - Affected tools: `usage_alert`, `d1_studio`, `execute`, `search`, `submit_feedback`
   - Fix: Split monolithic parameter schemas into narrower tools and remove repetitive inline enum essays from property descriptions.

@@ -14,7 +14,7 @@
   "addCommand": "npx @agentregistrar/cli targets add server-memory --stdio \"npx -y @modelcontextprotocol/server-memory\"",
   "reproduceCommand": "npx @agentregistrar/cli score --stdio \"npx -y @modelcontextprotocol/server-memory\"",
   "report": {
-    "rubricVersion": "2.0",
+    "rubricVersion": "3.0",
     "mode": "full",
     "serverName": "Memory MCP",
     "slug": "server-memory",
@@ -747,7 +747,8 @@
     "probeSummary": {
       "transport": "stdio",
       "latencyMs": 294,
-      "cleanShutdown": true
+      "cleanShutdown": true,
+      "wagStatus": "not_applicable"
     }
   },
   "labFieldNotes": [],

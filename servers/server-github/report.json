@@ -14,7 +14,7 @@
   "addCommand": "npx @agentregistrar/cli targets add server-github --stdio \"npx -y @modelcontextprotocol/server-github\" --env \"GITHUB_PERSONAL_ACCESS_TOKEN=$GITHUB_PERSONAL_ACCESS_TOKEN\"",
   "reproduceCommand": "npx @agentregistrar/cli score --stdio \"npx -y @modelcontextprotocol/server-github\" --env \"GITHUB_PERSONAL_ACCESS_TOKEN=$GITHUB_PERSONAL_ACCESS_TOKEN\"",
   "report": {
-    "rubricVersion": "2.0",
+    "rubricVersion": "3.0",
     "mode": "full",
     "serverName": "GitHub MCP",
     "slug": "server-github",
@@ -1346,7 +1346,8 @@
     "probeSummary": {
       "transport": "stdio",
       "latencyMs": 287,
-      "cleanShutdown": true
+      "cleanShutdown": true,
+      "wagStatus": "not_applicable"
     }
   },
   "labFieldNotes": []

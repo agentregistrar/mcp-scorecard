@@ -8,13 +8,13 @@
 - **Transport:** `http`
 - **Tested version:** `0.21.0`
 - **Tested date:** 2026-12-08
-- **Scoring rules:** v2.0
+- **Scoring rules:** v3.0
 - **Upstream repository:** https://github.com/supabase-community/supabase-mcp
 - **Interactive report:** https://agentregistrar.dev/scorecard/supabase-mcp
 
 ## Summary
 
-**Grade: B+ (84/100)**
+**Grade: B+ (80/100)**
 
 Headline finding: Raw tools/list consumes 8,894 estimated tokens across 37 tools (target <= 3,000 tokens).
 
@@ -25,13 +25,15 @@ Headline finding: Raw tools/list consumes 8,894 estimated tokens across 37 tools
 | Annotation Hygiene | 30 / 30 | 100% |
 | Context Efficiency | 14 / 25 | 56% |
 | Scopeability & Schema Safety | 20 / 25 | 80% |
-| Auth, Transport & Operational Safety | 20 / 20 | 100% |
+| Auth, Transport & Operational Safety | 16 / 20 | 80% |
 
 ## Maintainer fix plan
 
 - **Total tools/list context token footprint** (+5 pts, `ctx.total_tokens`): Raw tools/list consumes 8,894 estimated tokens across 37 tools (target <= 3,000 tokens).
   - Affected tools: `create_notebook`, `query_logs`, `run_notebook`, `search_docs`, `deploy_edge_function`
   - Fix: Offer scoped toolsets or feature flags to trim default tools/list size, tighten verbose descriptions, and split mega-schemas into focused tools.
+- **Workload Authorization Grant (WAG) headless auth** (+4 pts, `auth.wag_support`): Authorization server advertises RFC 7523 jwt-bearer, but omits urn:ietf:params:oauth:grant-profile:wag or a valid HTTPS token_endpoint.
+  - Fix: Publish urn:ietf:params:oauth:grant-type:jwt-bearer, urn:ietf:params:oauth:grant-profile:wag, and an HTTPS token_endpoint in /.well-known/oauth-authorization-server (for example via buildWagAsMetadata() from @agentregistrar/wag).
 - **Largest single tool schema size** (+3 pts, `ctx.max_single_tool`): Largest tool create_notebook consumes 1,134 tokens (target <= 500 tokens).
   - Affected tools: `create_notebook`, `query_logs`, `run_notebook`, `search_docs`
   - Fix: Split monolithic parameter schemas into narrower tools and remove repetitive inline enum essays from property descriptions.

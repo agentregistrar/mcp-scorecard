@@ -14,7 +14,7 @@
   "addCommand": "npx @agentregistrar/cli targets add server-brave-search --stdio \"npx -y @modelcontextprotocol/server-brave-search\" --env \"BRAVE_API_KEY=$BRAVE_API_KEY\"",
   "reproduceCommand": "npx @agentregistrar/cli score --stdio \"npx -y @modelcontextprotocol/server-brave-search\" --env \"BRAVE_API_KEY=$BRAVE_API_KEY\"",
   "report": {
-    "rubricVersion": "2.0",
+    "rubricVersion": "3.0",
     "mode": "full",
     "serverName": "Brave Search MCP",
     "slug": "server-brave-search",
@@ -654,7 +654,8 @@
     "probeSummary": {
       "transport": "stdio",
       "latencyMs": 239,
-      "cleanShutdown": true
+      "cleanShutdown": true,
+      "wagStatus": "not_applicable"
     }
   },
   "labFieldNotes": []

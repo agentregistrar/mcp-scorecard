@@ -14,7 +14,7 @@
   "addCommand": "npx @agentregistrar/cli targets add server-postgres --stdio \"npx -y @modelcontextprotocol/server-postgres postgresql://127.0.0.1:5432/postgres\"",
   "reproduceCommand": "npx @agentregistrar/cli score --stdio \"npx -y @modelcontextprotocol/server-postgres $DATABASE_URL\"",
   "report": {
-    "rubricVersion": "2.0",
+    "rubricVersion": "3.0",
     "mode": "full",
     "serverName": "PostgreSQL MCP",
     "slug": "server-postgres",
@@ -627,7 +627,8 @@
     "probeSummary": {
       "transport": "stdio",
       "latencyMs": 242,
-      "cleanShutdown": true
+      "cleanShutdown": true,
+      "wagStatus": "not_applicable"
     }
   },
   "labFieldNotes": [

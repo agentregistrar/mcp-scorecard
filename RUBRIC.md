@@ -1,6 +1,6 @@
-# MCP Policy-Readiness Scorecard Rubric (v2.0)
+# MCP Policy-Readiness Scorecard Rubric (v3.0)
 
-`RUBRIC_VERSION = "2.0"` | License: Apache-2.0
+`RUBRIC_VERSION = "3.0"` | License: Apache-2.0
 
 This rubric defines the deterministic scoring rules used by `@agentregistrar/shared/mcp-score`, `npx @agentregistrar/cli score`, PR validation in this repository, and [agentregistrar.dev/scorecard](https://agentregistrar.dev/scorecard). Every point awarded or deducted is reproducible from `tools/list` schema output and transport probe metadata, with no LLM judgment or subjective grading.
 
@@ -76,10 +76,11 @@ estimateToolTokens(tool) = Math.max(1, Math.ceil(JSON.stringify(tool).length / 4
 
 | Check ID | Max pts | Deterministic rule | Severity on fail |
 | :--- | :---: | :--- | :--- |
-| `auth.https_transport` | 5 | Uses `https://` (`localhost` and `127.0.0.1` exempt with `info`). Non-local `http://` scores `0/5` and sets a `critical` flag. | `critical` |
-| `auth.oauth_prm_discovery` | 7 | Probes `/.well-known/oauth-protected-resource` (RFC 9728) and unauthenticated `401` `WWW-Authenticate`: valid RFC 9728 PRM + clean `401` `resource_metadata` (or intentional public read-only server with 0 write tools) = `7/7`; clean `401` without RFC 9728 PRM (Bearer-only) = `3/7` (`warn`); unauthenticated write tools exposed without `401` = `0/7` + `critical` flag. | `warn` / `critical` |
-| `auth.oauth_modern_flow` | 5 | From authorization server metadata (`.well-known/oauth-authorization-server` or OIDC discovery): `5/5` if the server supports headless Workload Authorization Grants (`urn:ietf:params:oauth:grant-type:jwt-bearer` + `urn:ietf:params:oauth:grant-profile:wag`, so headless WAG-only MCP servers are not penalized for omitting browser PKCE/DCR/CIMD); otherwise `3 pts` for PKCE `S256` (`code_challenge_methods_supported`) plus `2 pts` for DCR (`registration_endpoint`) or SEP-991 CIMD (`client_id_metadata_document_supported`). Public read-only servers with 0 write tools receive `5/5` N/A-pass. | `info` / `warn` |
-| `auth.introspect_latency` | 3 | Connect + `tools/list` latency: `< 2,000 ms` = `3`; `2,000-5,000 ms` = `2`; `5,000-10,000 ms` = `1`; `> 10,000 ms` = `0`. | `warn` |
+| `auth.https_transport` | 4 | Uses `https://` (`localhost` and `127.0.0.1` exempt with `info`). Non-local `http://` scores `0/4` and sets a `critical` flag. | `critical` |
+| `auth.oauth_prm_discovery` | 5 | Probes `/.well-known/oauth-protected-resource` (RFC 9728) and unauthenticated `401` `WWW-Authenticate`: valid RFC 9728 PRM + clean `401` `resource_metadata` (or intentional public read-only server with 0 write tools) = `5/5`; PRM + `401` omitting `resource_metadata` = `4/5` (`warn`); clean `401` without RFC 9728 PRM (Bearer-only) = `2/5` (`warn`); unauthenticated write tools exposed without `401` = `0/5` + `critical` flag. | `warn` / `critical` |
+| `auth.wag_support` | 6 | Highest-weighted Pillar 4 check. From authorization server metadata (`.well-known/oauth-authorization-server` or OIDC discovery): `6/6` if the server advertises headless Workload Authorization Grants (`urn:ietf:params:oauth:grant-type:jwt-bearer` + `urn:ietf:params:oauth:grant-profile:wag` + valid HTTPS `token_endpoint`), or is an intentional public read-only server (`N/A-pass`); `2/6` (`warn`) if `jwt-bearer` is advertised without `urn:ietf:params:oauth:grant-profile:wag` or a valid HTTPS `token_endpoint`; `0/6` (`warn`) otherwise. | `warn` |
+| `auth.oauth_modern_flow` | 3 | Browser OAuth 2.1 fallback: `3/3` for headless WAG-capable servers or public read-only servers; otherwise `2 pts` for PKCE `S256` (`code_challenge_methods_supported`) plus `1 pt` for DCR (`registration_endpoint`) or SEP-991 CIMD (`client_id_metadata_document_supported`). | `info` / `warn` |
+| `auth.introspect_latency` | 2 | Connect + `tools/list` latency: `< 2,000 ms` = `2`; `2,000-5,000 ms` = `1`; `> 5,000 ms` = `0`. | `warn` |
 
 ### Variant B: Local Stdio (`transport: "stdio"`)
 

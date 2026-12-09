@@ -14,7 +14,7 @@
   "addCommand": "npx @agentregistrar/cli targets add tavily-mcp --stdio \"npx -y tavily-mcp\" --env \"TAVILY_API_KEY=$TAVILY_API_KEY\"",
   "reproduceCommand": "npx @agentregistrar/cli score --stdio \"npx -y tavily-mcp\" --env \"TAVILY_API_KEY=$TAVILY_API_KEY\"",
   "report": {
-    "rubricVersion": "2.0",
+    "rubricVersion": "3.0",
     "mode": "full",
     "serverName": "Tavily MCP",
     "slug": "tavily-mcp",
@@ -746,7 +746,8 @@
     "probeSummary": {
       "transport": "stdio",
       "latencyMs": 352,
-      "cleanShutdown": true
+      "cleanShutdown": true,
+      "wagStatus": "not_applicable"
     }
   },
   "labFieldNotes": []

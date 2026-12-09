@@ -14,7 +14,7 @@
   "addCommand": "npx @agentregistrar/cli targets add repomix-mcp --stdio \"npx -y repomix --mcp\"",
   "reproduceCommand": "npx @agentregistrar/cli score --stdio \"npx -y repomix --mcp\"",
   "report": {
-    "rubricVersion": "2.0",
+    "rubricVersion": "3.0",
     "mode": "full",
     "serverName": "Repomix MCP",
     "slug": "repomix-mcp",
@@ -739,7 +739,8 @@
     "probeSummary": {
       "transport": "stdio",
       "latencyMs": 468,
-      "cleanShutdown": true
+      "cleanShutdown": true,
+      "wagStatus": "not_applicable"
     }
   },
   "labFieldNotes": []

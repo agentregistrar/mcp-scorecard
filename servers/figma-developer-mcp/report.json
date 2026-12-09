@@ -14,7 +14,7 @@
   "addCommand": "npx @agentregistrar/cli targets add figma-developer-mcp --stdio \"npx -y figma-developer-mcp --stdio\" --env \"FIGMA_API_KEY=$FIGMA_API_KEY\"",
   "reproduceCommand": "npx @agentregistrar/cli score --stdio \"npx -y figma-developer-mcp --stdio\" --env \"FIGMA_API_KEY=$FIGMA_API_KEY\"",
   "report": {
-    "rubricVersion": "2.0",
+    "rubricVersion": "3.0",
     "mode": "full",
     "serverName": "Figma Developer MCP",
     "slug": "figma-developer-mcp",
@@ -641,7 +641,8 @@
     "probeSummary": {
       "transport": "stdio",
       "latencyMs": 433,
-      "cleanShutdown": true
+      "cleanShutdown": true,
+      "wagStatus": "not_applicable"
     }
   },
   "labFieldNotes": []

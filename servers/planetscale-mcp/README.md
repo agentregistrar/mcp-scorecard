@@ -8,12 +8,12 @@
 - **Transport:** `http`
 - **Tested version:** `0.1.0`
 - **Tested date:** 2026-12-08
-- **Scoring rules:** v2.0
+- **Scoring rules:** v3.0
 - **Interactive report:** https://agentregistrar.dev/scorecard/planetscale-mcp
 
 ## Summary
 
-**Grade: B (77/100)**
+**Grade: B- (71/100)**
 
 Headline finding: 44 tools / 20,184 raw tokens (-17% scoped)
 
@@ -24,13 +24,15 @@ Headline finding: 44 tools / 20,184 raw tokens (-17% scoped)
 | Annotation Hygiene | 30 / 30 | 100% |
 | Context Efficiency | 4 / 25 | 16% |
 | Scopeability & Schema Safety | 23 / 25 | 92% |
-| Auth, Transport & Operational Safety | 20 / 20 | 100% |
+| Auth, Transport & Operational Safety | 14 / 20 | 70% |
 
 ## Maintainer fix plan
 
 - **Total tools/list context token footprint** (+10 pts, `ctx.total_tokens`): Raw tools/list consumes 20,184 estimated tokens across 44 tools (target <= 3,000 tokens).
   - Affected tools: `list_query_tag_summaries`, `get_branch_insights`, `list_query_tags`, `get_branch_metrics`, `get_query_tag`
   - Fix: Offer scoped toolsets or feature flags to trim default tools/list size, tighten verbose descriptions, and split mega-schemas into focused tools.
+- **Workload Authorization Grant (WAG) headless auth** (+6 pts, `auth.wag_support`): Authorization server does not advertise Workload Authorization Grant (WAG) support for headless agent auth.
+  - Fix: Publish urn:ietf:params:oauth:grant-type:jwt-bearer, urn:ietf:params:oauth:grant-profile:wag, and an HTTPS token_endpoint in /.well-known/oauth-authorization-server (for example via buildWagAsMetadata() from @agentregistrar/wag).
 - **Largest single tool schema size** (+5 pts, `ctx.max_single_tool`): Largest tool list_query_tag_summaries consumes 1,686 tokens (target <= 500 tokens).
   - Affected tools: `list_query_tag_summaries`, `get_branch_insights`, `list_query_tags`, `get_branch_metrics`, `get_query_tag`, `list_query_error_patterns`, `get_postgres_logs`, `list_branch_live_connections`, +5 more
   - Fix: Split monolithic parameter schemas into narrower tools and remove repetitive inline enum essays from property descriptions.

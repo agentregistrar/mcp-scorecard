@@ -14,7 +14,7 @@
   "addCommand": "npx @agentregistrar/cli targets add exa-mcp-server --stdio \"npx -y exa-mcp-server\" --env \"EXA_API_KEY=$EXA_API_KEY\"",
   "reproduceCommand": "npx @agentregistrar/cli score --stdio \"npx -y exa-mcp-server\" --env \"EXA_API_KEY=$EXA_API_KEY\"",
   "report": {
-    "rubricVersion": "2.0",
+    "rubricVersion": "3.0",
     "mode": "full",
     "serverName": "Exa Search MCP",
     "slug": "exa-mcp-server",
@@ -648,7 +648,8 @@
     "probeSummary": {
       "transport": "stdio",
       "latencyMs": 300,
-      "cleanShutdown": true
+      "cleanShutdown": true,
+      "wagStatus": "not_applicable"
     }
   },
   "labFieldNotes": []

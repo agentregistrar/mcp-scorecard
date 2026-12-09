@@ -8,7 +8,7 @@
 - **Transport:** `stdio`
 - **Tested version:** `0.13.2`
 - **Tested date:** 2026-12-08
-- **Scoring rules:** v2.0
+- **Scoring rules:** v3.0
 - **Upstream repository:** https://github.com/GLips/Figma-Context-MCP
 - **Interactive report:** https://agentregistrar.dev/scorecard/figma-developer-mcp
 

@@ -14,7 +14,7 @@
   "addCommand": "npx @agentregistrar/cli targets add svelte-mcp --stdio \"npx -y @sveltejs/mcp\"",
   "reproduceCommand": "npx @agentregistrar/cli score --stdio \"npx -y @sveltejs/mcp\"",
   "report": {
-    "rubricVersion": "2.0",
+    "rubricVersion": "3.0",
     "mode": "full",
     "serverName": "Svelte MCP",
     "slug": "svelte-mcp",
@@ -696,7 +696,8 @@
     "probeSummary": {
       "transport": "stdio",
       "latencyMs": 665,
-      "cleanShutdown": true
+      "cleanShutdown": true,
+      "wagStatus": "not_applicable"
     }
   },
   "labFieldNotes": []

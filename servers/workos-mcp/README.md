@@ -8,12 +8,12 @@
 - **Transport:** `http`
 - **Tested version:** `0.1.0`
 - **Tested date:** 2026-12-08
-- **Scoring rules:** v2.0
+- **Scoring rules:** v3.0
 - **Interactive report:** https://agentregistrar.dev/scorecard/workos-mcp
 
 ## Summary
 
-**Grade: C+ (86/100)** - hard-capped at C+ from A-
+**Grade: C+ (82/100)** - hard-capped at C+ from B+
 
 Headline finding: mutate mis-annotated readOnlyHint: true
 
@@ -28,7 +28,7 @@ Headline finding: mutate mis-annotated readOnlyHint: true
 | Annotation Hygiene | 16 / 30 | 53% |
 | Context Efficiency | 25 / 25 | 100% |
 | Scopeability & Schema Safety | 25 / 25 | 100% |
-| Auth, Transport & Operational Safety | 20 / 20 | 100% |
+| Auth, Transport & Operational Safety | 16 / 20 | 80% |
 
 ## Maintainer fix plan
 
@@ -37,6 +37,8 @@ Headline finding: mutate mis-annotated readOnlyHint: true
   - Fix: Set readOnlyHint: false on all state-mutating tools so read-only policies reliably block writes.
 - **Verified clean ToolAnnotations coverage** (+4 pts, `ann.clean_coverage`): 4/5 tools (80% effective) have verified clean annotations.
   - Fix: Set explicit MCP ToolAnnotations (readOnlyHint and destructiveHint booleans) accurately on every tool so policy routers can separate reads from writes without guesswork.
+- **Workload Authorization Grant (WAG) headless auth** (+4 pts, `auth.wag_support`): Authorization server advertises RFC 7523 jwt-bearer, but omits urn:ietf:params:oauth:grant-profile:wag or a valid HTTPS token_endpoint.
+  - Fix: Publish urn:ietf:params:oauth:grant-type:jwt-bearer, urn:ietf:params:oauth:grant-profile:wag, and an HTTPS token_endpoint in /.well-known/oauth-authorization-server (for example via buildWagAsMetadata() from @agentregistrar/wag).
 - **Explicit write & destructiveHint classification** (+2 pts, `ann.write_destructiveness`): 1/2 write/non-read tools set explicit readOnlyHint: false and destructiveHint.
   - Fix: Set readOnlyHint: false and an explicit destructiveHint boolean (true for delete/drop/destroy/purge/truncate/wipe) on every mutating tool.
 

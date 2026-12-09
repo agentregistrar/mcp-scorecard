@@ -8,13 +8,13 @@
 - **Transport:** `http`
 - **Tested version:** `1.2.4`
 - **Tested date:** 2026-12-08
-- **Scoring rules:** v2.0
+- **Scoring rules:** v3.0
 - **Upstream repository:** https://github.com/resend/resend-mcp
 - **Interactive report:** https://agentregistrar.dev/scorecard/resend-mcp
 
 ## Summary
 
-**Grade: C+ (68/100)**
+**Grade: C (62/100)**
 
 Headline finding: 143 tools / 88,682 raw tokens (-68% scoped)
 
@@ -25,7 +25,7 @@ Headline finding: 143 tools / 88,682 raw tokens (-68% scoped)
 | Annotation Hygiene | 30 / 30 | 100% |
 | Context Efficiency | 2 / 25 | 8% |
 | Scopeability & Schema Safety | 16 / 25 | 64% |
-| Auth, Transport & Operational Safety | 20 / 20 | 100% |
+| Auth, Transport & Operational Safety | 14 / 20 | 70% |
 
 ## Maintainer fix plan
 
@@ -35,6 +35,8 @@ Headline finding: 143 tools / 88,682 raw tokens (-68% scoped)
 - **Read/write separation and focused mutation tools** (+7 pts, `scope.read_write_separation`): 4 combined upsert or wide-surface write tool(s) (send-email, manage-events, reply-to-inbox-thread-email, forward-inbox-thread-email) complicate least-privilege scoping.
   - Affected tools: `send-email`, `manage-events`, `reply-to-inbox-thread-email`, `forward-inbox-thread-email`
   - Fix: Split combined save_*/upsert_*/manage_* tools into separate create and update actions, and annotate read tools so read-only profiles work without granting write access.
+- **Workload Authorization Grant (WAG) headless auth** (+6 pts, `auth.wag_support`): Authorization server does not advertise Workload Authorization Grant (WAG) support for headless agent auth.
+  - Fix: Publish urn:ietf:params:oauth:grant-type:jwt-bearer, urn:ietf:params:oauth:grant-profile:wag, and an HTTPS token_endpoint in /.well-known/oauth-authorization-server (for example via buildWagAsMetadata() from @agentregistrar/wag).
 - **Largest single tool schema size** (+5 pts, `ctx.max_single_tool`): Largest tool update-automation consumes 2,525 tokens (target <= 500 tokens).
   - Affected tools: `update-automation`, `create-automation`, `reply-to-inbox-thread-email`, `forward-inbox-thread-email`, `send-new-inbox-email`, `send-email`, `create-inbox-draft`, `search-inbox-threads`, +51 more
   - Fix: Split monolithic parameter schemas into narrower tools and remove repetitive inline enum essays from property descriptions.

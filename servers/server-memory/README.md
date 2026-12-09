@@ -8,7 +8,7 @@
 - **Transport:** `stdio`
 - **Tested version:** `1.0.0`
 - **Tested date:** 2026-12-08
-- **Scoring rules:** v2.0
+- **Scoring rules:** v3.0
 - **Upstream repository:** https://github.com/modelcontextprotocol/servers
 - **Interactive report:** https://agentregistrar.dev/scorecard/server-memory
 
@@ -29,7 +29,7 @@ Headline finding: 9 tools / 2,767 tokens, 100% ToolAnnotations coverage
 
 ## Maintainer fix plan
 
-Zero deductions recorded under scoring rules v2.0.
+Zero deductions recorded under scoring rules v3.0.
 
 ## Operator quick-fix
 

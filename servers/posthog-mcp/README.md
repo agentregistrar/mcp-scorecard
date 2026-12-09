@@ -8,13 +8,13 @@
 - **Transport:** `http`
 - **Tested version:** `1.0.0`
 - **Tested date:** 2026-12-08
-- **Scoring rules:** v2.0
+- **Scoring rules:** v3.0
 - **Upstream repository:** https://github.com/PostHog/mcp
 - **Interactive report:** https://agentregistrar.dev/scorecard/posthog-mcp
 
 ## Summary
 
-**Grade: A- (85/100)**
+**Grade: B+ (81/100)**
 
 Headline finding: Largest tool exec consumes 4,477 tokens (target <= 500 tokens).
 
@@ -25,7 +25,7 @@ Headline finding: Largest tool exec consumes 4,477 tokens (target <= 500 tokens)
 | Annotation Hygiene | 30 / 30 | 100% |
 | Context Efficiency | 17 / 25 | 68% |
 | Scopeability & Schema Safety | 18 / 25 | 72% |
-| Auth, Transport & Operational Safety | 20 / 20 | 100% |
+| Auth, Transport & Operational Safety | 16 / 20 | 80% |
 
 ## Maintainer fix plan
 
@@ -34,6 +34,8 @@ Headline finding: Largest tool exec consumes 4,477 tokens (target <= 500 tokens)
   - Fix: Split monolithic parameter schemas into narrower tools and remove repetitive inline enum essays from property descriptions.
 - **SQL and arbitrary code execution containment** (+5 pts, `scope.unbounded_exec_tools`): Exposes 1 arbitrary shell or code execution tool(s) (exec) without a narrow allowlist enum.
   - Affected tools: `exec`
+- **Workload Authorization Grant (WAG) headless auth** (+4 pts, `auth.wag_support`): Authorization server advertises RFC 7523 jwt-bearer, but omits urn:ietf:params:oauth:grant-profile:wag or a valid HTTPS token_endpoint.
+  - Fix: Publish urn:ietf:params:oauth:grant-type:jwt-bearer, urn:ietf:params:oauth:grant-profile:wag, and an HTTPS token_endpoint in /.well-known/oauth-authorization-server (for example via buildWagAsMetadata() from @agentregistrar/wag).
 - **Total tools/list context token footprint** (+2 pts, `ctx.total_tokens`): Raw tools/list consumes 4,477 estimated tokens across 1 tools (target <= 3,000 tokens).
   - Affected tools: `exec`
   - Fix: Offer scoped toolsets or feature flags to trim default tools/list size, tighten verbose descriptions, and split mega-schemas into focused tools.

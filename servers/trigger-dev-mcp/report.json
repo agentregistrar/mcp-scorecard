@@ -14,7 +14,7 @@
   "addCommand": "npx @agentregistrar/cli targets add trigger-dev-mcp --stdio \"npx -y trigger.dev@latest mcp\"",
   "reproduceCommand": "npx @agentregistrar/cli score --stdio \"npx -y trigger.dev@latest mcp\"",
   "report": {
-    "rubricVersion": "2.0",
+    "rubricVersion": "3.0",
     "mode": "full",
     "serverName": "Trigger.dev MCP",
     "slug": "trigger-dev-mcp",
@@ -1899,7 +1899,8 @@
     "probeSummary": {
       "transport": "stdio",
       "latencyMs": 649,
-      "cleanShutdown": true
+      "cleanShutdown": true,
+      "wagStatus": "not_applicable"
     }
   },
   "labFieldNotes": []

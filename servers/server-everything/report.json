@@ -14,7 +14,7 @@
   "addCommand": "npx @agentregistrar/cli targets add server-everything --stdio \"npx -y @modelcontextprotocol/server-everything\"",
   "reproduceCommand": "npx @agentregistrar/cli score --stdio \"npx -y @modelcontextprotocol/server-everything\"",
   "report": {
-    "rubricVersion": "2.0",
+    "rubricVersion": "3.0",
     "mode": "full",
     "serverName": "MCP Everything",
     "slug": "server-everything",
@@ -857,7 +857,8 @@
     "probeSummary": {
       "transport": "stdio",
       "latencyMs": 333,
-      "cleanShutdown": true
+      "cleanShutdown": true,
+      "wagStatus": "not_applicable"
     }
   },
   "labFieldNotes": [

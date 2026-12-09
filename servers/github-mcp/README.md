@@ -8,13 +8,13 @@
 - **Transport:** `http`
 - **Tested version:** `github-mcp-server/remote-07d745674c077451fb118826bb1970959b75ce3e`
 - **Tested date:** 2026-12-08
-- **Scoring rules:** v2.0
+- **Scoring rules:** v3.0
 - **Upstream repository:** https://github.com/github/github-mcp-server
 - **Interactive report:** https://agentregistrar.dev/scorecard/github-mcp
 
 ## Summary
 
-**Grade: C+ (69/100)**
+**Grade: C (64/100)**
 
 Headline finding: 46 tools / 31,797 raw tokens (-41% scoped)
 
@@ -25,13 +25,15 @@ Headline finding: 46 tools / 31,797 raw tokens (-41% scoped)
 | Annotation Hygiene | 26 / 30 | 87% |
 | Context Efficiency | 5 / 25 | 20% |
 | Scopeability & Schema Safety | 21 / 25 | 84% |
-| Auth, Transport & Operational Safety | 17 / 20 | 85% |
+| Auth, Transport & Operational Safety | 12 / 20 | 60% |
 
 ## Maintainer fix plan
 
 - **Total tools/list context token footprint** (+12 pts, `ctx.total_tokens`): Extreme context tax: 31,797 estimated tokens across 46 tools (exceeds 25,000-token threshold).
   - Affected tools: `issue_write`, `pull_request_read`, `list_issues`, `pull_request_review_write`, `search_issues`
   - Fix: Offer scoped toolsets or feature flags to trim default tools/list size, tighten verbose descriptions, and split mega-schemas into focused tools.
+- **Workload Authorization Grant (WAG) headless auth** (+6 pts, `auth.wag_support`): Authorization server does not advertise Workload Authorization Grant (WAG) support for headless agent auth.
+  - Fix: Publish urn:ietf:params:oauth:grant-type:jwt-bearer, urn:ietf:params:oauth:grant-profile:wag, and an HTTPS token_endpoint in /.well-known/oauth-authorization-server (for example via buildWagAsMetadata() from @agentregistrar/wag).
 - **Total exposed tool count** (+5 pts, `ctx.tool_count`): Exposes 46 tools by default (target <= 15 tools per focused profile).
   - Fix: Support opt-in toolsets (for example --toolsets issues,comments) or pair the server with an Agent Registrar Policy Pack to filter unused tools out of tools/list.
 - **Explicit write & destructiveHint classification** (+4 pts, `ann.write_destructiveness`): 1/18 write/non-read tools set explicit readOnlyHint: false and destructiveHint.
@@ -40,8 +42,6 @@ Headline finding: 46 tools / 31,797 raw tokens (-41% scoped)
 - **Largest single tool schema size** (+3 pts, `ctx.max_single_tool`): Largest tool issue_write consumes 1,442 tokens (target <= 500 tokens).
   - Affected tools: `issue_write`, `pull_request_read`, `list_issues`, `pull_request_review_write`, `search_issues`, `search_pull_requests`, `list_pull_requests`, `sub_issue_write`, +29 more
   - Fix: Split monolithic parameter schemas into narrower tools and remove repetitive inline enum essays from property descriptions.
-- **OAuth 2.1 PKCE S256 and client registration (DCR/CIMD)** (+2 pts, `auth.oauth_modern_flow`): Authorization server advertises PKCE S256 but is missing DCR or SEP-991 CIMD.
-  - Fix: Advertise S256 in code_challenge_methods_supported and enable Dynamic Client Registration (registration_endpoint) or SEP-991 CIMD.
 - **Parameter naming consistency across tools** (+2 pts, `scope.param_consistency`): Parameter naming drift detected across 1 concept(s): commentId vs comment_id.
   - Fix: Standardize shared resource identifier keys across tools (for example use teamId or team_id consistently) so argument policies do not require duplicate rules.
 - **Read/write separation and focused mutation tools** (+2 pts, `scope.read_write_separation`): 1 combined upsert or wide-surface write tool(s) (issue_write) complicate least-privilege scoping.
@@ -49,6 +49,8 @@ Headline finding: 46 tools / 31,797 raw tokens (-41% scoped)
   - Fix: Split combined save_*/upsert_*/manage_* tools into separate create and update actions, and annotate read tools so read-only profiles work without granting write access.
 - **Connect and tools/list latency** (+1 pts, `auth.introspect_latency`): Connect + tools/list completed in 2,022 ms (target < 2,000 ms).
   - Fix: Cache tool catalog metadata on the server and keep MCP initialize + tools/list under 2,000 ms.
+- **OAuth 2.1 PKCE S256 and client registration (DCR/CIMD)** (+1 pts, `auth.oauth_modern_flow`): Authorization server advertises PKCE S256 but is missing DCR or SEP-991 CIMD.
+  - Fix: Advertise S256 in code_challenge_methods_supported and enable Dynamic Client Registration (registration_endpoint) or SEP-991 CIMD.
 
 ## Operator quick-fix
 

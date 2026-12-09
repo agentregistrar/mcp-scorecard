@@ -14,7 +14,7 @@
   "addCommand": "npx @agentregistrar/cli targets add server-puppeteer --stdio \"npx -y @modelcontextprotocol/server-puppeteer\"",
   "reproduceCommand": "npx @agentregistrar/cli score --stdio \"npx -y @modelcontextprotocol/server-puppeteer\"",
   "report": {
-    "rubricVersion": "2.0",
+    "rubricVersion": "3.0",
     "mode": "full",
     "serverName": "Puppeteer MCP",
     "slug": "server-puppeteer",
@@ -799,7 +799,8 @@
     "probeSummary": {
       "transport": "stdio",
       "latencyMs": 325,
-      "cleanShutdown": true
+      "cleanShutdown": true,
+      "wagStatus": "not_applicable"
     }
   },
   "labFieldNotes": []

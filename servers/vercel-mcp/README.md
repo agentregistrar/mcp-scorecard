@@ -8,12 +8,12 @@
 - **Transport:** `http`
 - **Tested version:** `0.1.0`
 - **Tested date:** 2026-12-08
-- **Scoring rules:** v2.0
+- **Scoring rules:** v3.0
 - **Interactive report:** https://agentregistrar.dev/scorecard/vercel-mcp
 
 ## Summary
 
-**Grade: F (40/100)**
+**Grade: F (36/100)**
 
 Headline finding: 5 secret-read tools marked readOnlyHint: true
 
@@ -28,7 +28,7 @@ Headline finding: 5 secret-read tools marked readOnlyHint: true
 | Annotation Hygiene | 11 / 30 | 37% |
 | Context Efficiency | 2 / 25 | 8% |
 | Scopeability & Schema Safety | 7 / 25 | 28% |
-| Auth, Transport & Operational Safety | 20 / 20 | 100% |
+| Auth, Transport & Operational Safety | 16 / 20 | 80% |
 
 ## Maintainer fix plan
 
@@ -51,6 +51,8 @@ Headline finding: 5 secret-read tools marked readOnlyHint: true
   - Fix: Support opt-in toolsets (for example --toolsets issues,comments) or pair the server with an Agent Registrar Policy Pack to filter unused tools out of tools/list.
 - **SQL and arbitrary code execution containment** (+5 pts, `scope.unbounded_exec_tools`): Exposes 1 arbitrary shell or code execution tool(s) (sandbox_desktop_run) without a narrow allowlist enum.
   - Affected tools: `sandbox_desktop_run`
+- **Workload Authorization Grant (WAG) headless auth** (+4 pts, `auth.wag_support`): Authorization server advertises RFC 7523 jwt-bearer, but omits urn:ietf:params:oauth:grant-profile:wag or a valid HTTPS token_endpoint.
+  - Fix: Publish urn:ietf:params:oauth:grant-type:jwt-bearer, urn:ietf:params:oauth:grant-profile:wag, and an HTTPS token_endpoint in /.well-known/oauth-authorization-server (for example via buildWagAsMetadata() from @agentregistrar/wag).
 - **Parameter naming consistency across tools** (+3 pts, `scope.param_consistency`): Parameter naming drift detected across 3 concept(s): groupBy vs group_by; project vs projectId; repo vs repoId.
   - Fix: Standardize shared resource identifier keys across tools (for example use teamId or team_id consistently) so argument policies do not require duplicate rules.
 - **Typed inputSchema and required resource scope on writes** (+2 pts, `scope.schema_strictness`): 36 write tool(s) (open_sandbox_desktop, get_access_to_vercel_url, delete_drive) leave resource-scope parameters optional.

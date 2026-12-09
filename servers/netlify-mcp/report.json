@@ -14,7 +14,7 @@
   "addCommand": "npx @agentregistrar/cli targets add netlify-mcp --stdio \"npx -y @netlify/mcp\"",
   "reproduceCommand": "npx @agentregistrar/cli score --stdio \"npx -y @netlify/mcp\"",
   "report": {
-    "rubricVersion": "2.0",
+    "rubricVersion": "3.0",
     "mode": "full",
     "serverName": "Netlify MCP",
     "slug": "netlify-mcp",
@@ -797,7 +797,8 @@
     "probeSummary": {
       "transport": "stdio",
       "latencyMs": 431,
-      "cleanShutdown": true
+      "cleanShutdown": true,
+      "wagStatus": "not_applicable"
     }
   },
   "labFieldNotes": []

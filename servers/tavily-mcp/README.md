@@ -8,7 +8,7 @@
 - **Transport:** `stdio`
 - **Tested version:** `0.2.22`
 - **Tested date:** 2026-12-08
-- **Scoring rules:** v2.0
+- **Scoring rules:** v3.0
 - **Upstream repository:** https://github.com/tavily-ai/tavily-mcp
 - **Interactive report:** https://agentregistrar.dev/scorecard/tavily-mcp
 

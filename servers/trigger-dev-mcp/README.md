@@ -8,7 +8,7 @@
 - **Transport:** `stdio`
 - **Tested version:** `4.9.4`
 - **Tested date:** 2026-12-08
-- **Scoring rules:** v2.0
+- **Scoring rules:** v3.0
 - **Upstream repository:** https://github.com/triggerdotdev/trigger.dev
 - **Interactive report:** https://agentregistrar.dev/scorecard/trigger-dev-mcp
 

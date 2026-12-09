@@ -14,7 +14,7 @@
   "addCommand": "npx @agentregistrar/cli targets add firecrawl-mcp --stdio \"npx -y firecrawl-mcp\" --env \"FIRECRAWL_API_KEY=$FIRECRAWL_API_KEY\"",
   "reproduceCommand": "npx @agentregistrar/cli score --stdio \"npx -y firecrawl-mcp\" --env \"FIRECRAWL_API_KEY=$FIRECRAWL_API_KEY\"",
   "report": {
-    "rubricVersion": "2.0",
+    "rubricVersion": "3.0",
     "mode": "full",
     "serverName": "Firecrawl MCP",
     "slug": "firecrawl-mcp",
@@ -1471,7 +1471,8 @@
     "probeSummary": {
       "transport": "stdio",
       "latencyMs": 390,
-      "cleanShutdown": true
+      "cleanShutdown": true,
+      "wagStatus": "not_applicable"
     }
   },
   "labFieldNotes": []

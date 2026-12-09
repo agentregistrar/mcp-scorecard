@@ -8,14 +8,14 @@
 - **Transport:** `http`
 - **Tested version:** `1.0.0`
 - **Tested date:** 2026-12-08
-- **Scoring rules:** v2.0
+- **Scoring rules:** v3.0
 - **Interactive report:** https://agentregistrar.dev/scorecard/clickhouse-cloud-mcp
 
 ## Summary
 
-**Grade: A- (87/100)**
+**Grade: B+ (81/100)**
 
-Headline finding: Raw tools/list consumes 6,995 estimated tokens across 18 tools (target <= 3,000 tokens).
+Headline finding: Authorization server does not advertise Workload Authorization Grant (WAG) support for headless agent auth.
 
 ## Pillar scores
 
@@ -24,10 +24,12 @@ Headline finding: Raw tools/list consumes 6,995 estimated tokens across 18 tools
 | Annotation Hygiene | 27 / 30 | 90% |
 | Context Efficiency | 17 / 25 | 68% |
 | Scopeability & Schema Safety | 23 / 25 | 92% |
-| Auth, Transport & Operational Safety | 20 / 20 | 100% |
+| Auth, Transport & Operational Safety | 14 / 20 | 70% |
 
 ## Maintainer fix plan
 
+- **Workload Authorization Grant (WAG) headless auth** (+6 pts, `auth.wag_support`): Authorization server does not advertise Workload Authorization Grant (WAG) support for headless agent auth.
+  - Fix: Publish urn:ietf:params:oauth:grant-type:jwt-bearer, urn:ietf:params:oauth:grant-profile:wag, and an HTTPS token_endpoint in /.well-known/oauth-authorization-server (for example via buildWagAsMetadata() from @agentregistrar/wag).
 - **Total tools/list context token footprint** (+5 pts, `ctx.total_tokens`): Raw tools/list consumes 6,995 estimated tokens across 18 tools (target <= 3,000 tokens).
   - Affected tools: `list_postgres_slow_query_patterns`, `get_postgres_logs`, `get_postgres_slow_query_pattern_details`, `get_postgres_metrics`, `run_select_query`
   - Fix: Offer scoped toolsets or feature flags to trim default tools/list size, tighten verbose descriptions, and split mega-schemas into focused tools.

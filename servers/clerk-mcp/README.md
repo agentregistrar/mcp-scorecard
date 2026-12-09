@@ -8,12 +8,12 @@
 - **Transport:** `http`
 - **Tested version:** `1.0.0`
 - **Tested date:** 2026-12-08
-- **Scoring rules:** v2.0
+- **Scoring rules:** v3.0
 - **Interactive report:** https://agentregistrar.dev/scorecard/clerk-mcp
 
 ## Summary
 
-**Grade: B+ (80/100)**
+**Grade: B- (74/100)**
 
 Headline finding: 44 tools / 19,802 raw tokens (-48% scoped)
 
@@ -24,13 +24,15 @@ Headline finding: 44 tools / 19,802 raw tokens (-48% scoped)
 | Annotation Hygiene | 30 / 30 | 100% |
 | Context Efficiency | 7 / 25 | 28% |
 | Scopeability & Schema Safety | 23 / 25 | 92% |
-| Auth, Transport & Operational Safety | 20 / 20 | 100% |
+| Auth, Transport & Operational Safety | 14 / 20 | 70% |
 
 ## Maintainer fix plan
 
 - **Total tools/list context token footprint** (+10 pts, `ctx.total_tokens`): Raw tools/list consumes 19,802 estimated tokens across 44 tools (target <= 3,000 tokens).
   - Affected tools: `list_users`, `list_application_feedback`, `list_logs`, `list_organization_memberships`, `list_log_group_events`
   - Fix: Offer scoped toolsets or feature flags to trim default tools/list size, tighten verbose descriptions, and split mega-schemas into focused tools.
+- **Workload Authorization Grant (WAG) headless auth** (+6 pts, `auth.wag_support`): Authorization server does not advertise Workload Authorization Grant (WAG) support for headless agent auth.
+  - Fix: Publish urn:ietf:params:oauth:grant-type:jwt-bearer, urn:ietf:params:oauth:grant-profile:wag, and an HTTPS token_endpoint in /.well-known/oauth-authorization-server (for example via buildWagAsMetadata() from @agentregistrar/wag).
 - **Total exposed tool count** (+5 pts, `ctx.tool_count`): Exposes 44 tools by default (target <= 15 tools per focused profile).
   - Fix: Support opt-in toolsets (for example --toolsets issues,comments) or pair the server with an Agent Registrar Policy Pack to filter unused tools out of tools/list.
 - **Largest single tool schema size** (+3 pts, `ctx.max_single_tool`): Largest tool list_users consumes 1,393 tokens (target <= 500 tokens).

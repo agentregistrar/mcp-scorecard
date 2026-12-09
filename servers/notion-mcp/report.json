@@ -14,7 +14,7 @@
   "addCommand": "npx @agentregistrar/cli targets add notion-mcp --stdio \"npx -y @notionhq/notion-mcp-server\" --env \"NOTION_TOKEN=$NOTION_TOKEN\"",
   "reproduceCommand": "npx @agentregistrar/cli score --stdio \"npx -y @notionhq/notion-mcp-server\" --env \"NOTION_TOKEN=$NOTION_TOKEN\"",
   "report": {
-    "rubricVersion": "2.0",
+    "rubricVersion": "3.0",
     "mode": "full",
     "serverName": "Notion MCP",
     "slug": "notion-mcp",
@@ -1257,7 +1257,8 @@
     "probeSummary": {
       "transport": "stdio",
       "latencyMs": 328,
-      "cleanShutdown": true
+      "cleanShutdown": true,
+      "wagStatus": "not_applicable"
     }
   },
   "labFieldNotes": [

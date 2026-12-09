@@ -88,7 +88,7 @@ const MISPLACED_TARGET_KEYS = new Set([
   "rate_limits",
   "default_action",
   "allow_read_only",
-  "require_signed_agent_token",
+  "require_wag_auth",
   "priority",
   "policy_rules",
 ]);
@@ -230,8 +230,8 @@ function validateReportJson(slug, filePath, errors) {
   }
 
   const rubricVersion = report.rubricVersion ?? raw.rubricVersion;
-  if (rubricVersion !== "2.0") {
-    errors.push(`${relPath}: rubricVersion must be "2.0" (got ${JSON.stringify(rubricVersion)})`);
+  if (rubricVersion !== "3.0") {
+    errors.push(`${relPath}: rubricVersion must be "3.0" (got ${JSON.stringify(rubricVersion)})`);
   }
 
   const mode = report.mode ?? raw.mode;

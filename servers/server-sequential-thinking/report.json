@@ -14,7 +14,7 @@
   "addCommand": "npx @agentregistrar/cli targets add server-sequential-thinking --stdio \"npx -y @modelcontextprotocol/server-sequential-thinking\"",
   "reproduceCommand": "npx @agentregistrar/cli score --stdio \"npx -y @modelcontextprotocol/server-sequential-thinking\"",
   "report": {
-    "rubricVersion": "2.0",
+    "rubricVersion": "3.0",
     "mode": "full",
     "serverName": "Sequential Thinking MCP",
     "slug": "server-sequential-thinking",
@@ -612,7 +612,8 @@
     "probeSummary": {
       "transport": "stdio",
       "latencyMs": 304,
-      "cleanShutdown": true
+      "cleanShutdown": true,
+      "wagStatus": "not_applicable"
     }
   },
   "labFieldNotes": [

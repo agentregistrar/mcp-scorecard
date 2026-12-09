@@ -111,6 +111,35 @@ function extractAnnotationsPct(raw, report, toolCount) {
   return "n/a";
 }
 
+function extractWagCell(report, transport) {
+  if (transport === "stdio") {
+    return { cell: "Stdio", isAuthHttp: false, wagSupported: false };
+  }
+  const wagStatus = report.probeSummary?.wagStatus;
+  if (wagStatus === "not_applicable") {
+    return { cell: "Public", isAuthHttp: false, wagSupported: false };
+  }
+  if (wagStatus === "supported" || report.probeSummary?.supportsWag === true) {
+    return { cell: "Supported", isAuthHttp: true, wagSupported: true };
+  }
+  if (wagStatus === "partial_jwt_bearer") {
+    return { cell: "Partial", isAuthHttp: true, wagSupported: false };
+  }
+  const wagCheck = Array.isArray(report.checks)
+    ? report.checks.find((c) => c.id === "auth.wag_support")
+    : undefined;
+  if (wagCheck && /public read-only/i.test(wagCheck.summary ?? "")) {
+    return { cell: "Public", isAuthHttp: false, wagSupported: false };
+  }
+  if (wagCheck?.passed) {
+    return { cell: "Supported", isAuthHttp: true, wagSupported: true };
+  }
+  if (wagCheck && wagCheck.pointsAwarded > 0) {
+    return { cell: "Partial", isAuthHttp: true, wagSupported: false };
+  }
+  return { cell: "No", isAuthHttp: transport === "http", wagSupported: false };
+}
+
 function loadServerEntries() {
   if (!fs.existsSync(SERVERS_DIR)) {
     return [];
@@ -153,6 +182,7 @@ function loadServerEntries() {
     );
     const annotationsPct = extractAnnotationsPct(raw, report, toolCount);
     const topFinding = extractTopFinding(raw, report);
+    const wag = extractWagCell(report, transport);
 
     entries.push({
       slug,
@@ -161,6 +191,9 @@ function loadServerEntries() {
       score,
       hardCapped,
       transport,
+      wagCell: wag.cell,
+      isAuthHttp: wag.isAuthHttp,
+      wagSupported: wag.wagSupported,
       toolCount,
       rawTokens,
       annotationsPct,
@@ -182,24 +215,27 @@ function loadServerEntries() {
 function renderLeaderboardBlock(entries) {
   if (entries.length === 0) {
     return [
-      "Graded servers: 0 | Scoring rules: v2.0 | Auto-generated from `servers/*/report.json`",
+      "Graded servers: 0 | Scoring rules: v3.0 | Auto-generated from `servers/*/report.json`",
       "",
       "No servers published yet. Run `npx @agentregistrar/cli score ... --export-dir servers/<slug>` and `node scripts/render-readme.mjs` to add the first entry.",
     ].join("\n");
   }
 
+  const authHttpCount = entries.filter((e) => e.isAuthHttp).length;
+  const wagSupportedCount = entries.filter((e) => e.wagSupported).length;
+
   const lines = [
-    `Graded servers: ${entries.length} | Scoring rules: v2.0 | Auto-generated from \`servers/*/report.json\``,
+    `Graded servers: ${entries.length} | WAG-ready remote servers: ${wagSupportedCount}/${authHttpCount} | Scoring rules: v3.0 | Auto-generated from \`servers/*/report.json\``,
     "",
-    "| Grade | Score | Server | Transport | Tools | Raw Tokens | Annotations % | Top Finding | Web Report |",
-    "| :---: | :---: | :--- | :---: | :---: | :---: | :---: | :--- | :--- |",
+    "| Grade | Score | Server | Transport | WAG | Tools | Raw Tokens | Annotations % | Top Finding | Web Report |",
+    "| :---: | :---: | :--- | :---: | :---: | :---: | :---: | :---: | :--- | :--- |",
   ];
 
   for (const entry of entries) {
     const serverLink = `[${escapeCell(entry.name)}](servers/${entry.slug}/README.md)`;
     const webLink = `[agentregistrar.dev/scorecard/${entry.slug}](https://agentregistrar.dev/scorecard/${entry.slug})`;
     lines.push(
-      `| \`${escapeCell(entry.grade)}\` | ${entry.score}/100 | ${serverLink} | ${escapeCell(entry.transport)} | ${entry.toolCount.toLocaleString("en-US")} | ${entry.rawTokens.toLocaleString("en-US")} | ${escapeCell(entry.annotationsPct)} | ${escapeCell(entry.topFinding)} | ${webLink} |`,
+      `| \`${escapeCell(entry.grade)}\` | ${entry.score}/100 | ${serverLink} | ${escapeCell(entry.transport)} | ${escapeCell(entry.wagCell)} | ${entry.toolCount.toLocaleString("en-US")} | ${entry.rawTokens.toLocaleString("en-US")} | ${escapeCell(entry.annotationsPct)} | ${escapeCell(entry.topFinding)} | ${webLink} |`,
     );
   }
 

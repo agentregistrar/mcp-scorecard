@@ -14,7 +14,7 @@
   "addCommand": "npx @agentregistrar/cli targets add server-filesystem --stdio \"npx -y @modelcontextprotocol/server-filesystem /tmp\"",
   "reproduceCommand": "npx @agentregistrar/cli score --stdio \"npx -y @modelcontextprotocol/server-filesystem /tmp\"",
   "report": {
-    "rubricVersion": "2.0",
+    "rubricVersion": "3.0",
     "mode": "full",
     "serverName": "Filesystem MCP",
     "slug": "server-filesystem",
@@ -873,7 +873,8 @@
     "probeSummary": {
       "transport": "stdio",
       "latencyMs": 314,
-      "cleanShutdown": true
+      "cleanShutdown": true,
+      "wagStatus": "not_applicable"
     }
   },
   "labFieldNotes": [],

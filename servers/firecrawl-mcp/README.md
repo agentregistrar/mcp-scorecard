@@ -8,7 +8,7 @@
 - **Transport:** `stdio`
 - **Tested version:** `3.42.0`
 - **Tested date:** 2026-12-08
-- **Scoring rules:** v2.0
+- **Scoring rules:** v3.0
 - **Upstream repository:** https://github.com/mendableai/firecrawl-mcp-server
 - **Interactive report:** https://agentregistrar.dev/scorecard/firecrawl-mcp
 

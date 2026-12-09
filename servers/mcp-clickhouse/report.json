@@ -14,7 +14,7 @@
   "addCommand": "npx @agentregistrar/cli targets add mcp-clickhouse --stdio \"uvx mcp-clickhouse\" --env \"CLICKHOUSE_HOST=127.0.0.1\" --env \"CLICKHOUSE_PORT=8123\" --env \"CLICKHOUSE_USER=default\" --env \"CLICKHOUSE_PASSWORD=$CLICKHOUSE_PASSWORD\"",
   "reproduceCommand": "npx @agentregistrar/cli score --stdio \"uvx mcp-clickhouse\" --env \"CLICKHOUSE_HOST=127.0.0.1\" --env \"CLICKHOUSE_PORT=8123\" --env \"CLICKHOUSE_USER=default\" --env \"CLICKHOUSE_PASSWORD=$CLICKHOUSE_PASSWORD\"",
   "report": {
-    "rubricVersion": "2.0",
+    "rubricVersion": "3.0",
     "mode": "full",
     "serverName": "ClickHouse MCP (Open Source)",
     "slug": "mcp-clickhouse",
@@ -651,7 +651,8 @@
     "probeSummary": {
       "transport": "stdio",
       "latencyMs": 412,
-      "cleanShutdown": true
+      "cleanShutdown": true,
+      "wagStatus": "not_applicable"
     }
   },
   "labFieldNotes": [

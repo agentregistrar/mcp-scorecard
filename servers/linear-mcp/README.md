@@ -8,12 +8,12 @@
 - **Transport:** `http`
 - **Tested version:** `1.0.2`
 - **Tested date:** 2026-12-08
-- **Scoring rules:** v2.0
+- **Scoring rules:** v3.0
 - **Interactive report:** https://agentregistrar.dev/scorecard/linear-mcp
 
 ## Summary
 
-**Grade: C+ (66/100)**
+**Grade: C (62/100)**
 
 Headline finding: 76 tools / 31,440 raw tokens (-62% scoped)
 
@@ -24,7 +24,7 @@ Headline finding: 76 tools / 31,440 raw tokens (-62% scoped)
 | Annotation Hygiene | 30 / 30 | 100% |
 | Context Efficiency | 3 / 25 | 12% |
 | Scopeability & Schema Safety | 13 / 25 | 52% |
-| Auth, Transport & Operational Safety | 20 / 20 | 100% |
+| Auth, Transport & Operational Safety | 16 / 20 | 80% |
 
 ## Maintainer fix plan
 
@@ -39,6 +39,8 @@ Headline finding: 76 tools / 31,440 raw tokens (-62% scoped)
   - Fix: Split monolithic parameter schemas into narrower tools and remove repetitive inline enum essays from property descriptions.
 - **Total exposed tool count** (+5 pts, `ctx.tool_count`): Exposes 76 tools by default (target <= 15 tools per focused profile).
   - Fix: Support opt-in toolsets (for example --toolsets issues,comments) or pair the server with an Agent Registrar Policy Pack to filter unused tools out of tools/list.
+- **Workload Authorization Grant (WAG) headless auth** (+4 pts, `auth.wag_support`): Authorization server advertises RFC 7523 jwt-bearer, but omits urn:ietf:params:oauth:grant-profile:wag or a valid HTTPS token_endpoint.
+  - Fix: Publish urn:ietf:params:oauth:grant-type:jwt-bearer, urn:ietf:params:oauth:grant-profile:wag, and an HTTPS token_endpoint in /.well-known/oauth-authorization-server (for example via buildWagAsMetadata() from @agentregistrar/wag).
 - **Parameter naming consistency across tools** (+3 pts, `scope.param_consistency`): Parameter naming drift detected across 4 concept(s): document vs documentId; issue vs issueId; project vs projectId.
   - Fix: Standardize shared resource identifier keys across tools (for example use teamId or team_id consistently) so argument policies do not require duplicate rules.
 - **Typed inputSchema and required resource scope on writes** (+2 pts, `scope.schema_strictness`): 16 write tool(s) (save_comment, save_document, save_home_section) leave resource-scope parameters optional.

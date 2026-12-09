@@ -14,7 +14,7 @@
   "addCommand": "npx @agentregistrar/cli targets add slack-mcp --stdio \"npx -y @modelcontextprotocol/server-slack\" --env \"SLACK_BOT_TOKEN=$SLACK_BOT_TOKEN\" --env \"SLACK_TEAM_ID=$SLACK_TEAM_ID\"",
   "reproduceCommand": "npx @agentregistrar/cli score --stdio \"npx -y @modelcontextprotocol/server-slack\" --env \"SLACK_BOT_TOKEN=$SLACK_BOT_TOKEN\" --env \"SLACK_TEAM_ID=$SLACK_TEAM_ID\"",
   "report": {
-    "rubricVersion": "2.0",
+    "rubricVersion": "3.0",
     "mode": "full",
     "serverName": "Slack MCP",
     "slug": "slack-mcp",
@@ -821,7 +821,8 @@
     "probeSummary": {
       "transport": "stdio",
       "latencyMs": 249,
-      "cleanShutdown": true
+      "cleanShutdown": true,
+      "wagStatus": "not_applicable"
     }
   },
   "labFieldNotes": [

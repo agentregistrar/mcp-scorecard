@@ -8,7 +8,7 @@
 - **Transport:** `http`
 - **Tested version:** `0.1.0`
 - **Tested date:** 2026-12-08
-- **Scoring rules:** v2.0
+- **Scoring rules:** v3.0
 - **Upstream repository:** https://github.com/langfuse/langfuse-docs
 - **Interactive report:** https://agentregistrar.dev/scorecard/langfuse-docs-mcp
 

@@ -14,7 +14,7 @@
   "addCommand": "npx @agentregistrar/cli targets add sentry-mcp --stdio \"npx -y @sentry/mcp-server\" --env \"SENTRY_ACCESS_TOKEN=$SENTRY_ACCESS_TOKEN\"",
   "reproduceCommand": "npx @agentregistrar/cli score --stdio \"npx -y @sentry/mcp-server\" --env \"SENTRY_ACCESS_TOKEN=$SENTRY_ACCESS_TOKEN\"",
   "report": {
-    "rubricVersion": "2.0",
+    "rubricVersion": "3.0",
     "mode": "full",
     "serverName": "Sentry MCP",
     "slug": "sentry-mcp",
@@ -2381,7 +2381,8 @@
     "probeSummary": {
       "transport": "stdio",
       "latencyMs": 620,
-      "cleanShutdown": true
+      "cleanShutdown": true,
+      "wagStatus": "not_applicable"
     }
   },
   "labFieldNotes": [],
